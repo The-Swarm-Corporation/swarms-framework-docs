@@ -95,8 +95,8 @@ graph TD
   Model name for the consensus agent.
 </ParamField>
 
-<ParamField path="additional_consensus_agent_kwargs" type="dict" default="{}">
-  Additional keyword arguments passed to the consensus agent's `Agent` constructor.
+<ParamField path="additional_consensus_agent_kwargs" type="Optional[dict]" default="None">
+  Additional keyword arguments passed to the consensus agent's `Agent` constructor. `None` passes none.
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
