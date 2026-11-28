@@ -52,7 +52,7 @@ result = agent.run("What's the weather in San Francisco?")
 
 <Note>
 Tools must have:
-1. Type hints for every parameter without a default. A missing one raises `TypeError` when the agent is built.
+1. Type hints for every parameter without a default. A missing one raises `TypeError` when the agent is built. `*args` and `**kwargs` are left out of the tool schema and need no hint.
 2. A docstring describing the function. A missing one raises `ValueError`. The whole docstring becomes the tool description.
 
 A return type annotation is recommended; without one, a warning is logged.
