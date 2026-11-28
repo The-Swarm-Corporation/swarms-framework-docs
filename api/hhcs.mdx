@@ -78,7 +78,7 @@ flowchart TD
   Brief description of the swarm's functionality
 </ParamField>
 
-<ParamField path="swarms" type="List[Union[SwarmRouter, Callable]]" default="[]">
+<ParamField path="swarms" type="Optional[List[Union[SwarmRouter, Callable]]]" default="None">
   Swarms the HHCS can route tasks to. Each one needs `name`, `description` and `agents` attributes, which the constructor reads to describe the swarms in the router's system prompt, and a `run(task)` method. `swarm_type` is shown as `Unknown` when a swarm does not declare it. Any structure with a `run(task)` method works, HierarchicalSwarm and AgentRearrange included; a bare function does not
 </ParamField>
 

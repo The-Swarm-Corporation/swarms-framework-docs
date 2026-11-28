@@ -254,12 +254,12 @@ Load agents from a list of YAML files with per-file return type control.
 def load_many_agents_from_yaml(
     self,
     yaml_files: List[str],
-    return_types: List[ReturnTypes] = ["auto"],
+    return_types: Optional[List[ReturnTypes]] = None,
     **kwargs,
 ) -> list
 ```
 
-Returns one `load_agents_from_yaml()` result per file. `return_types` needs one entry per file; the default `["auto"]` covers a single file and raises `IndexError` for more.
+Returns one `load_agents_from_yaml()` result per file. `return_types` needs one entry per file; when it's left out, it is `["auto"]`, which covers a single file and raises `IndexError` for more.
 
 ### load_agents_from_csv()
 
