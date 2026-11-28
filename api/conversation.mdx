@@ -323,7 +323,7 @@ def export_and_count_categories(self) -> Dict[str, int]
 | `return_json()` | The `{"role", "content"}` dicts as an indented JSON string |
 | `return_all_except_first()` | Messages after the system prompt (when the first message has role `"System"`) and the first input |
 | `return_all_except_first_string()` | The contents of those same messages, joined by newlines |
-| `return_list_final()` / `return_dict_final()` | The last message's content as `[content]` / as the tuple `(content, content)` |
+| `return_list_final()` / `return_dict_final()` | The last message's content as `[content]` / the last message dict. An empty conversation gives `[]` / `{}` |
 | `to_dict()` / `to_list()` | The history list itself (`to_dict()` does not return a dict) |
 | `to_json()` / `to_yaml()` | The history list as a JSON / YAML string |
 | `save_as_json(force=True)` / `save_as_yaml(force=True)` | Write the history to `save_filepath`; with `force=False` and `autosave` off, only log a warning |
@@ -356,8 +356,8 @@ Agents and swarms turn a `Conversation` into their return value with `history_ou
 | `"yaml"` | `to_dict()`, then `yaml.safe_dump` | YAML string |
 | `"dict-all-except-first"` | `return_all_except_first()` | Messages after the system prompt and first input |
 | `"str-all-except-first"` | `return_all_except_first_string()` | Their contents as one string |
-| `"list-final"` | `return_list_final()` | `[content]` |
-| `"dict-final"` | `return_dict_final()` | `(content, content)` |
+| `"list-final"` | `return_list_final()` | `[content]`, or `[]` when empty |
+| `"dict-final"` | `return_dict_final()` | The last message dict, or `{}` when empty |
 
 Any other value raises `ValueError`. The `"xml"` output type has been removed.
 
