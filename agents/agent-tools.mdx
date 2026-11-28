@@ -51,7 +51,7 @@ print(response)
 
 For reliable tool execution, functions must have:
 
-1. **Type hints** for every parameter without a default. A missing one raises `TypeError` when the agent is built. A missing return annotation only logs a warning.
+1. **Type hints** for every parameter without a default. A missing one raises `TypeError` when the agent is built. A missing return annotation only logs a warning. `*args` and `**kwargs` need no hint: they are left out of the tool schema, so the model never fills them.
 2. **A docstring** describing the function's purpose. A missing one raises `ValueError` when the agent is built.
 3. **Parameter descriptions** the model can read. The whole docstring, `Args:` section included, becomes the tool description.
 
