@@ -273,13 +273,13 @@ swarm = HeavySwarm(
 result = swarm.run("Complex strategic decision")
 ```
 
-Per-loop semantics:
+Per-loop semantics, for the task that question generation gets:
 
 1. Loop 1: original task only
 2. Loop 2: `"Previous loop results: <output>\n\nOriginal task: <task>\n\n"` followed by an instruction to refine and build on the previous loop
 3. Loop 3: same shape — refine, fill gaps, deepen the analysis
 
-The conversation is kept across loops within one `run()`, so a later synthesis also sees the earlier loops' questions and answers.
+The synthesis agent or captain gets the original task in every loop. The conversation is kept across loops within one `run()`, so a later synthesis also sees the earlier loops' questions, answers and syntheses.
 
 ## Dashboard Features
 
