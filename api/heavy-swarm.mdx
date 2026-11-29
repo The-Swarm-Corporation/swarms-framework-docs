@@ -201,7 +201,7 @@ Executes the complete HeavySwarm orchestration flow with multi-loop functionalit
 **Workflow:**
 1. Clears the conversation and resets every agent's memory, so a reused swarm starts each call from an empty history and does not answer with the previous run's questions, then adds the task
 2. For first loop: Execute original task with full orchestration
-3. For subsequent loops: Combine previous results with original task as context
+3. For subsequent loops: Give question generation the previous synthesis and the original task. Synthesis always gets the original task and reads the previous synthesis from the conversation
 4. Question generation: Generate specialized questions for the active variant's agents. When `img` is given, the decomposer sees the image too, so the questions refer to what it shows
 5. Parallel execution: Run the variant's specialized agents concurrently, each on its own question and the image
 6. Synthesis: The synthesis agent or captain receives the conversation as chat turns (the task, the generated questions and every worker's answer) and writes the final response
