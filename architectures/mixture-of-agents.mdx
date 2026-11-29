@@ -132,7 +132,7 @@ After the last layer, the aggregator reads every labelled answer from every laye
 </ParamField>
 
 <ParamField path="aggegrator_args" type="Dict[str, Any]" default="None">
-  Extra `Agent` keyword arguments forwarded to the **automatically created** aggregator. Ignored entirely when you pass your own `aggregator_agent`.
+  `Agent` keyword arguments for the **automatically created** aggregator, overriding its defaults. Ignored entirely when you pass your own `aggregator_agent`.
 </ParamField>
 
 <Warning>
@@ -306,8 +306,9 @@ moa = MixtureOfAgents(
 # - dynamic_context_window=True
 ```
 
-Use `aggegrator_args` to pass any other `Agent` keyword argument through to that
-auto-created aggregator:
+Use `aggegrator_args` to pass any `Agent` keyword argument through to that
+auto-created aggregator. A key that is also one of the defaults above, such as
+`max_loops`, overrides it:
 
 ```python
 moa = MixtureOfAgents(
