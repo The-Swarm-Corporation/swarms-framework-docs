@@ -635,6 +635,10 @@ Commonly used constructor parameters:
   Called with each call's token counts. For a stream, it fires once the provider's final usage chunk has been consumed
 </ParamField>
 
+<ParamField path="thinking_hook" type="Callable[[str], None]" default="None">
+  Called with a non-streaming call's reasoning text instead of printing the Thinking panel. When `None`, the panel is printed
+</ParamField>
+
 | Method or attribute | Description |
 |---|---|
 | `run(task=None, img=None, imgs=None, messages=None, *args, **kwargs)` | Make one completion call. Keyword arguments override constructor settings for that call |
