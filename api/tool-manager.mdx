@@ -321,7 +321,7 @@ Execute the MCP tool calls in a reply, record the results, and record a summary.
 def get_agent_registry() -> Dict[str, Any]
 ```
 
-Map handoff names to agents. A dict in `agent.handoffs` is returned as is. A list or tuple is keyed by each target's `agent_name`. Anything else returns `{}`.
+Map handoff names to agents. A dict in `agent.handoffs` is returned as is. A list or tuple is keyed by each target's `agent_name`, and raises `ValueError` when two different targets share one. Anything else returns `{}`.
 
 ### handoff_task_tool
 
