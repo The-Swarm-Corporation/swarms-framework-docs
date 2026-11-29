@@ -349,6 +349,8 @@ Logs a warning when `multi_agent_collab_prompt=True` is set for a swarm type tha
 
 Serialize the router's configuration and current state to a dictionary suitable for logging or persistence.
 
+The dictionary leaves out the router's runtime objects: `_swarm_factory`, `_swarm_cache`, `workspace` and the built `swarm`.
+
 **Returns:** `Dict[str, Any]`.
 
 ```python
