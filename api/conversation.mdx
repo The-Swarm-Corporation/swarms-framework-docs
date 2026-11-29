@@ -327,7 +327,7 @@ def export_and_count_categories(self) -> Dict[str, int]
 | `to_dict()` / `to_list()` | The history list itself (`to_dict()` does not return a dict) |
 | `to_json()` / `to_yaml()` | The history list as a JSON / YAML string |
 | `save_as_json(force=True)` / `save_as_yaml(force=True)` | Write the history to `save_filepath`; with `force=False` and `autosave` off, only log a warning |
-| `load_from_json(filename)` / `load_from_yaml(filename)` | Format-specific forms of `load()` |
+| `load_from_json(filename)` / `load_from_yaml(filename)` | Format-specific forms of `load()`. Raise `FileNotFoundError` when `filename` doesn't exist, where `load()` logs a warning and returns |
 | `export_conversation(filename)` | Write the history to `filename`: the full message list as indented JSON for a `.json` name, otherwise one `role: content` line per message. `save_filepath` is not used or changed |
 | `import_conversation(filename)` | Calls `load_from_json(filename)`. Raises `ValueError` for a name that doesn't end in `.json`, since `export_conversation` writes those as text |
 | `search_keyword_in_conversation(keyword)` | Like `search()`, for string contents only |
