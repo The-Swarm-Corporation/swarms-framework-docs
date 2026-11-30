@@ -395,13 +395,13 @@ print(structure)
 ```python
 rearrange = AgentRearrange(
     agents=[researcher, writer],
-    flow="Researcher -> Writer",
+    flow="researcher -> writer",
 )
 
-# Writer gets its own task, with Researcher's answer as context
+# writer gets its own task, with researcher's answer as context
 result = rearrange.run(
     "Research tidal energy",
-    custom_tasks={"Writer": "Write a haiku about the findings"},
+    custom_tasks={"writer": "Write a haiku about the findings"},
 )
 ```
 
