@@ -174,6 +174,10 @@ A failing agent raises, in a sequential step and in a parallel step alike: the e
   Path to input image if required by any agents
 </ParamField>
 
+<ParamField path="custom_tasks" type="Optional[Dict[str, str]]" default="None">
+  A task for each named agent, passed as a keyword. Just before that agent's step, its task is added to the shared conversation as a `User` turn. Each name must have a step of its own in the flow, or `run()` raises `ValueError` before any agent runs.
+</ParamField>
+
 <ResponseField name="result" type="Union[str, List[str], Dict[str, str]]">
   The processed output in the format specified by output_type
 </ResponseField>

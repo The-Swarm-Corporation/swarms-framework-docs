@@ -390,9 +390,22 @@ print(structure)
 
 ### Custom tasks for specific agents
 
-<Warning>
-  `run()` accepts a `custom_tasks` dict, but the current implementation splices the custom task text into the flow as if it were an agent name. A run with `custom_tasks` raises `ValueError`: either the agent name is not found in the flow, or the spliced text is "not registered" when its step is reached. Put per-agent instructions in each agent's `system_prompt` instead.
-</Warning>
+`run()` takes a `custom_tasks` dict that maps an agent's name to a task of its own. Just before that agent's step, the task is added to the shared conversation as a `User` turn, so the agent receives it as its task, with everything before it as context. Later agents see it in the conversation too.
+
+```python
+rearrange = AgentRearrange(
+    agents=[researcher, writer],
+    flow="Researcher -> Writer",
+)
+
+# Writer gets its own task, with Researcher's answer as context
+result = rearrange.run(
+    "Research tidal energy",
+    custom_tasks={"Writer": "Write a haiku about the findings"},
+)
+```
+
+Each name in `custom_tasks` must have a step of its own in the flow. A name that doesn't, including one that only runs in a parallel step, raises `ValueError` before any agent runs. `run_stream()` doesn't support `custom_tasks`.
 
 ### Output Formatting
 
