@@ -247,7 +247,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state during execution: `save()` at the start and end of each run and on errors, plus a `config.json` snapshot in the agent workspace at each loop step. See [Autosave](#autosave).
+  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. See [Autosave](#autosave).
 </ParamField>
 
 <ParamField path="dashboard" type="bool" default="False">
