@@ -391,7 +391,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="handoffs" type="Union[Sequence[Callable], Any]" default="None">
-  Agents this agent can delegate to, as a list or a `{name: agent}` dict. The agent gets a `handoff_task` tool and a prompt listing each target's name and description. See [Agent Handoffs and Task Delegation](#agent-handoffs-and-task-delegation).
+  Agents this agent can delegate to, as a list or a `{name: agent}` dict. The agent gets a `handoff_task` tool and a prompt listing each target's name and description. Targets are addressed by name, so in a list each one needs its own `agent_name`: two different agents with the same name, such as two left on the default `swarm-worker-01`, raise `ValueError` when the agent is built. See [Agent Handoffs and Task Delegation](#agent-handoffs-and-task-delegation).
 </ParamField>
 
 <ParamField path="capabilities" type="List[str]" default="None">
