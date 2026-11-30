@@ -230,7 +230,7 @@ result = council.run(task="Some query")
 With `verbose=True`, the council logs one line per stage:
 
 ```
-[LLM Council] Initialized with 4 members: GPT-5.1-Councilor, Gemini-3-Pro-Councilor, Claude-Sonnet-4.5-Councilor, Grok-4-Councilor
+[LLM Council] Initialized with 4 members: GPT-Councilor, Gemini-Councilor, Claude-Councilor, Grok-Councilor
 [LLM Council] Collecting responses from 4 members
 [LLM Council] Members ranking the anonymized responses
 [LLM Council] Chairman synthesizing the final answer
@@ -314,14 +314,14 @@ The full conversation (for example with `output_type="dict"`) looks like this. T
 ```python
 [
     {"role": "User", "content": "Original query"},
-    {"role": "GPT-5.1-Councilor", "content": "Response..."},
-    {"role": "Gemini-3-Pro-Councilor", "content": "Response..."},
-    {"role": "Claude-Sonnet-4.5-Councilor", "content": "Response..."},
-    {"role": "Grok-4-Councilor", "content": "Response..."},
-    {"role": "GPT-5.1-Councilor-Evaluation", "content": "Evaluation..."},
-    {"role": "Gemini-3-Pro-Councilor-Evaluation", "content": "Evaluation..."},
-    {"role": "Claude-Sonnet-4.5-Councilor-Evaluation", "content": "Evaluation..."},
-    {"role": "Grok-4-Councilor-Evaluation", "content": "Evaluation..."},
+    {"role": "GPT-Councilor", "content": "Response..."},
+    {"role": "Gemini-Councilor", "content": "Response..."},
+    {"role": "Claude-Councilor", "content": "Response..."},
+    {"role": "Grok-Councilor", "content": "Response..."},
+    {"role": "GPT-Councilor-Evaluation", "content": "Evaluation..."},
+    {"role": "Gemini-Councilor-Evaluation", "content": "Evaluation..."},
+    {"role": "Claude-Councilor-Evaluation", "content": "Evaluation..."},
+    {"role": "Grok-Councilor-Evaluation", "content": "Evaluation..."},
     {"role": "Chairman", "content": "Final synthesized answer"}
 ]
 ```
