@@ -311,7 +311,7 @@ router = SwarmRouter(
 
 ### `run(task=None, img=None, ...)`
 
-Execute the configured swarm with a single task. For a list of tasks, use `batch_run()` or `concurrent_run()` below.
+Execute the configured swarm with a single task. For a list of tasks, use `batch_run()` below.
 
 ```python
 result = router.run(
@@ -330,19 +330,11 @@ result = router("Analyze market trends")
 
 ### `batch_run(tasks, img=None, imgs=None, ...)`
 
-Process multiple tasks sequentially. Re-uses the cached underlying swarm.
+Run a list of tasks. Results come back in task order. A swarm with a `batch_run()` of its own, such as `AgentRearrange` or `ConcurrentWorkflow`, receives the whole list. For every other swarm type, and whenever `fallback_swarms` or `max_workers` is set, the tasks run through `run()` in parallel, each on its own copy of the router. `img` gives every task the same image, and `imgs` pairs one image with each task.
 
 ```python
 tasks = ["Task 1", "Task 2", "Task 3"]
 results = router.batch_run(tasks)
-```
-
-### `concurrent_run(tasks, imgs=None, ...)`
-
-Run multiple tasks through `run()` in parallel. Results come back in task order. `imgs`, if given, pairs one image with each task.
-
-```python
-results = router.concurrent_run(["Task 1", "Task 2", "Task 3"])
 ```
 
 ### `usage`
