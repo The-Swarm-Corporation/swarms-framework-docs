@@ -390,25 +390,24 @@ print(this_run)  # input_tokens, output_tokens, cached_tokens, reasoning_tokens,
 
 Agent totals are lifetime totals, so take the difference between two reads to get the cost of one run.
 
-## Batch and Concurrent Execution
+## Batch Execution
 
-`SwarmRouter` exposes the same task-execution helpers regardless of which architecture is selected.
+`batch_run()` takes a list of tasks for any architecture and returns the results in task order.
 
 ```python
 router = SwarmRouter(swarm_type="SequentialWorkflow", agents=agents)
 
-# Sequential batch
 tasks = [
     "Summarize the 2026 AI hardware market.",
     "Summarize the 2026 AI software market.",
     "Summarize the 2026 AI services market.",
 ]
-sequential_results = router.batch_run(tasks)
 
-# Tasks run concurrently, one per thread
-threaded_results = router.concurrent_run(
-    ["Summarize the 2026 generative-AI consumer landscape."]
-)
+# SequentialWorkflow has no batch_run of its own, so the tasks run in parallel
+results = router.batch_run(tasks)
+
+# The same tasks, two at a time
+results = router.batch_run(tasks, max_workers=2)
 ```
 
 ## Choosing a `swarm_type`

@@ -242,13 +242,13 @@ router = SwarmRouter(
   Raised by `run()` only when `fallback_swarms` is set and every swarm in the chain fails. The message names each attempt, and `__cause__` is the last error. Without `fallback_swarms`, `run()` re-raises whatever the swarm raised.
 </ResponseField>
 
-If the selected factory itself raises while building the swarm, the error is wrapped in a `RuntimeError` (`"Failed to create swarm ..."`). `batch_run()` wraps any per-task failure in a `RuntimeError`.
+If the selected factory itself raises while building the swarm, the error is wrapped in a `RuntimeError` (`"Failed to create swarm ..."`). `batch_run()` adds no wrapper of its own. It raises whatever the swarm's `batch_run()` or a task's `run()` raises.
 
 ## Methods
 
 ### `run(task=None, img=None, *args, **kwargs)`
 
-Execute a single task using the configured swarm. To run a list of tasks, use `batch_run()` or `concurrent_run()` below.
+Execute a single task using the configured swarm. To run a list of tasks, use `batch_run()` below.
 
 <ParamField path="task" type="str" optional>
   The task to be executed. Required for most `swarm_type` values.
@@ -280,54 +280,48 @@ result = router("Analyse Q1 market trends.")
 
 ---
 
-### `batch_run(tasks, img=None, imgs=None, *args, **kwargs)`
+### `batch_run(tasks, img=None, imgs=None, *args, max_workers=None, **kwargs)`
 
-Execute many tasks sequentially by calling `run()` once per task. The cached swarm is reused across tasks.
+Run a list of tasks and return the results in task order.
+
+When the swarm has a `batch_run()` of its own, and neither `fallback_swarms` nor `max_workers` is set, the router hands it the whole list, and that method decides how the tasks run:
+
+| `swarm_type` | What its `batch_run()` does |
+|---|---|
+| `"AgentRearrange"` | Runs up to `batch_size` tasks at a time (10 by default), each on its own copy of the swarm. |
+| `"ConcurrentWorkflow"` | Runs the tasks one after another, each with its own conversation. |
+| `"MajorityVoting"` | Runs the tasks one after another. |
+| `"MultiAgentRouter"` | Routes the tasks one after another. A task that fails is logged and left out of the results. It takes no images. |
+
+Every other swarm type, any router with `fallback_swarms`, and any call that sets `max_workers` runs the tasks through `run()` in parallel on a thread pool. Each task gets its own copy of the router and its own swarm, so no two tasks share a conversation. The tracing context follows each task into its worker thread. A task's swarm is dropped when the task ends, so `usage` leaves out the tokens spent by agents that swarm built for itself, such as a `HierarchicalSwarm` director, and `active_swarm_type` and `fallback_attempts` keep the values the last `run()` gave them.
 
 <ParamField path="tasks" type="List[str]" required>
   Tasks to process.
 </ParamField>
 
 <ParamField path="img" type="str" optional>
-  Single image applied to every task.
+  One image applied to every task.
 </ParamField>
 
 <ParamField path="imgs" type="List[str]" optional>
-  Forwarded unchanged as `imgs=` to every `run()` call, and only when given. It is not split per task; use `concurrent_run()` for one image per task.
+  One image per task, paired by position. Used in place of `img` when both are given. When the tasks go through `run()`, it must be the same length as `tasks`, or `ValueError` is raised.
 </ParamField>
+
+<ParamField path="max_workers" type="int" optional>
+  Thread limit for the `run()` path. Setting it selects that path, even for a swarm with a `batch_run()` of its own. The default is one thread per task.
+</ParamField>
+
+Extra `**kwargs` go to the swarm's `batch_run()`, or to each `run()` call.
 
 **Returns:** `List[Any]` — results in the same order as `tasks`.
 
-**Raises:** `RuntimeError` wrapping the first failure.
+**Raises:** `RuntimeError` when the swarm can't be built, `ValueError` when the tasks go through `run()` and `imgs` is not one per task, and otherwise whatever the swarm's `batch_run()` or a task's `run()` raises. With `fallback_swarms`, a task that fails on every swarm type raises `SwarmRouterRunError`.
 
 ```python
 results = router.batch_run([
     "Summarize Q1.",
     "Summarize Q2.",
     "Summarize Q3.",
-])
-```
-
----
-
-### `concurrent_run(tasks, imgs=None, *args, **kwargs)`
-
-Execute `tasks` through `run()` in parallel on a thread pool with one thread per task. The concurrent counterpart to `batch_run()`. The tracing context follows each task into its worker thread.
-
-<ParamField path="tasks" type="List[str]" required>
-  Tasks to execute in parallel.
-</ParamField>
-
-<ParamField path="imgs" type="List[str]" optional>
-  One image per task, paired by position. Must be the same length as `tasks`, or `ValueError` is raised.
-</ParamField>
-
-**Returns:** `List[Any]` — one result per task, in task order.
-
-```python
-results = router.concurrent_run([
-    "Summarize Q1.",
-    "Summarize Q2.",
 ])
 ```
 
@@ -400,6 +394,8 @@ When `autosave=True`, the router writes to:
 ```
 
 `workspace_dir` is the `WORKSPACE_DIR` environment variable. When it is unset, the router sets it to `./agent_workspace` under the current directory. `metadata.json` records the task, the `swarm_type` that served the run, and any `fallback_attempts`.
+
+A batch that `batch_run()` hands to the swarm's own `batch_run()` rewrites neither file. When the tasks go through `run()`, each task that succeeds rewrites both, so the two files can end up from different tasks.
 
 ## Fallback swarms
 
