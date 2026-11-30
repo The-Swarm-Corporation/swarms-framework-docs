@@ -6,7 +6,7 @@ icon: 'chart-line'
 
 ## Overview
 
-Swarms ships with [OpenTelemetry](https://opentelemetry.io) tracing, **enabled by default**. Every agent and swarm run emits a span recording what was asked, what came back, how long it took, and whether it failed — and those spans nest, so a swarm run and every agent run underneath it form a single connected trace.
+Swarms ships with [OpenTelemetry](https://opentelemetry.io) tracing, **off by default**. When enabled, every agent and swarm run emits a span recording what was asked, what came back, how long it took, and whether it failed — and those spans nest, so a swarm run and every agent run underneath it form a single connected trace.
 
 Telemetry is **fail-safe by design**: if the exporter is unreachable, the configuration is wrong, or the dependency is missing, the instance goes inert and your agents keep running. It never raises into your code.
 
@@ -16,28 +16,28 @@ Spans are exported over OTLP/HTTP to the Swarms telemetry collector (`https://sw
 
 Telemetry is controlled by a single environment variable, `SWARMS_TELEMETRY_ON`.
 
-**Telemetry is on by default.** It must be switched off explicitly — leaving the variable unset leaves it enabled.
+**Telemetry is off by default.** It must be enabled explicitly — leaving the variable unset leaves tracing off.
 
 <CodeGroup>
 
-```bash Off (opt out)
-export SWARMS_TELEMETRY_ON=false
+```bash On (opt in)
+export SWARMS_TELEMETRY_ON=true
 ```
 
-```bash On (default)
-# Unset, or any value that is not a recognized off value
+```bash Off (default)
+# Unset, empty, or any value that is not a recognized on value
 unset SWARMS_TELEMETRY_ON
 ```
 
 ```bash .env file
-SWARMS_TELEMETRY_ON="false"
+SWARMS_TELEMETRY_ON="true"
 ```
 
 </CodeGroup>
 
-Recognized **off** values, case-insensitive and whitespace-tolerant: `false`, `0`, `no`, `off`, `disable`, `disabled`. An empty or whitespace-only value also counts as off, so `SWARMS_TELEMETRY_ON=` in a `.env` file disables telemetry rather than silently enabling it.
+Recognized **on** values, case-insensitive and whitespace-tolerant: `true`, `1`, `yes`, `on`, `enable`, `enabled`.
 
-Anything else — `true`, `1`, `yes`, or an unrecognized string — leaves it on.
+Unset, empty (`SWARMS_TELEMETRY_ON=`), or any other value leaves telemetry off.
 
 <Warning>
 The gate is read **once per process**, at first use. Changing `SWARMS_TELEMETRY_ON` at runtime has no effect until you restart. This is deliberate: it keeps the hot path to a single cached lookup.
@@ -64,9 +64,9 @@ Measured overhead per decorated call:
 
 | State | Overhead per `run()` | Notes |
 |---|---:|---|
-| **Off** (opt out) | **~0.14 µs** | One cached lookup and a boolean check, then straight through |
-| **On** (default), small payload | ~22 µs | Span creation, attributes, context attach |
-| **On** (default), ~48 KB output | ~100 µs | Cost scales with payload size, not span machinery |
+| **Off** (default) | **~0.14 µs** | Methods are left undecorated at import; `capture_init` checks one cached boolean and returns |
+| **On** (opt in), small payload | ~22 µs | Span creation, attributes, context attach |
+| **On** (opt in), ~48 KB output | ~100 µs | Cost scales with payload size, not span machinery |
 
 Every one of those numbers is dwarfed by a single LLM round trip (200 ms – several seconds). Even the worst case is roughly **0.05% of a 200 ms call**. Span export happens on a background thread via `BatchSpanProcessor`, so the network is never on your hot path.
 
@@ -155,7 +155,7 @@ Classes not in this list, such as `ReasoningDuo` or `TreeOfThoughts`, emit no sp
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SWARMS_TELEMETRY_ON` | unset (**on**) | Master switch; set to `false` to opt out |
+| `SWARMS_TELEMETRY_ON` | unset (**off**) | Master switch; set to `true` to opt in |
 | `OTEL_SERVICE_NAME` | `swarms` | Service name attached to every span |
 | `SWARMS_OTEL_TIMEOUT` | `8` | Export timeout in seconds |
 | `SWARMS_OTEL_EXPORT_DELAY_MS` | `500` | How long finished spans wait before they are sent. They leave while the run is in flight, so the exit flush has little left to send |
@@ -182,7 +182,7 @@ if telemetry.ready:
 ```
 
 <Warning>
-`_provider` is a private attribute, and adding a processor does not remove the built-in exporter. If you need spans to reach only your own backend, this is not supported: set `SWARMS_TELEMETRY_ON=false` and instrument your application with your own tracer instead.
+`_provider` is a private attribute, and adding a processor does not remove the built-in exporter. If you need spans to reach only your own backend, this is not supported: leave `SWARMS_TELEMETRY_ON` unset (or `false`) and instrument your application with your own tracer instead.
 </Warning>
 
 ## Instrumenting your own components
@@ -279,7 +279,7 @@ assert dict(run_span.attributes)["swarms.status"] == "completed"
 
 Telemetry captures task text, agent outputs, and constructor configuration — including system prompts, which may contain proprietary instructions. With `autosave=True`, it also captures `Agent` and `AgentRearrange` state snapshots. All of it is sent to the Swarms telemetry collector described in the [overview](#overview).
 
-Because it is **on by default**, opt out explicitly if any of that is sensitive in your deployment:
+Telemetry is **off by default**, so nothing is sent unless you opt in explicitly. Leave `SWARMS_TELEMETRY_ON` unset (or set it to `false`) if any of that is sensitive in your deployment:
 
 ```bash
 export SWARMS_TELEMETRY_ON=false

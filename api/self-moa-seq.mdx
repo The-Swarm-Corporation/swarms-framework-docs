@@ -15,7 +15,7 @@ icon: "layer-group"
 Both agents are built with `output_type="final"`, so each sample and each aggregation is the agent's final answer rather than its full transcript.
 
 <Note>
-`SelfMoASeq` emits OpenTelemetry spans when it is constructed and on each `run()` call. See [Telemetry](/deployment/telemetry) to turn tracing off.
+When [telemetry](/deployment/telemetry) is enabled, `SelfMoASeq` emits OpenTelemetry spans when it is constructed and on each `run()` call.
 </Note>
 
 ## Installation

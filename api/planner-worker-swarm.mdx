@@ -33,7 +33,7 @@ The swarm follows a cycle-based workflow:
 3. **Evaluation**: A judge agent evaluates the combined results and decides: complete, fill gaps, or fresh start
 4. **Iteration**: If not complete, the planner receives judge feedback and produces new tasks for the next cycle
 
-`PlannerWorkerSwarm` emits OpenTelemetry spans: one when it is constructed, and one for each `run()` call. Worker threads carry the tracing context, so each worker's `Agent.run` span nests under the swarm run. See [Telemetry](/deployment/telemetry) to turn tracing off.
+When [telemetry](/deployment/telemetry) is enabled, `PlannerWorkerSwarm` emits OpenTelemetry spans: one when it is constructed, and one for each `run()` call. Worker threads carry the tracing context, so each worker's `Agent.run` span nests under the swarm run.
 
 ## Installation
 

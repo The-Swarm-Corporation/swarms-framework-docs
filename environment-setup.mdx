@@ -84,8 +84,8 @@ The fastest way to get started is to create a `.env` file in your project root:
   Check each agent's model against the model catalog when it is built, and warn about an unknown model, a `max_tokens` above the model's limit, or tools on a model without function calling. Only the value `true` (any case) enables it.
 </ParamField>
 
-<ParamField path="SWARMS_TELEMETRY_ON" type="bool" default="True">
-  OpenTelemetry tracing, on by default. Set it to `False` to opt out. The other `SWARMS_OTEL_*` variables are described in [Telemetry](/deployment/telemetry).
+<ParamField path="SWARMS_TELEMETRY_ON" type="bool" default="False">
+  OpenTelemetry tracing, off by default. Set it to `True` to opt in. The other `SWARMS_OTEL_*` variables are described in [Telemetry](/deployment/telemetry).
 </ParamField>
 
 ### Email channel credentials
@@ -157,7 +157,7 @@ OPENROUTER_API_KEY="your-openrouter-key"
 XAI_API_KEY="your-xai-key"
 
 # Swarms Settings (Optional)
-SWARMS_TELEMETRY_ON="false"      # opt out of OpenTelemetry tracing, which is on by default
+SWARMS_TELEMETRY_ON="False"      # OpenTelemetry tracing (off by default; set to "true" to opt in)
 SWARMS_LLM_BACKEND=""            # "litellm" or "routehub"; unset picks RouteHub when installed
 SWARMS_LOG_FILES="False"         # write log files to WORKSPACE_DIR/logs
 SWARMS_GLOBAL_LOGGER_ON="True"   # False turns every Swarms log off

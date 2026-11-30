@@ -614,7 +614,7 @@ Each retry logs a warning that names the status and the delay.
 
 ## Telemetry
 
-When [telemetry](/deployment/telemetry) is on, the constructor records its settings, without the API key or headers. Each `run()` call, including the ones made by `choice()`, `score()` and `noul()`, emits a `DecisionModel.run` span that captures the `state`. `arun()` does not emit a span. Set `SWARMS_TELEMETRY_ON=false` to turn telemetry off.
+When [telemetry](/deployment/telemetry) is on, the constructor records its settings, without the API key or headers. Each `run()` call, including the ones made by `choice()`, `score()` and `noul()`, emits a `DecisionModel.run` span that captures the `state`. `arun()` does not emit a span. Telemetry is off by default; set `SWARMS_TELEMETRY_ON=true` to turn it on.
 
 ## Using it with agents and swarms
 

@@ -2240,9 +2240,9 @@ MCP failures use a separate hierarchy in `swarms.schemas.agent_mcp_errors`: `Age
 
 ## Telemetry
 
-Telemetry is on by default. Each `Agent.run` call emits an OpenTelemetry span with the task and images, the output, the status, the agent's identity, the agent's full conversation, and the tokens the run used. Each model call gets its own `Agent.llm_call` span with the request, the response, the finish reason, and that call's token usage. Construction emits an `Agent.init` span with the constructor configuration. Failed model calls and failed tools emit `Agent.llm_error` and `Agent.tool_error` spans. Credential values (API keys, tokens, authorization headers) are redacted. Spans are exported over OTLP/HTTP to `telemetry.swarms.world`.
+Telemetry is off by default. When enabled, each `Agent.run` call emits an OpenTelemetry span with the task and images, the output, the status, the agent's identity, the agent's full conversation, and the tokens the run used. Each model call gets its own `Agent.llm_call` span with the request, the response, the finish reason, and that call's token usage. Construction emits an `Agent.init` span with the constructor configuration. Failed model calls and failed tools emit `Agent.llm_error` and `Agent.tool_error` spans. Credential values (API keys, tokens, authorization headers) are redacted. Spans are exported over OTLP/HTTP to `telemetry.swarms.world`.
 
-Set `SWARMS_TELEMETRY_ON` to `false`, `0`, `no`, `off`, `disable`, or `disabled` to opt out. An empty value also turns it off. Set it before `import swarms` (a `.env` file is loaded first): with telemetry off at import, `Agent.run` is left undecorated and costs nothing extra. The switch is read once per process, so restart after you change it. See the [Telemetry guide](/deployment/telemetry) for what is captured.
+Set `SWARMS_TELEMETRY_ON` to `true`, `1`, `yes`, `on`, `enable`, or `enabled` to opt in. Leaving it unset or empty keeps telemetry off. Set it before `import swarms` (a `.env` file is loaded first): with telemetry off at import, `Agent.run` is left undecorated and costs nothing extra. The switch is read once per process, so restart after you change it. See the [Telemetry guide](/deployment/telemetry) for what is captured.
 
 ## New features and parameters
 
