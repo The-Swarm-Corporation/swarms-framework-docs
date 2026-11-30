@@ -274,7 +274,7 @@ def process_request(request_id, task):
 
 ### Tracing
 
-Swarms emits OpenTelemetry spans for every agent and swarm run by default. See [Telemetry](/deployment/telemetry) for what is captured, where it is sent, and how to opt out with `SWARMS_TELEMETRY_ON=false`.
+Swarms supports OpenTelemetry spans for every agent and swarm run (off by default). See [Telemetry](/deployment/telemetry) for what is captured, where it is sent, and how to opt in with `SWARMS_TELEMETRY_ON=true`.
 
 ### Token usage
 

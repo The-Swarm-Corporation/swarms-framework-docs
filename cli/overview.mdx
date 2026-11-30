@@ -126,7 +126,7 @@ The CLI uses several environment variables for configuration:
 - `OPENROUTER_API_KEY` - OpenRouter API key (offered by `swarms init`)
 - `SWARMS_API_KEY` - Swarms platform key, required for `--marketplace-prompt-id`
 - `WORKSPACE_DIR` - Directory for agent state and logs (default: `./agent_workspace`)
-- `SWARMS_TELEMETRY_ON` - Set to `false` to opt out of [OpenTelemetry tracing](/deployment/telemetry), which is on by default
+- `SWARMS_TELEMETRY_ON` - Set to `true` to opt in to [OpenTelemetry tracing](/deployment/telemetry), which is off by default
 
 Set these in your `.env` file or export them directly. The CLI loads the nearest `.env`, searching upward from the current directory, and never overrides a variable you already exported:
 

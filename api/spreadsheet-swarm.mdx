@@ -9,7 +9,7 @@ icon: "table"
 The `SpreadSheetSwarm` processes tasks concurrently across multiple agents and automatically saves execution metadata to CSV files. It supports loading agent configurations from CSV files and running tasks either from configuration or on-demand.
 
 <Note>
-`SpreadSheetSwarm` emits OpenTelemetry spans: one when it is constructed, and one for each `run()` and `run_from_config()` call. See [Telemetry](/deployment/telemetry) to turn tracing off.
+When [telemetry](/deployment/telemetry) is enabled, `SpreadSheetSwarm` emits OpenTelemetry spans: one when it is constructed, and one for each `run()` and `run_from_config()` call.
 </Note>
 
 ## Installation
