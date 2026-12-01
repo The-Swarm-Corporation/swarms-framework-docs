@@ -163,6 +163,8 @@ Classes not in this list, such as `ReasoningDuo` or `TreeOfThoughts`, emit no sp
 | `SWARMS_OTEL_MAX_CHARS` | `16000` | Max characters per input/output attribute |
 | `SWARMS_OTEL_MAX_CONFIG_CHARS` | `65536` | Max characters for a captured `init` config |
 
+A blank or malformed value for any of the numeric settings above falls back to its default with a warning, so a bad setting never stops swarms from importing.
+
 The OTLP endpoint is not configurable through environment variables. Spans go to the Swarms collector whenever telemetry is on.
 
 ## Sending spans to your own backend
