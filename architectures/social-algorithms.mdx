@@ -433,6 +433,11 @@ Analyst: Analyst handled: Analyze: ...
 Demo: Analyst handled: Analyze: ...
 ```
 
+Runs that share an agent take turns. While one `run` has an agent patched, a
+`run` on another `SocialAlgorithms` that uses the same agent waits for it to
+finish, so each conversation holds only its own calls and the agent gets its
+own methods back. Runs with no agent in common still run in parallel.
+
 `talk_to` calls record the receiver in the message metadata. The conversation
 accumulates across runs, so call `clear_communication_history()` between
 unrelated tasks.
