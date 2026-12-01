@@ -51,7 +51,7 @@ pip install -U swarms
 | [Auto Agent Builder](/api/auto-agent-builder) | Automated roster creation | Generates the agent roster for a task and leaves the architecture to you |
 | [PlannerWorkerSwarm](/api/planner-worker-swarm) | Plan-then-delegate execution | A planner emits a dependency-aware task queue that a pool of workers claims and executes concurrently |
 | [PlannerGeneratorEvaluator](/api/planner-generator-evaluator) | Contract-checked generation | A planner sets step contracts, a generator produces, an evaluator scores each step |
-| [LongAgentSwarm](/api/long-agent-swarm) | Questions about a text too long for one context window | A leader questions one member per chunk and has members that disagree check each other |
+| [LongAgentSwarm](/api/long-agent-swarm) | Questions about a text too long for one context window | A leader instructs one member per chunk and has members that disagree share their chunks and answer again |
 | [ForestSwarm](/api/forest-swarm) | Topical routing over large rosters | Organizes agents into trees and routes each task by embedding similarity |
 | [SubagentRegistry](/api/async-subagent) | Background delegation | Spawns async subagent tasks with status tracking, retries and depth limits |
 
