@@ -14,7 +14,7 @@ The Social Algorithms framework provides a flexible system for defining custom s
 | Complex Multi-Agent Workflows | Implement complex multi-agent workflows |
 | Emergent Behaviors | Create emergent behaviors through agent interactions |
 | Communication Logging | Log and track all communication between agents |
-| Timeout & Error Handling | Execute algorithms with timeout protection; errors are logged and re-raised |
+| Error Handling | Errors raised by the algorithm or agents are logged and re-raised |
 | Tracing | Construction and each `run` are captured as OpenTelemetry spans when [telemetry](/deployment/telemetry) is on |
 
 ## Installation
@@ -51,12 +51,8 @@ from swarms import SocialAlgorithms
   The callable that defines the communication sequence. Must accept (agents, task, **kwargs) as parameters.
 </ParamField>
 
-<ParamField path="max_execution_time" type="float" default="300.0">
-  Maximum time allowed for algorithm execution in seconds.
-</ParamField>
-
 <ParamField path="output_type" type="OutputType" default="dict">
-  Shape of `final_outputs`. `"dict"` wraps a non-dict result as `{"result": ...}`, `"list"` wraps a non-list result as `[...]`, and `"str"` converts a non-string result with `str()`. Any other value returns the result unchanged.
+  Format of the conversation output returned by `run()`, passed to `history_output_formatter`. Supports all standard `HistoryOutputType` values such as `"dict"`, `"list"`, `"str"`, `"final"`, `"json"`, `"yaml"`, and `"all"`.
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="False">
@@ -64,9 +60,8 @@ from swarms import SocialAlgorithms
 </ParamField>
 
 <Note>
-  `enable_communication_logging`, `parallel_execution` and `max_workers` were
-  removed. Agent messages are now always recorded, and the two parallel options
-  were stored but never used. Passing them is accepted and ignored.
+  `enable_communication_logging`, `parallel_execution`, `max_workers` and
+  `max_execution_time` were removed. Passing them is still accepted and ignored.
 </Note>
 
 ## Instance attributes
@@ -83,7 +78,6 @@ The constructor calls `_validate_inputs()` before returning, which raises:
 | Exception | Condition |
 |---|---|
 | `ValueError` | `agents` is empty, or any element of `agents` is not an `Agent` instance |
-| `ValueError` | `max_execution_time` is not positive (`<= 0`) |
 | `InvalidAlgorithmError` | `social_algorithm` is set but not callable |
 
 ## Methods
@@ -93,7 +87,7 @@ The constructor calls `_validate_inputs()` before returning, which raises:
 Execute the social algorithm with the given task.
 
 ```python
-def run(self, task: str, algorithm_args: Optional[Dict[str, Any]] = None, **kwargs) -> SocialAlgorithmResult
+def run(self, task: str, algorithm_args: Optional[Dict[str, Any]] = None, **kwargs) -> Any
 ```
 
 **Parameters:**
@@ -103,18 +97,17 @@ def run(self, task: str, algorithm_args: Optional[Dict[str, Any]] = None, **kwar
 
 The algorithm is called as `social_algorithm(agents, task, **algorithm_args, **kwargs)`.
 
-**Returns:** `SocialAlgorithmResult` — The result of executing the social algorithm.
+**Returns:** `Any` — The conversation history formatted by `history_output_formatter` according to `output_type`.
 
 **Raises:**
 - `InvalidAlgorithmError`: If no social algorithm is defined.
-- `TimeoutError`: If the algorithm execution exceeds max_execution_time.
 - Any exception the algorithm raises, after it is logged.
 
 **Process flow:**
 1. Records the task as a `User` message. The conversation is not cleared between runs
 2. Patches each agent's `run` and `talk_to` for the duration of the call, so every agent message is recorded under the agent's name
-3. Calls the algorithm under the timeout and restores the agents afterwards, even on failure
-4. Records the algorithm's return value under the algorithm's `name` and returns a `SocialAlgorithmResult`
+3. Calls the algorithm and restores the agents afterwards, even on failure
+4. Records the algorithm's return value under the algorithm's `name` and returns `history_output_formatter(conversation=self.conversation, type=self.output_type)`
 
 ---
 
@@ -182,37 +175,19 @@ def get_algorithm_info(self) -> Dict[str, Any]
 
 **Returns:** Information about the algorithm including ID, name, description, agent count, and configuration.
 
-## Data Models
-
-### SocialAlgorithmResult
-
-Result of executing a social algorithm.
-
-| Attribute | Type | Description |
-|-----------|------|-------------|
-| `algorithm_id` | `str` | Unique identifier for the algorithm |
-| `execution_time` | `float` | Time taken to execute the algorithm in seconds |
-| `total_steps` | `int` | Number of agent messages recorded during this run |
-| `successful_steps` | `int` | Same as `total_steps` |
-| `failed_steps` | `int` | Always `0` in a returned result. A failing algorithm raises instead of returning |
-| `communication_history` | `List[Dict[str, Any]]` | Every message in the conversation, including earlier runs, as conversation dicts |
-| `final_outputs` | `Any` | The algorithm's return value, shaped by `output_type` |
-| `metadata` | `Dict[str, Any]` | Reserved; currently always an empty dict |
+## Exception Classes
 
 <Note>
-Only the `SocialAlgorithms` class itself is exported from the top-level `swarms` package. `SocialAlgorithmResult` and the exception classes below must be imported from the submodule:
+Only the `SocialAlgorithms` class itself is exported from the top-level `swarms` package. The exception classes below must be imported from the submodule:
 
 ```python
 from swarms.structs.social_algorithms import (
-    SocialAlgorithmResult,
     SocialAlgorithmError,
     InvalidAlgorithmError,
     AgentNotFoundError,
 )
 ```
 </Note>
-
-## Exception Classes
 
 - `SocialAlgorithmError` — Base exception for social algorithm errors
 - `InvalidAlgorithmError` — Raised when an invalid algorithm is provided
@@ -349,7 +324,6 @@ rd_algorithm = SocialAlgorithms(
     agents=agents,
     social_algorithm=research_development_algorithm,
     verbose=True,
-    max_execution_time=600
 )
 
 result = rd_algorithm.run("Develop a sustainable energy management system for smart cities")
@@ -464,21 +438,9 @@ def negotiation_algorithm(agents, task, **kwargs):
 
 Every `agent.run()` and `agent.talk_to()` call made while the algorithm runs is recorded into `conversation`, under the calling agent's own name. For `run`, the recorded content is whatever `run` returns. For `talk_to`, the outgoing message is recorded with the receiver's name in the message metadata. This is always on; the algorithm does not have to report anything itself.
 
-### Timeout Protection
-
-Algorithms are executed with timeout protection to prevent infinite loops. The default is 300 seconds (5 minutes), customizable via `max_execution_time`.
-
-<Warning>
-  The timeout is implemented with `signal.SIGALRM`, which only works on the main
-  thread of the main interpreter and does not exist on Windows. Calling `run()`
-  from a worker thread raises `ValueError: signal only works in main thread`.
-  `signal.alarm` also truncates to whole seconds, so a sub-second
-  `max_execution_time` rounds to `alarm(0)` and disables the timeout entirely.
-</Warning>
-
 ### Error Handling
 
-`run` raises `InvalidAlgorithmError` when no algorithm is set and `TimeoutError` when the limit is hit. Any other exception from the algorithm or an agent is logged and re-raised, so handle agent failures inside your algorithm if you want the run to continue. `remove_agent` raises `AgentNotFoundError` for an unknown name.
+`run` raises `InvalidAlgorithmError` when no algorithm is set. Any other exception from the algorithm or an agent is logged and re-raised, so handle agent failures inside your algorithm if you want the run to continue. `remove_agent` raises `AgentNotFoundError` for an unknown name.
 
 ### Tracing
 
@@ -486,7 +448,7 @@ The constructor captures its configuration and each `run` call is recorded as a 
 
 ### Output Formatting
 
-Results can be formatted as `"dict"` (default), `"list"`, or `"str"`.
+`run()` formats `conversation` with `history_output_formatter` according to `output_type` (default `"dict"`). Any supported `HistoryOutputType` value works, including `"dict"`, `"list"`, `"str"`, `"final"`, `"json"`, `"yaml"`, and `"all"`.
 
 ## Integration
 
@@ -503,10 +465,9 @@ Results can be formatted as `"dict"` (default), `"list"`, or `"str"`.
 1. **Algorithm Design**: Design algorithms to be modular and reusable. Break complex algorithms into smaller, composable functions
 2. **Error Handling**: Always include proper error handling. Check for required agents and validate inputs
 3. **Logging**: Use the built-in logging system to track execution and debug issues
-4. **Timeout Management**: Set appropriate timeouts based on algorithm complexity
-5. **Agent Roles**: Clearly define roles for each agent to ensure proper communication patterns
-6. **Testing**: Test with different agent configurations and edge cases
-7. **Documentation**: Document custom algorithms thoroughly, including expected inputs and outputs
+4. **Agent Roles**: Clearly define roles for each agent to ensure proper communication patterns
+5. **Testing**: Test with different agent configurations and edge cases
+6. **Documentation**: Document custom algorithms thoroughly, including expected inputs and outputs
 
 ## Source Code
 

@@ -17,8 +17,7 @@ The `SocialAlgorithms` framework provides complete flexibility for defining cust
 
 - Accept any callable as social algorithm
 - Automatic recording of every agent message into a `Conversation`
-- Execution timeout management
-- Multiple output formats
+- Standard `history_output_formatter` output formats
 - Add and remove agents between runs
 - Verbose logging and OpenTelemetry tracing of each run
 
@@ -76,7 +75,7 @@ social_alg = SocialAlgorithms(
 
 # Execute
 result = social_alg.run("Impact of AI on healthcare")
-print(result.final_outputs)
+print(result)
 ```
 
 ## Custom Algorithm Patterns
@@ -203,12 +202,8 @@ def consensus_algorithm(agents, task, threshold=0.7, **kwargs):
   Unique identifier for the algorithm instance. Auto-generated as a UUID if omitted.
 </ParamField>
 
-<ParamField path="max_execution_time" type="float" default="300.0">
-  Maximum execution time in seconds
-</ParamField>
-
 <ParamField path="output_type" type="OutputType" default="dict">
-  Shape of `final_outputs`: `"dict"` wraps a non-dict result as `{"result": ...}`, `"list"` wraps a non-list result in a list, and `"str"` converts with `str()`.
+  Format of the conversation output returned by `run()`, passed to `history_output_formatter` (for example `"dict"`, `"list"`, `"str"`, `"final"`, `"json"`, or `"yaml"`).
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="False">
@@ -216,9 +211,8 @@ def consensus_algorithm(agents, task, threshold=0.7, **kwargs):
 </ParamField>
 
 <Note>
-  `enable_communication_logging`, `parallel_execution` and `max_workers` were removed.
-  Agent messages are now always recorded into `conversation`, and the two parallel
-  options were stored but never used. Passing them is still accepted and ignored,
+  `enable_communication_logging`, `parallel_execution`, `max_workers` and
+  `max_execution_time` were removed. Passing them is still accepted and ignored,
   so existing call sites do not break.
 </Note>
 
@@ -226,7 +220,7 @@ def consensus_algorithm(agents, task, threshold=0.7, **kwargs):
 
 ### run()
 
-Execute the social algorithm. The task is recorded as a `User` message, every agent call is recorded under the agent's name, and the algorithm's return value is recorded under the algorithm's `name`. Each call is traced as a `SocialAlgorithms.run` span when [telemetry](/deployment/telemetry) is on.
+Execute the social algorithm. The task is recorded as a `User` message, every agent call is recorded under the agent's name, and the algorithm's return value is recorded under the algorithm's `name`. Returns `history_output_formatter(conversation=self.conversation, type=self.output_type)`. Each call is traced as a `SocialAlgorithms.run` span when [telemetry](/deployment/telemetry) is on.
 
 ```python
 result = social_alg.run(
@@ -234,9 +228,7 @@ result = social_alg.run(
     algorithm_args={"rounds": 3, "threshold": 0.8},
 )
 
-print(result.final_outputs)
-print(result.execution_time)
-print(result.successful_steps)
+print(result)
 ```
 
 `algorithm_args` and any extra keyword arguments to `run` are passed to your algorithm as keyword arguments. Extra keyword arguments win on a name conflict.
@@ -294,28 +286,6 @@ for message in social_alg.conversation.conversation_history:
 
 Empties the recorded messages. The conversation otherwise accumulates across runs,
 so call this if you are reusing one instance for unrelated tasks.
-
-## SocialAlgorithmResult
-
-Detailed execution results. `total_steps` and `successful_steps` both count the agent messages recorded during the run. `failed_steps` is always `0` in a returned result, because a failing algorithm raises instead. `metadata` is currently always empty.
-
-```python
-class SocialAlgorithmResult:
-    algorithm_id: str
-    execution_time: float
-    total_steps: int
-    successful_steps: int
-    failed_steps: int
-    communication_history: List[Dict[str, Any]]
-    final_outputs: Any
-    metadata: Dict[str, Any]
-
-# Access results
-result = social_alg.run("Task")
-print(f"Execution took {result.execution_time:.2f}s")
-print(f"Successful steps: {result.successful_steps}")
-print(f"Output: {result.final_outputs}")
-```
 
 ## Use Cases
 
@@ -422,7 +392,7 @@ social_alg = SocialAlgorithms(
 
 result = social_alg.run("Task")
 
-for message in result.communication_history:
+for message in social_alg.get_communication_history():
     print(f"{message['role']}: {str(message['content'])[:100]}")
 ```
 
@@ -436,21 +406,6 @@ Demo: Analyst handled: Analyze: ...
 `talk_to` calls record the receiver in the message metadata. The conversation
 accumulates across runs, so call `clear_communication_history()` between
 unrelated tasks.
-
-## Execution Timeout
-
-```python
-social_alg = SocialAlgorithms(
-    agents=agents,
-    social_algorithm=long_running_algorithm,
-    max_execution_time=300.0,  # 5 minutes
-)
-
-try:
-    result = social_alg.run("Complex task")
-except TimeoutError:
-    print("Algorithm execution exceeded timeout")
-```
 
 ## Output Formatting
 
@@ -474,6 +429,13 @@ social_alg_str = SocialAlgorithms(
     agents=agents,
     social_algorithm=algorithm,
     output_type="str",
+)
+
+# Final message content only
+social_alg_final = SocialAlgorithms(
+    agents=agents,
+    social_algorithm=algorithm,
+    output_type="final",
 )
 ```
 
@@ -504,12 +466,11 @@ def invalid_algorithm(wrong_params):
 
 1. **Clear Signatures**: Always accept (agents, task, **kwargs)
 2. **Error Handling**: Handle agent failures gracefully
-3. **Timeout Awareness**: Set appropriate max_execution_time. The timeout uses `signal.SIGALRM`, so call `run` from the main thread, and not on Windows
-4. **Fresh History**: Call `clear_communication_history()` between unrelated tasks, because the conversation accumulates across runs
-5. **Documentation**: Document your algorithm's communication pattern
+3. **Fresh History**: Call `clear_communication_history()` between unrelated tasks, because the conversation accumulates across runs
+4. **Documentation**: Document your algorithm's communication pattern
 
 <Warning>
-  Social algorithms have full control over agent execution - ensure proper error handling and timeout limits
+  Social algorithms have full control over agent execution — ensure proper error handling inside your algorithm
 </Warning>
 
 ## Error Handling
@@ -521,8 +482,6 @@ try:
     result = social_alg.run("Task")
 except InvalidAlgorithmError:
     print("No social algorithm was provided")
-except TimeoutError:
-    print("Execution exceeded max_execution_time")
 except Exception as e:
     print(f"Algorithm execution failed: {e}")
 ```
@@ -542,7 +501,6 @@ print(info)
 #   "name": "...",
 #   "agent_count": 3,
 #   "has_algorithm": True,
-#   "max_execution_time": 300.0,
 #   ...
 # }
 ```
