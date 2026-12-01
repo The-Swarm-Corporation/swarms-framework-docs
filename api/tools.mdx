@@ -246,7 +246,7 @@ result = tool.execute_tool_by_name(
 `swarms.tools` exports a small registry pair: the `ToolStorage` class, which holds named tool callables, and the `tool_registry` decorator, which registers a function into a `ToolStorage` instance at import time.
 
 ```python
-from swarms import ToolStorage, tool_registry
+from swarms import Agent, ToolStorage, tool_registry
 
 storage = ToolStorage(
     name="Math Tools",
@@ -261,6 +261,9 @@ def add(a: int, b: int) -> int:
 # Look the tool back up by name and call it
 add_fn = storage.get_tool("add")
 print(add_fn(2, 3))  # 5
+
+# The decorated function keeps its name and docstring, so an agent can take it as a tool
+agent = Agent(model_name="gpt-5.4", tools=[add])
 ```
 
 <Note>
