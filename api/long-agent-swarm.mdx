@@ -1,0 +1,232 @@
+---
+title: "LongAgentSwarm"
+description: "A leader questions one member agent per chunk of a long document and has members that disagree check each other"
+icon: "book-open"
+---
+
+## Overview
+
+`LongAgentSwarm` answers a question about a text too long for one agent's context window. It follows [LongAgent: Scaling Language Models to 128k Context through Multi-Agent Collaboration](https://arxiv.org/abs/2402.11550).
+
+The text is split into overlapping chunks, and each chunk goes to its own **member** agent. A **leader** agent puts a question to every member at once, reads their answers, and picks one of three states:
+
+| State | What happens next |
+|-------|-------------------|
+| `NEW_STATE` | The leader's follow-up question goes to every member |
+| `CONFLICT` | Only the members the leader names see each other's answers and answer again |
+| `ANSWER` | The run stops with the leader's final answer |
+
+```mermaid
+graph TD
+    A[Task + long context] --> B[Split context into chunks]
+    B --> C[One member per chunk]
+    C --> D[Every member answers the question]
+    D --> E{Leader state}
+    E -->|NEW_STATE| F[Follow-up question]
+    F --> D
+    E -->|CONFLICT| G[Named members check each other]
+    G --> E
+    E -->|ANSWER| H[Final answer]
+```
+
+## Installation
+
+```bash
+pip install -U swarms
+```
+
+## Attributes
+
+<ParamField path="leader_agent" type="Agent" required>
+  The agent that asks the questions and decides each round's state. The swarm changes this agent: it removes its callable `tools`, replaces its `tools_list_dictionary` with the decision tool, forces that tool call (`tool_choice` is `"auto"` for a leader with `reasoning_effort` or `reasoning_enabled` set), sets its `output_type` to `"final"` and sets its `max_loops` to 1.
+</ParamField>
+
+<ParamField path="id" type="str" default="None">
+  Unique identifier for this swarm instance. Generated with `generate_id("long-agent-swarm")` when not given.
+</ParamField>
+
+<ParamField path="name" type="str" default="LongAgentSwarm">
+  Human-readable name
+</ParamField>
+
+<ParamField path="description" type="str" default="A leader questions chunk-reading members...">
+  Description of the swarm's purpose
+</ParamField>
+
+<ParamField path="member_model_name" type="str" default="gpt-5.4-mini">
+  Model for the members the swarm builds. Not used when `member_agent_factory` is set.
+</ParamField>
+
+<ParamField path="member_agent_factory" type="Callable[[int, str], Agent]" default="None">
+  Builds a member from its number (starting at 1) and its chunk, in place of the built-in member. The factory must put the chunk in the agent's system prompt and give each agent its own `agent_name`, because the leader names conflicting members by `agent_name`.
+</ParamField>
+
+<ParamField path="chunk_size" type="int" default="4000">
+  Characters of context in each chunk
+</ParamField>
+
+<ParamField path="chunk_overlap" type="int" default="200">
+  Characters each chunk shares with the one before it, which makes it less likely that a boundary cuts a fact in two
+</ParamField>
+
+<ParamField path="max_rounds" type="int" default="5">
+  Most rounds of questions before the run stops. The leader is told to answer on the last round.
+</ParamField>
+
+<ParamField path="max_conflict_rounds" type="int" default="2">
+  Most times per round that the members in a conflict check each other
+</ParamField>
+
+<ParamField path="output_type" type="OutputType" default="str-all-except-first">
+  Format for the returned conversation history, such as `"dict"`, `"str"`, `"list"`, `"final"`, `"json"` or `"yaml"`. Use `"final"` to get only the last message.
+</ParamField>
+
+**Raises:**
+
+| Exception | Condition |
+|-----------|-----------|
+| `ValueError` | If `chunk_overlap` is negative or not smaller than `chunk_size`, or `max_rounds < 1` |
+
+## Methods
+
+### run()
+
+Answer the task from the context.
+
+```python
+def run(self, task: str, context: str) -> Any
+```
+
+**Parameters:**
+- `task` (str): The question to answer
+- `context` (str): The long text that holds the answer
+
+**Returns:** Formatted conversation history according to `output_type`
+
+**Raises:** `ValueError` if the task or the context is empty, or if the leader's reply holds no valid decision, which includes an `ANSWER` with no answer text. The message names the leader's model and the start of its reply.
+
+Each call builds new members for its context and starts a new conversation.
+
+### batch_run()
+
+Answer several tasks from one context, one after another.
+
+```python
+def batch_run(self, tasks: List[str], context: str) -> List[Any]
+```
+
+**Parameters:**
+- `tasks` (List[str]): The questions to answer
+- `context` (str): The long text that holds the answers
+
+**Returns:** One result per task, in task order
+
+### usage
+
+Provider token usage summed over the leader and every member, across every run.
+
+```python
+swarm.usage
+# {"input_tokens": ..., "output_tokens": ..., "cached_tokens": ...,
+#  "reasoning_tokens": ..., "total_tokens": ...}
+```
+
+## Usage Examples
+
+### Basic Usage
+
+```python
+from swarms import Agent, LongAgentSwarm
+
+filler = "The survey team logged weather, tides and traffic for the week. " * 40
+
+# The two facts sit in different chunks, so the leader needs a follow-up.
+document = (
+    filler
+    + "The Halden Bridge was built by Norvik Engineering in 1931. "
+    + filler
+    + "Norvik Engineering has its headquarters in Tromso. "
+    + filler
+)
+
+leader = Agent(agent_name="Leader", model_name="gpt-5.4", max_loops=1)
+
+swarm = LongAgentSwarm(
+    leader_agent=leader,
+    member_model_name="gpt-5.4-mini",
+    chunk_size=2000,
+    chunk_overlap=200,
+    max_rounds=4,
+)
+
+result = swarm.run(
+    task="Which city is home to the company that built the Halden Bridge?",
+    context=document,
+)
+
+print(result)
+```
+
+### Custom Members
+
+Pass `member_agent_factory` to choose each member's model, prompt or settings:
+
+```python
+from swarms import Agent, LongAgentSwarm
+
+
+def make_member(index: int, chunk: str) -> Agent:
+    return Agent(
+        agent_name=f"Reader-{index}",
+        system_prompt=(
+            "Answer only from the text below and quote the words you rely on. "
+            "Reply NOT_FOUND if the answer is not there.\n\n" + chunk
+        ),
+        model_name="claude-haiku-4-5-20251001",
+        max_loops=1,
+    )
+
+
+swarm = LongAgentSwarm(
+    leader_agent=Agent(agent_name="Leader", model_name="gpt-5.4", max_loops=1),
+    member_agent_factory=make_member,
+    chunk_size=8000,
+    chunk_overlap=400,
+    output_type="final",
+)
+
+answer = swarm.run("Who signed the lease?", context=open("lease.txt").read())
+```
+
+## Architecture Details
+
+### Chunks and Members
+
+The context is cut every `chunk_size - chunk_overlap` characters into pieces of `chunk_size` characters. A context shorter than `chunk_size` is one chunk. The built-in members are named `Member-1`, `Member-2` and so on, hold their chunk in their system prompt, and are told to quote the text they rely on or reply `NOT_FOUND`.
+
+Members answer at the same time, one thread per member. A member sees its own earlier questions and answers. It sees other members' answers only when the leader names it in a conflict check, and those answers then stay in its history for later questions. Each round costs one model call per member plus one leader call.
+
+### The Leader's Decision
+
+After every round the leader gets the whole conversation as typed chat turns and must call a tool with four fields:
+
+| Field | Used when | Meaning |
+|-------|-----------|---------|
+| `state` | Always | `NEW_STATE`, `CONFLICT` or `ANSWER` |
+| `question` | `NEW_STATE` | The next question for every member. When empty, the task is asked again |
+| `conflicting_members` | `CONFLICT` | The `agent_name` of each member whose answer disagrees |
+| `answer` | `ANSWER` | The final answer |
+
+The first round asks every member the task itself.
+
+### Conflict Checks
+
+On `CONFLICT`, each named member is sent the latest answers of all the named members and asked to check the quoted text against its own chunk. The leader then decides again. This repeats up to `max_conflict_rounds` times within the round. If the leader still reports a conflict after that, or fewer than two of the names match a member, the next round begins.
+
+### What the Conversation Holds
+
+The task is recorded under `User`, each member's answer under its `agent_name`, and each leader decision under the leader's `agent_name`: `Next question: ...` for `NEW_STATE`, `Conflict between Member-1, Member-3` for `CONFLICT`, and the answer text for `ANSWER`. If the leader has not answered when `max_rounds` runs out, the last message is its last decision.
+
+## Source Code
+
+View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/long_agent_swarm.py)
