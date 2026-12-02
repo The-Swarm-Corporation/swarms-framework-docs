@@ -209,13 +209,12 @@ result = tool.execute_tool_by_name(
 </ParamField>
 
 <ResponseField name="return" type="str">
-  A JSON string of the form `{"results": {"add": "3"}, "summary": "add: 3"}`. Each result is converted to a string. A tool that raises is tried 3 times, then reported in `results` as `"Error after 3 attempts: ..."` rather than raised
+  A JSON string of the form `{"results": {"add": "3"}, "summary": "add: 3"}`. Each result is converted to a string. A tool that raises is tried 3 times, then reported in `results` as `"Error after 3 attempts: ..."` rather than raised. If parsing `response` fails, for example because it isn't JSON, is only whitespace or is a bare number, the string is `{"error": "..."}` instead
 </ResponseField>
 
 **Raises:**
 - `ToolValidationError`: If `function_map` is not set, or `tool_name` or `response` is empty
 - `ToolNotFoundError`: If `tool_name` is not in `function_map`
-- `ToolExecutionError`: If execution fails unexpectedly
 
 #### Other methods
 

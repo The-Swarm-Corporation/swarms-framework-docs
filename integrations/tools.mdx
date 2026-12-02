@@ -372,7 +372,7 @@ result = base_tool.execute_tool_by_name(
 )
 ```
 
-`execute_tool_by_name` returns a JSON string with `results` and `summary` keys.
+`execute_tool_by_name` returns a JSON string with `results` and `summary` keys, or with an `error` key when parsing a non-empty response fails. An empty response or an unknown `tool_name` raises instead.
 
 ## Advanced Patterns
 
