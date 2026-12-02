@@ -74,22 +74,6 @@ pip install -U swarms
   Overrides the model for the aggregator agent; falls back to `model_name` if not provided
 </ParamField>
 
-<ParamField path="max_retries" type="int" default="3">
-  Stored and range-validated (must be at least 0) at construction time. Not currently applied to retry any operation.
-</ParamField>
-
-<ParamField path="retry_delay" type="float" default="1.0">
-  Stored and range-validated (must be at least 0) at construction time. Not currently applied to retry any operation.
-</ParamField>
-
-<ParamField path="retry_backoff_multiplier" type="float" default="2.0">
-  Stored and range-validated (must be at least 1) at construction time. Not currently applied to retry any operation.
-</ParamField>
-
-<ParamField path="retry_max_delay" type="float" default="60.0">
-  Stored and range-validated (must be at least `retry_delay`) at construction time. Not currently applied to retry any operation.
-</ParamField>
-
 <ParamField path="top_p" type="Optional[float]" default="None">
   Top-p (nucleus) sampling parameter passed to both the proposer and the aggregator. Left unset when `None`.
 </ParamField>
@@ -289,8 +273,6 @@ creative_moa = SelfMoASeq(
     verbose=True,
     proposer_model_name="claude-sonnet-4-6",      # Creative model for generation
     aggregator_model_name="gpt-5.4", # Efficient model for synthesis
-    max_retries=2,
-    retry_delay=0.5
 )
 
 # Creative writing prompt
@@ -316,10 +298,6 @@ print(result["final_output"])
 print(f"\nWriting samples generated: {len(result['all_samples'])}")
 print(f"Synthesis iterations: {result['aggregation_steps']}")
 ```
-
-## Retry Configuration
-
-The constructor accepts `max_retries`, `retry_delay`, `retry_backoff_multiplier`, and `retry_max_delay`, and validates them in `setup()` (e.g. `max_retries >= 0`, `retry_backoff_multiplier >= 1`, `retry_max_delay >= retry_delay`). These values are stored on the instance but are not currently used to retry `run()`, `_generate_samples()`, or `_aggregate_window()` — exceptions from those methods are logged and re-raised immediately without a retry loop.
 
 ## When to Choose SelfMoASeq
 
