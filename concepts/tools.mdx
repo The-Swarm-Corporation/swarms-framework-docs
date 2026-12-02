@@ -114,8 +114,8 @@ response = agent.run("Search for the current price of Bitcoin and calculate 5 * 
 <Warning>
 **Requirements for Tool Functions**:
 1. **Type hints**: Every parameter without a default must be annotated, or building the agent raises `TypeError`. A missing return annotation only logs a warning.
-2. **Docstrings**: Required. A function without one raises `ValueError` when the agent builds its schemas. The whole docstring, `Args:` section included, becomes the tool description.
-3. **Parameter descriptions**: Each parameter's schema description is its `Annotated[...]` text, for example `Annotated[str, "City name"]`, or else just the parameter name.
+2. **Docstrings**: Required. A function without one raises `ValueError` when the agent builds its schemas. The docstring text before its first section (`Args:`, `Returns:`, ...) becomes the tool description.
+3. **Parameter descriptions**: Each parameter's schema description is its `Annotated[...]` text, for example `Annotated[str, "City name"]`, else its entry in the docstring's `Args:` section, else just the parameter name.
 </Warning>
 
 ### Tool Best Practices

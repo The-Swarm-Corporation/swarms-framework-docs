@@ -10,7 +10,7 @@ Writing a multi-agent system normally starts with you hand-authoring every agent
 
 | Feature | Description |
 |---------|-------------|
-| **Function-calling schema** | The builder is given `build_agents` as a tool with `tool_choice="auto"` — the model is *not* forced to call it, so a malformed or missing call raises a `ValueError` rather than being silently retried |
+| **Function-calling schema** | The builder is given `build_agents` as a tool and the request forces that call, so the roster always arrives as tool-call arguments. Unusable arguments raise a `ValueError` rather than being silently retried |
 | **Four fields per agent** | `name`, `description`, `system_prompt`, `model_name` — exactly what `Agent` needs |
 | **Two output shapes** | Configuration dicts for inspection, or constructed `Agent` objects for execution |
 | **No architecture lock-in** | The builder picks the team; you pick how they run |

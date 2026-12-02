@@ -85,11 +85,11 @@ class GraphWorkflow:
 </ParamField>
 
 <ParamField path="entry_points" type="Optional[List[str]]" default="None">
-  List of node IDs that serve as entry points to the graph. Auto-detected if not provided.
+  List of node IDs that serve as entry points to the graph. Auto-detected if not provided. Entry points are checked by validation but do not limit what runs: `run()` executes every node in topological layers. With `max_loops` above 1, later loops give the previous loop's end-point outputs to the first-layer nodes.
 </ParamField>
 
 <ParamField path="end_points" type="Optional[List[str]]" default="None">
-  List of node IDs that serve as end points of the graph. Auto-detected if not provided.
+  List of node IDs that serve as end points of the graph. Auto-detected if not provided. With `max_loops` above 1, their outputs are what the next loop receives.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="1">
@@ -961,3 +961,7 @@ edges = [
 - [ConcurrentWorkflow](/api/concurrent-workflow): For parallel execution on same task
 - [AgentRearrange](/api/agent-rearrange): For flexible flow-based orchestration
 - [Agent](/api/agent): The base agent class used in workflows
+
+## Example guide
+
+Runnable, tested examples: [GraphWorkflow Guide](/examples/multi-agent/graph-workflow-example).

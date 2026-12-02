@@ -137,7 +137,7 @@ agent = Agent(
 response = agent.run("Generate a report")
 ```
 
-When `fallback_models` is set, its first entry is the primary model and `model_name` is not used. Every run starts from the primary again, and if the last model also fails, `run` raises `AgentLLMError`.
+When `fallback_models` is set and `model_name` is not, its first entry is the primary model. An explicit `model_name` runs first and the list follows it; a model named twice runs once. Every run starts from the primary again, and if the last model also fails, `run` raises `AgentLLMError`.
 
 ### Pattern 7: Agent from Marketplace Prompt
 

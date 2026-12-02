@@ -203,7 +203,7 @@ CronJob.run_many([
 </ResponseField>
 
 **Raises:**
-- `CronJobConfigError`: If `schedules` is empty, or an entry is missing (or has an empty) `agent`, `interval` or `task`. The message names the index and the missing key. Entries are checked as they are started, so jobs for earlier entries are already running when a later entry fails.
+- `CronJobConfigError`: If `schedules` is empty, or an entry is missing (or has an empty) `agent`, `interval` or `task`. The message names the index and the missing key. Every entry is checked before any job starts, so an invalid entry leaves nothing running. If a job fails to start, the jobs already started are stopped and the error is re-raised.
 - `CronJobExecutionError`: If, once blocking ends, any job had stopped because it exhausted `max_consecutive_errors`
 
 **Non-blocking use:**

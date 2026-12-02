@@ -116,6 +116,10 @@ Each collaborator is independently documented. Reach for it directly when you wa
   A description of the agent's purpose and capabilities. Shown to orchestrators when routing tasks.
 </ParamField>
 
+<ParamField path="description" type="Optional[str]" default="None">
+  Another name for `agent_description`. Used when `agent_description` is left at its default; when both are set, `agent_description` wins.
+</ParamField>
+
 <ParamField path="system_prompt" type="Optional[str]" default="None">
   The system prompt that defines the agent's behavior and personality. When `None` (the default), the agent sends no system message at all, and no empty `System` row is added to its conversation. Some options append to it during construction: `max_loops="auto"` (autonomous-mode instructions), `reasoning_prompt_on` with integer `max_loops` of 2 or more, `safety_prompt_on`, `react_on`, `handoffs`, and `dynamic_tools`.
 
@@ -140,7 +144,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="prompt_caching" type="bool" default="False">
-  Enable provider-side prompt caching. When `True`, ephemeral `cache_control` breakpoints are added to the stable prefix of each request (system prompt, tools, and the last message) so it is cached and re-billed at a large discount. Applies to the Anthropic model family (Claude on Anthropic / Bedrock / Vertex); providers that cache automatically (e.g. OpenAI) are left untouched. See the [Prompt Caching guide](/agents/prompt-caching).
+  Enable provider-side prompt caching. When `True`, ephemeral `cache_control` breakpoints are added to the stable prefix of each request (system prompt, tools, the last message, and the last image block when the request carries images) so it is cached and re-billed at a large discount. Applies to the Anthropic model family (Claude on Anthropic / Bedrock / Vertex); providers that cache automatically (e.g. OpenAI) are left untouched. See the [Prompt Caching guide](/agents/prompt-caching).
 </ParamField>
 
 <ParamField path="cache_config" type="dict" default="None">
@@ -171,7 +175,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="tools" type="List[Callable]" default="None">
-  Callable functions the agent can use as tools. Their schemas and the tool executor are built during construction, so pass every tool here rather than adding them later.
+  Callable functions the agent can use as tools. Their schemas and the tool executor are built during construction, so pass every tool here rather than adding them later. Tools are matched by function name, so two different callables with the same `__name__` raise `ValueError` at construction; rename one. Passing the same callable twice is fine.
 </ParamField>
 
 <ParamField path="temperature" type="Optional[float]" default="None">
@@ -375,7 +379,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="mcp_oauth" type="Optional[Union[MCPOAuthConfig, Dict]]" default="None">
-  OAuth 2.1 settings applied to every MCP server without its own. Supports the interactive authorization-code flow (PKCE plus dynamic client registration, tokens cached on disk), the headless `client_credentials` grant, and pre-issued access tokens.
+  OAuth 2.1 settings applied to every MCP server without its own. Supports the interactive authorization-code flow (PKCE plus dynamic client registration or a pre-registered `client_id`, tokens cached on disk), the headless `client_credentials` grant, and pre-issued access tokens.
 </ParamField>
 
 <ParamField path="mcp_headers" type="Optional[Dict[str, str]]" default="None">
@@ -487,7 +491,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="random_models_on" type="bool" default="False">
-  Once, during construction, set `model_name` to a random pick from the built-in model list in `swarms.structs.ma_utils`. The pick happens before the LLM client is built, so calls go to the picked model. `fallback_models`, when set, still overrides it.
+  Once, during construction, set `model_name` to a random pick from the built-in model list in `swarms.structs.ma_utils`. The pick happens before the LLM client is built, so calls go to the picked model. With `fallback_models` set and `model_name` left unset, the first fallback overrides the pick; with an explicit `model_name`, the picked model runs first and the fallbacks follow it.
 </ParamField>
 
 <ParamField path="workspace_dir" type="str">
@@ -529,9 +533,7 @@ Extra keyword arguments are forwarded to the model request and override the agen
 <ParamField path="imgs" type="List[str]">
   Optional list of images, sent together in one request. Ignored when `max_loops="auto"`.
 
-  <Warning>
-    In this release `img` and `imgs` reach the model only when the agent was built with `transforms`. On the default path the agent sends its structured message transcript, and the LiteLLM wrapper does not attach images to a prebuilt message list, so the image is silently dropped. The autonomous loop has the same limitation. Until this is fixed, build vision agents with `transforms=TransformConfig()` (from `swarms.structs.transforms`), which sends the history as text plus the image.
-  </Warning>
+  Images go on the user's task turn, so providers that cache prompts can reuse them across loops. `img` also works with `max_loops="auto"`.
 </ParamField>
 
 <ParamField path="streaming_callback" type="Callable[[str], None]">
@@ -1329,7 +1331,7 @@ stateless_agent.run("Summarise the latest news.")
 
 #### Context Compression
 
-For long-running agents the conversation history can grow until it fills the context window. `context_compression=True` (the default) attaches a `ContextCompressor` that summarises the conversation history with the agent's own model whenever token usage crosses 90% of `context_length`, and replaces the history with that summary. The system prompt and rules are kept. With `persistent_memory=True`, `MEMORY.md` is wiped and re-seeded at the same time, so it stops growing.
+For long-running agents the conversation history can grow until it fills the context window. `context_compression=True` attaches a `ContextCompressor`. The default, `None`, turns it on only for `max_loops="auto"`; integer `max_loops` needs `context_compression=True`. The compressor summarises the conversation history with the agent's own model whenever token usage crosses 90% of `context_length`, and replaces the history with that summary. The system prompt and rules are kept. With `persistent_memory=True`, `MEMORY.md` is wiped and re-seeded at the same time, so it stops growing.
 
 The check runs at the start of every loop iteration. In autonomous mode it also runs between subtask iterations, and the loop rebuilds the request it sends around the summary, so the payload shrinks too. The summary call's tokens are counted in `agent.usage`.
 
@@ -1517,7 +1519,7 @@ When `max_loops="auto"`, the agent has access to specialized tools:
 | `delete_file` | Delete a file (directories are refused) | `file_path` (str) |
 | `run_bash` | Execute a shell command in the process working directory | `command` (str), `timeout_seconds` (int, default 60) |
 | `grep` | Search files for a pattern, returning matching lines. Preferred over `run_bash` for searches | `pattern` (str), `path` (str), `recursive` (bool), `case_insensitive` (bool), `include_line_numbers` (bool), `file_pattern` (str), `context_lines` (int) |
-| `glob` | Find files by name pattern, recursively, newest first. Returns paths relative to the search root, ready for `read_file`. Preferred over `run_bash` `find` | `pattern` (str), `path` (str) |
+| `glob` | Find files by name pattern, recursively, newest first. Returns each match joined onto `path` (relative to the workspace when `path` is relative, absolute when it is absolute), ready for `read_file`. Preferred over `run_bash` `find` | `pattern` (str), `path` (str) |
 | `create_sub_agent` | Create specialized sub-agents | `agents` (array of agent specs) |
 | `assign_task` | Assign tasks to sub-agents | `assignments` (array), `wait_for_completion` (bool) |
 | `check_sub_agent_status` | Inspect the async task status of a sub-agent via the sub-agent registry | `agent_name` (str) |
@@ -1615,8 +1617,6 @@ images = ["chart1.png", "chart2.png", "chart3.png"]
 batch_results = agent.run_batched(tasks, imgs=images)
 ```
 
-Images are subject to the same limitation described under [`run`](#run).
-
 ## Examples
 
 ### Basic Usage
@@ -1675,17 +1675,13 @@ result = agent.run("Search for the population of Tokyo and calculate its growth 
 
 ### Multi-modal Agent
 
-Both vision examples set `transforms`, because images are only attached on that path in this release. See the warning under [`run`](#run).
-
 ```python
 from swarms import Agent
-from swarms.structs.transforms import TransformConfig
 
 agent = Agent(
     agent_name="Vision-Agent",
     model_name="claude-sonnet-4-6",
     max_loops=1,
-    transforms=TransformConfig(),
 )
 
 response = agent.run(
@@ -1698,13 +1694,11 @@ response = agent.run(
 
 ```python
 from swarms import Agent
-from swarms.structs.transforms import TransformConfig
 
 image_agent = Agent(
     agent_name="Image-Analysis-Agent",
     model_name="gpt-5.4",
     system_prompt="You are an expert at analyzing images.",
-    transforms=TransformConfig(),
 )
 
 images = ["product1.jpg", "product2.jpg", "product3.jpg"]

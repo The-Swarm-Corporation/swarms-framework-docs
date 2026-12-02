@@ -176,7 +176,7 @@ After `run()` completes, access `harness.last_result` for structured metadata:
 | `step_logs` | `List[Dict]` | Per-step metadata (contract, scores, retries) |
 | `total_duration` | `float` | Wall-clock time in seconds |
 | `total_steps_completed` | `int` | Number of steps that passed evaluation |
-| `total_retries` | `int` | Total retry attempts across all steps |
+| `total_retries` | `int` | Failed evaluations across all steps, including the last failure on a step that runs out of retries. So a step's `retries` in `step_logs` can be one more than `max_retries_per_step` |
 
 ### batched_run()
 
@@ -549,3 +549,7 @@ The Planner defines domain-appropriate criteria as part of the plan. Each criter
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/planner_generator_evaluator.py)
+
+## Example guide
+
+Runnable, tested examples: [PlannerGeneratorEvaluator Guide](/examples/multi-agent/planner-generator-evaluator-example).

@@ -111,9 +111,9 @@ def run(self, task: str, *args, **kwargs)
 
 **Raises:** `ValueError` if `task` is empty, if the router's reply is not a string or lacks `swarm_name` or `task_description`, or if no swarm has the selected name
 
-<Warning>
-The conversation is created once in the constructor and never cleared. A second `run()` on the same instance returns the earlier tasks and outputs too. Create a new `HybridHierarchicalClusterSwarm` when each task needs a clean history.
-</Warning>
+<Note>
+Each `run()` starts a new conversation, so a second `run()` on the same instance returns only its own task and output.
+</Note>
 
 ### batched_run()
 
@@ -131,7 +131,7 @@ def batched_run(self, tasks: List[str]) -> List[str]
 **Raises:** `ValueError` if `tasks` is empty
 
 <Note>
-All tasks in a batch write to the same conversation, so each result can include turns from the other tasks in the batch.
+Each task runs on its own shallow copy of the swarm, with its own conversation, and a task that fails returns `"Error processing task: ..."` in its slot. The copies still share the router agent and the member swarms, so tasks that run at the same time can mix their agents' memories. Loop over `run()` when results must stay separate.
 </Note>
 
 ### find_swarm_by_name()

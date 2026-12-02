@@ -152,12 +152,12 @@ Example output:
   System prompt for the director. Override to customize director behavior.
 </ParamField>
 
-<ParamField path="director_temperature" type="float" default="0.7">
-  Sampling temperature for the director.
+<ParamField path="director_temperature" type="Optional[float]" default="None">
+  Sampling temperature for the director, sent only when set.
 </ParamField>
 
-<ParamField path="director_top_p" type="float" default="0.9">
-  Top-p for the director.
+<ParamField path="director_top_p" type="Optional[float]" default="None">
+  Top-p for the director, sent only when set.
 </ParamField>
 
 <ParamField path="feedback_director_model_name" type="str" default="gpt-5.4">
@@ -205,7 +205,7 @@ Example output:
 </ParamField>
 
 <ParamField path="max_workers" type="int" default="None">
-  The most orders that run at once when `parallel_execution` is `True`. When unset, every order in a loop runs at once. Must be greater than zero if provided.
+  The most agents whose orders run at once when `parallel_execution` is `True`. When unset, every agent with an order runs at once. Orders for the same agent run one after another. Must be greater than zero if provided.
 </ParamField>
 
 <ParamField path="interactive" type="bool" default="False">
@@ -301,7 +301,7 @@ swarm = HierarchicalSwarm(
 ```
 
 <Note>
-  The auto-created director sends both `director_temperature` (0.7) and `director_top_p` (0.9). Anthropic's current models reject the two together, so set one to `None` for a Claude director, as above.
+  The auto-created director sends `director_temperature` and `director_top_p` only when you set them, so a Claude director works with the defaults. Anthropic's current models reject the two together, so set at most one of them for a Claude director.
 </Note>
 
 A director you pass yourself must return orders that `parse_orders()` can read: an `OrderBatch` or `SwarmSpec`, JSON or a dict with an `orders` key, or a tool call carrying one. A plain-text director fails every loop, and `run()` then raises. This director returns a `SwarmSpec`, so its plan shows in the panel:
@@ -471,7 +471,7 @@ swarm = HierarchicalSwarm(
 
 Each loop:
 
-1. From the second loop on, the director's task is the previous loop's result plus the original task
+1. The director's history already holds the task and every earlier result. Loop 1 asks it to delegate the task; later loops ask it to refine or complete the work, without resending the previous output
 2. Director issues orders (possibly to different agents or with different tasks)
 3. Workers execute
 4. Results — and any feedback/judge output — are appended to the conversation
@@ -579,14 +579,14 @@ except Exception as e:
 
 ### Parallel Order Execution
 
-`execute_orders` runs all orders for a loop simultaneously when `parallel_execution=True`. Each order gets its own thread, up to `max_workers` when set, and runs with its own retries.
+`execute_orders` runs orders for different agents simultaneously when `parallel_execution=True`. Each agent's orders share one thread and run in sequence, with up to `max_workers` threads when set, and each order runs with its own retries.
 
 ### Conversation context
 
 Each agent gets only what it needs from the shared conversation:
 
 - **Director** — `"History: {new messages} \n\n Task: {task}"`, where the history holds only the messages it has not been given yet, tracked by a per-agent delivery cursor. The first call includes the worker roster.
-- **Workers** — their order as the task, plus the conversation as typed chat turns when their `run()` accepts `messages`. The roster is left out.
+- **Workers** — their order as the task, plus the conversation as typed chat turns when their `run()` accepts `messages`. The roster and the director's order batches (turns recorded as `Director`) are left out, so a worker sees only its own order, not the orders given to other workers.
 - **Judge** — the conversation as typed chat turns.
 - **Feedback director** — the current step's worker responses only.
 

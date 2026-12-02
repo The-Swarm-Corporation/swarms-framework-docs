@@ -147,7 +147,7 @@ The nested swarm receives the shared conversation so far as one task string, and
 </ParamField>
 
 <ParamField path="team_awareness" type="bool" default="False">
-  Add the step-by-step flow structure to the shared conversation at the start of each run
+  Add the step-by-step flow structure to the shared conversation at the start of each run, and tell each agent in a single-agent step its neighbours
 </ParamField>
 
 <ParamField path="output_type" type="OutputType" default="all">
@@ -162,13 +162,9 @@ The nested swarm receives the shared conversation so far as one task string, and
   Save the shared conversation to `conversation_history.json` in the workspace directory after every run, including a failed one. Off by default.
 </ParamField>
 
-<ParamField path="time_enabled" type="bool" default="False">
-  Record an ISO timestamp on every conversation message.
-</ParamField>
-
-<ParamField path="message_id_on" type="bool" default="False">
-  Attach a unique id to every conversation message.
-</ParamField>
+<Note>
+  `time_enabled` and `message_id_on` were removed. Every message in the shared conversation now carries a `timestamp` and a `message_id`, and passing either parameter raises `TypeError`.
+</Note>
 
 ## Methods
 
@@ -185,7 +181,7 @@ result = rearrange.run(
 
 ### batch_run()
 
-Process multiple tasks in batches. Batches run one after another, the tasks inside a batch run concurrently, and each task runs on its own clone of the flow. Results come back in input order.
+Run every task through the flow with at most `batch_size` tasks running at once. A new task starts as soon as one finishes; there are no batch boundaries. Each task runs on its own clone of the flow, and results come back in input order.
 
 ```python
 tasks = ["Task 1", "Task 2", "Task 3"]
@@ -294,7 +290,7 @@ rearrange = AgentRearrange(
 )
 ```
 
-Every agent in a single-agent step is told its neighbours as a system turn, for example `"Sequential awareness: Agent ahead: agent1 | Agent behind: agent3"`, whether or not `team_awareness` is set. With `team_awareness=True`, the shared conversation also starts with the full sequential flow structure, so every agent sees the whole pipeline.
+With `team_awareness=True`, the shared conversation starts with the full sequential flow structure, so every agent sees the whole pipeline, and each agent in a single-agent step is also told its neighbours as a system turn, for example `"Sequential awareness: Agent ahead: agent1 | Agent behind: agent3"`. With the default `False`, neither is sent.
 
 ## Use Cases
 

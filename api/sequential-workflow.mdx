@@ -43,7 +43,7 @@ class SequentialWorkflow:
         verbose: bool = False,
         drift_detection: bool = False,
         drift_threshold: float = 0.75,
-        drift_model: str = "claude-sonnet-4-5",
+        drift_model: str = "claude-sonnet-5-5",
         drift_max_retries: int = 3,
         channel: Optional[CommsChannel] = None,
         *args,
@@ -74,7 +74,7 @@ class SequentialWorkflow:
 </ParamField>
 
 <ParamField path="output_type" type="OutputType" default="dict">
-  Format of the output from the workflow. One of `"list"`, `"dict"`, `"dictionary"`, `"str"`, `"string"`, `"all"`, `"final"`, `"last"`, `"json"`, `"yaml"`, `"dict-all-except-first"`, `"str-all-except-first"`, `"dict-final"`, `"list-final"`. The default `"dict"` returns the run's conversation as a list of `{"role", "content"}` message dicts.
+  Format of the output from the workflow. One of `"list"`, `"dict"`, `"dictionary"`, `"str"`, `"string"`, `"all"`, `"final"`, `"last"`, `"json"`, `"yaml"`, `"dict-all-except-first"`, `"str-all-except-first"`, `"dict-final"`, `"list-final"`. The default `"dict"` returns the run's conversation as a list of message dicts, each with `role`, `content`, `timestamp` and `message_id`.
 </ParamField>
 
 <ParamField path="multi_agent_collab_prompt" type="bool" default="False">
@@ -96,7 +96,7 @@ class SequentialWorkflow:
 </Note>
 
 <ParamField path="team_awareness" type="bool" default="False">
-  If `True`, the step-by-step flow structure is added to the shared conversation as a system message. Each agent always receives the names of the agents ahead and behind it as a system turn, whether or not this is set.
+  If `True`, the step-by-step flow structure is added to the shared conversation as a system message, and each agent receives the names of the agents ahead and behind it as a system turn. With the default `False`, neither is sent.
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
@@ -115,7 +115,7 @@ class SequentialWorkflow:
   Minimum alignment score (0.0–1.0) to consider the output acceptable. A warning is logged when the score falls below this value, and the pipeline reruns while retries remain. Used only when `drift_detection=True`.
 </ParamField>
 
-<ParamField path="drift_model" type="str" default="claude-sonnet-4-5">
+<ParamField path="drift_model" type="str" default="claude-sonnet-5-5">
   Model used by the drift detection judge agent. Used only when `drift_detection=True`.
 </ParamField>
 
@@ -263,7 +263,7 @@ async for evt in workflow.arun_stream(task, with_events=True):
 
 ### `sequential_flow()`
 
-Constructs a string representation of the agent execution order.
+Constructs a string representation of the agent execution order. It is called from `__init__`, and raises `ValueError` if two different agents share a name (`agent_name`, or `name` for a nested workflow), because each step is looked up by name. Listing the same agent twice is allowed.
 
 <ResponseField name="flow" type="str">
   A string showing the order of agent execution (e.g., "AgentA -> AgentB -> AgentC")
@@ -420,7 +420,7 @@ result = workflow.run("Create a comprehensive market analysis")
 # Different output formats
 workflow_dict = SequentialWorkflow(
     agents=[researcher, writer],
-    output_type="dict"  # List of {"role", "content"} message dicts
+    output_type="dict"  # Message dicts with role, content, timestamp and message_id
 )
 
 workflow_final = SequentialWorkflow(
@@ -430,7 +430,7 @@ workflow_final = SequentialWorkflow(
 
 workflow_str = SequentialWorkflow(
     agents=[researcher, writer],
-    output_type="str"  # Whole transcript as "role: content" text
+    output_type="str"  # Whole transcript as "[timestamp] role: content" lines
 )
 ```
 

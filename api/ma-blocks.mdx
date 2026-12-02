@@ -103,7 +103,7 @@ def run_agent(
 
 ## find_agent_by_name()
 
-Look up an agent by name. Performs a plain linear scan over `agents`, matching each agent's `.agent_name` against `agent_name` and returning the first match — O(n) per call, with no caching and no fallback to `.name`.
+Look up an agent by name. Performs a plain linear scan over `agents`, matching each item's `.agent_name`, or its `.name` when it has no `agent_name` (for example a nested swarm or an inline spec), against `agent_name` and returning the first match. O(n) per call, with no caching.
 
 ```python
 def find_agent_by_name(
@@ -117,7 +117,7 @@ def find_agent_by_name(
 </ParamField>
 
 <ParamField path="agent_name" type="str" required>
-  Name to match against each agent's `.agent_name`.
+  Name to match against each item's `.agent_name`, or its `.name` when it has no `agent_name`.
 </ParamField>
 
 **Raises:**
@@ -227,7 +227,7 @@ agents = [
 writer = find_agent_by_name(agents, "Writer")
 ```
 
-`find_agent_by_name` matches only against `.agent_name` -- there is no fallback to `.name`.
+`find_agent_by_name` matches `.agent_name`, and falls back to `.name` for items without an `agent_name`, such as nested swarms.
 
 ### Other Lookup Helpers
 

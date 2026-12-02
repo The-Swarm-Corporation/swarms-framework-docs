@@ -51,19 +51,19 @@ pip install -U swarms
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="10">
-  Maximum aggregation loops. Must be at least 1. When the limit is hit, any samples not yet aggregated are left out of `final_output`.
+  Maximum aggregation loops. Must be at least 1. It also caps how many samples are generated: a run generates at most `1 + max_loops * (window_size - reserved_slots)` samples, so samples the loops could never aggregate are not generated at all.
 </ParamField>
 
 <ParamField path="max_tokens" type="int" default="2000">
-  Token budget to consider for downstream consumers. Not enforced internally.
+  Maximum output tokens for each call, passed as `max_tokens` to both the proposer and the aggregator.
 </ParamField>
 
 <ParamField path="num_samples" type="int" default="30">
-  Number of candidate responses to generate overall; must be at least 2
+  Number of candidate responses to generate overall; must be at least 2. The run generates fewer when `max_loops` can't aggregate them all (see `max_loops`)
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="True">
-  When True, logs progress and the final result through `loguru`, and turns on verbose output for the proposer and aggregator agents. When False, nothing is logged
+  When True, logs progress and the final result through `loguru`, and turns on verbose output for the proposer and aggregator agents. When False, nothing is logged, though both agents still print a panel for each reply
 </ParamField>
 
 <ParamField path="proposer_model_name" type="Optional[str]" default="None">
@@ -120,7 +120,7 @@ def get_metrics(self) -> Dict[str, Any]
 **Returns:** A copy of the current metrics dictionary
 
 <Note>
-`total_samples_generated` and `total_aggregations` accumulate across every `run()` on the same instance. `execution_time_seconds` holds the duration of the latest run. `total_tokens_used` is not updated and stays `0`.
+Every `run()` resets the metrics, so `total_samples_generated`, `total_aggregations` and `execution_time_seconds` describe the latest run. `total_tokens_used` is not updated and stays `0`.
 </Note>
 
 ### to_dict()
@@ -314,3 +314,7 @@ For simpler tasks or when context limits are not a concern, consider using singl
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/self_moa_seq.py)
+
+## Example guide
+
+Runnable, tested examples: [SelfMoASeq Guide](/examples/multi-agent/self-moa-seq-example).

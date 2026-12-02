@@ -166,6 +166,8 @@ def load_agents_from_markdown(
 
 A file that fails to parse or build is logged and skipped. Each file needs YAML frontmatter and a non-empty body, which becomes the system prompt. The frontmatter is validated as an [`AgentConfig`](#agentconfig), so any of its fields or aliases can be set there. `name` defaults to the file name without its extension and `description` to `"Agent loaded from markdown"`; every other unset field keeps the `Agent` default.
 
+Claude Code model aliases are resolved: `model: sonnet`, `opus`, `haiku` or `fable` become `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5` or `claude-fable-5-1`. `model: inherit` leaves the model unset, so the `Agent` default or a `model_name` keyword applies.
+
 ```markdown
 ---
 name: Researcher
@@ -319,7 +321,7 @@ Lowest-level: split Markdown text into its YAML frontmatter and the body below i
 def parse_yaml_frontmatter(self, content: str) -> Dict[str, Any]
 ```
 
-**Returns:** `{"frontmatter": dict, "content": str}`. When the text does not start with a `---` line, has no closing `---`, or its YAML fails to parse (logged as a warning), `frontmatter` is `{}` and `content` is the whole text unchanged.
+**Returns:** `{"frontmatter": dict, "content": str}`. When the text does not start with a `---` line or has no closing `---`, `frontmatter` is `{}` and `content` is the whole text unchanged. When the frontmatter is not strict YAML, for example an unquoted `description` containing `: `, its top-level `key: value` lines are read one by one, with one pair of surrounding quotes stripped. Only if that finds nothing is a warning logged and `{}` returned with the whole text as `content`.
 
 ```python
 from swarms import AgentLoader

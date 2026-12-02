@@ -21,7 +21,7 @@ pip install -U swarms
 | Method | Description | Use Case |
 |---|---|---|
 | `OneOnOneDebate` | Turn-based debate between exactly two agents | Philosophical discussions, adversarial arguments |
-| `one_on_one_debate` | Function form of the two-agent debate, without the introductions | Quick two-agent exchanges |
+| `one_on_one_debate` | Function form of the two-agent debate; `OneOnOneDebate.run` calls it | Quick two-agent exchanges |
 | `ExpertPanelDiscussion` | Expert panel with a moderator guiding rounds | Professional discussions, expert opinions |
 
 <Note>
@@ -30,9 +30,9 @@ pip install -U swarms
 
 ## OneOnOneDebate
 
-Simulates a turn-based debate between two agents for a specified number of loops. Both agents are first given a short introduction naming their opponent, then they alternate: each agent's response becomes the next agent's prompt. A run makes `2 + max_loops` agent calls.
+Simulates a turn-based debate between two agents for a specified number of loops. `run()` calls the [`one_on_one_debate`](#one_on_one_debate) function. Both agents' histories are reset first, then they alternate for `max_loops` turns. Each agent's first turn opens with a short introduction naming its opponent, and each agent's final answer becomes the next agent's prompt. A run makes `max_loops` agent calls.
 
-Each turn records, and passes on, whatever the speaker's `run()` returns. With the `Agent` default `output_type`, that is the agent's conversation rather than just its reply, so it grows every turn. Give both agents `output_type="final"` to exchange only replies, or use the `one_on_one_debate` function below, which does this for you.
+Only each speaker's final answer is recorded and passed on, so the context does not grow with each agent's transcript.
 
 ### Attributes
 
@@ -93,7 +93,7 @@ print(result)
 
 ## one_on_one_debate
 
-The function form of the two-agent debate. It skips the introductions, and on each turn it records the speaker's final answer and passes only that answer to the other agent, so the context does not grow with each agent's transcript.
+The function form of the two-agent debate, and what `OneOnOneDebate.run` calls. It resets both agents, opens each agent's first turn with who it is debating, and on each turn records the speaker's final answer and passes only that answer to the other agent, so the context does not grow with each agent's transcript.
 
 ```python
 def one_on_one_debate(
@@ -147,7 +147,9 @@ Simulates an expert panel discussion with a moderator guiding the conversation. 
 
 The moderator receives the round's expert replies as a labelled transcript, one `Expert_Name: reply` block per expert. A run makes `1 + N + max_rounds * (N + 2)` agent calls for `N` experts.
 
-Like `OneOnOneDebate`, the panel records whatever each agent's `run()` returns. Give the moderator and experts `output_type="final"` so only their replies are recorded and passed on.
+The panel records each agent's final reply and passes only that on, so the context does not grow with each agent's transcript. Each expert sees the moderator's message for the round, not the other experts' replies from the same round.
+
+The panel does not reset its agents. The briefings and every round stay in each agent's memory, so running the same panel again continues from the previous discussion. Call `agent.reset()` on the moderator and every expert, or build new agents, for a fresh panel.
 
 ### Attributes
 
@@ -220,3 +222,7 @@ Browse them at [`examples/multi_agent/alternate_debates/`](https://github.com/ky
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/multi_agent_debates.py)
+
+## Example guide
+
+Runnable, tested examples: [ExpertPanelDiscussion Guide](/examples/multi-agent/expert-panel-discussion-example), [OneOnOneDebate Guide](/examples/multi-agent/one-on-one-debate-example).

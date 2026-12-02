@@ -37,8 +37,9 @@ description: Learn how to run a turn-based, self-selecting agent groupchat for d
 | `output_type` | History format. Default `"str-all-except-first"`. Use `"list"` or `"dict"` to iterate messages. |
 | `verbose` | Log internals and print each posted message as a panel. Default `False`. |
 | `auto_equip` | Auto-inject the `respond` tool into agents that lack it. Default `True`. |
+| `score_only_bids` | Agents bid with a score alone and only the winner writes its reply, at one extra call per turn. Default `False`. |
 
-`idle_timeout` is still accepted for compatibility but is unused: the chat now ends on a bidding lull, not a wall-clock timeout.
+`idle_timeout` was removed, and passing it raises `TypeError`: the chat ends on a bidding lull, not a wall-clock timeout.
 
 ## Basic Example: Tech Debate
 

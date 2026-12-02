@@ -61,12 +61,12 @@ graph TD
 
 `run()` only accepts a single task string (it internally calls the private `_run([task])[0]`). There is no public batch-processing method that accepts a list of tasks; process each task with a separate `run()` call if you need to handle multiple queries.
 
-`process(query)` makes one knowledge call, one reasoner call per knowledge item (one after another), and one coordinator call, so a query costs `num_knowledge_items + 2` model calls. It returns:
+`process(query)` makes one knowledge call, one reasoner call per knowledge item (one after another), and one coordinator call, so a query costs at most `num_knowledge_items + 2` model calls. It returns:
 
 | Key | Type | Description |
 |-----|------|-------------|
 | `query` | `str` | The query |
-| `knowledge_items` | `List[str]` | The generated knowledge statements. Missing items are padded with empty strings, so the list always has `num_knowledge_items` entries |
+| `knowledge_items` | `List[str]` | The generated knowledge statements, at most `num_knowledge_items`. When the model returns fewer, the list is shorter and a warning is logged |
 | `reasoning_results` | `List[Dict[str, str]]` | One dict per knowledge item, with `explanation`, `confidence`, `answer` and `knowledge` |
 | `final_answer` | `Dict[str, str]` | The coordinator's `analysis`, `response` and `explanation`. `run()` returns `final_answer["response"]` |
 | `process_time` | `float` | Seconds the query took |

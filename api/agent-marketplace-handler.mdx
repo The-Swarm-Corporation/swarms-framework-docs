@@ -133,7 +133,7 @@ Publish the owning agent's prompt and metadata through `add_prompt()`, and retur
 The fields sent are:
 
 - `name`: `agent.agent_name`
-- `prompt`: `agent.short_memory.get_str()`, the agent's rendered history rather than the raw `system_prompt`. At construction that is the system prompt as one `[timestamp] System: ...` entry, plus any seeded rules or messages.
+- `prompt`: `agent.system_prompt`.
 - `description`: `agent.agent_description`
 - `tags`: `build_tags()`
 - `use_cases`: `agent.use_cases`

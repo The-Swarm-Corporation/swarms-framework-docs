@@ -114,7 +114,7 @@ Your analysis should produce:
 
 ### Dynamic Loading (Task-Based, Automatic)
 
-Setting `skills_dir` on an agent enables **dynamic, task-based** skill loading automatically. Every call to `agent.run(task)` selects the skills whose `description` is similar enough to the current task: cosine similarity over word counts of the task and the description, with a threshold of `0.3` (a skill is selected when its score is at least the threshold). The selected skills are sent with every LLM call of that run as an extra system message, placed after the agent's system prompt. `agent.system_prompt` itself is never changed. A run that selects no skills sends none.
+Setting `skills_dir` on an agent enables **dynamic, task-based** skill loading automatically. Every call to `agent.run(task)` selects the skills whose `description` is similar enough to the current task: cosine similarity over counts of the meaningful words in the task and the description (lowercased, split on punctuation and underscores, with common stopwords and single characters dropped), with a threshold of `0.3` (a skill is selected when its score is at least the threshold). The selected skills are sent with every LLM call of that run as an extra system message, placed after the agent's system prompt. `agent.system_prompt` itself is never changed. A run that selects no skills sends none.
 
 ```python
 from swarms import Agent

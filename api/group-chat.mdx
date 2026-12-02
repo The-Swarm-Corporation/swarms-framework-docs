@@ -44,6 +44,7 @@ GroupChat(
     verbose: bool = False,
     auto_equip: bool = True,
     channel: Optional[CommsChannel] = None,
+    score_only_bids: bool = False,
 )
 ```
 
@@ -91,6 +92,10 @@ GroupChat(
   A comms channel the chat posts to: the task as `User`, then each message that wins a turn. Bids are not posted. Any channel set on a member agent is detached with a warning, so each message is posted once. See [Comms Channels](/api/channels/overview).
 </ParamField>
 
+<ParamField path="score_only_bids" type="bool" default="False">
+  When `True`, each agent bids with a score alone, through a score-only version of the `respond` tool, and only the winning agent is then asked for its reply. Each turn makes one extra call, but the agents that lose no longer write full replies, which saves output tokens when replies are long. If the winner then gives no reply, the chat logs a warning and stops.
+</ParamField>
+
 ## The `respond` tool
 
 Every agent must carry `RESPOND_TOOL` so the chat can force a structured speaking decision instead of parsing free-form text. With `auto_equip=True` this is handled for you; otherwise add it explicitly:
@@ -114,14 +119,14 @@ agent = Agent(
 | `score` | number (`0..1`) | How much the agent wants to speak. `0` = stay silent, `1` = strongly wants to. |
 | `message` | string | The reply to broadcast, or an empty string to stay silent. |
 
-A bid only wins the floor when its (recency-adjusted) `score` clears `threshold` **and** `message` is non-empty — and only the single highest such bid each turn is posted; every other agent's bid for that turn is discarded.
+A bid only wins the floor when its (recency-adjusted) `score` clears `threshold` **and** `message` is non-empty (unless `score_only_bids=True`, where bids carry no message) — and only the single highest such bid each turn is posted; every other agent's bid for that turn is discarded.
 
 ## How agents decide
 
 Each turn, every agent runs once with two inputs:
 
 - **The shared conversation as typed chat turns.** The task arrives as a `user` turn, the agent's own earlier replies as `assistant` turns, and peers' replies as `user` turns prefixed with the speaker's name, so an agent can tell its own words from a peer's.
-- **The decision prompt** `GROUPCHAT_DECIDE_PROMPT` (in `swarms/prompts/groupchat_prompt.py`), filled with the agent's name, the other participants, and the latest message.
+- **The decision prompt** `GROUPCHAT_DECIDE_PROMPT` (in `swarms/prompts/groupchat_prompt.py`), filled with the agent's name, the other participants, and the name of the latest speaker. The latest message itself is the last chat turn, so it is not repeated in the prompt.
 
 The prompt does not make silence the default. It asks the agent to assess the discussion, then return an honest, calibrated score for how useful it would be to speak right now:
 
@@ -263,7 +268,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 
 1. **Seed** — a new conversation is started, seeded with the channel's messages when `channel` is set, and the user task is posted as the first message.
 2. **Bid** — each turn, every agent is run concurrently (via `asyncio.gather` + `asyncio.to_thread` on a thread pool sized to the number of agents, so every bid runs at once and one slow model call never stalls the turn) and forced through the `respond` tool to return a `(score, message)` bid. Each agent receives the shared conversation as typed turns plus the decision prompt described in [How agents decide](#how-agents-decide).
-3. **Select** — the highest bid wins, after subtracting `recency_penalty` from any agent that spoke within the last `recency_window` turns. Bids with an empty message never win, and the turn ends with no winner if no adjusted score clears `threshold`.
+3. **Select** — the highest bid wins, after subtracting `recency_penalty` from any agent that spoke within the last `recency_window` turns. Bids with an empty message never win (unless `score_only_bids=True`), and the turn ends with no winner if no adjusted score clears `threshold`.
 4. **Post** — only the winning agent's reply is appended to the shared conversation; every other bid from that turn is discarded. All agents see the new message as context on the next turn.
 5. **Stop** — the chat ends when `max_loops` messages have been posted, or a turn passes with no bid clearing `threshold` (a conversational lull), and the formatted transcript is returned.
 

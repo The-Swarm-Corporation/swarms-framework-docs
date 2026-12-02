@@ -53,7 +53,7 @@ For reliable tool execution, functions must have:
 
 1. **Type hints** for every parameter without a default. A missing one raises `TypeError` when the agent is built. A missing return annotation only logs a warning. `*args` and `**kwargs` need no hint: they are left out of the tool schema, so the model never fills them.
 2. **A docstring** describing the function's purpose. A missing one raises `ValueError` when the agent is built.
-3. **Parameter descriptions** the model can read. The whole docstring, `Args:` section included, becomes the tool description.
+3. **Parameter descriptions** the model can read. The docstring text before its first section (`Args:`, `Returns:`, ...) becomes the tool description, and each `Args:` entry becomes that parameter's description.
 
 ```python
 # Good - Complete type hints and docstring
@@ -87,9 +87,9 @@ The agent converts each callable to an OpenAI function schema when it is constru
 | Schema field | Comes from |
 | --- | --- |
 | `name` | The function's `__name__` |
-| `description` | The full docstring, verbatim |
+| `description` | The docstring text before its first section (`Args:`, `Returns:`, ...) |
 | Parameter types | The type annotations |
-| Parameter descriptions | `Annotated[type, "description"]` metadata, or else the parameter name |
+| Parameter descriptions | `Annotated[type, "description"]` metadata, else the parameter's `Args:` entry, else the parameter name |
 | `required` | Every parameter without a default |
 
 To give a single parameter its own description in the schema, use `Annotated`:

@@ -119,7 +119,7 @@ def update_agent_history(self, agent_name: str) -> None
 **Parameters:**
 - `agent_name` (str): The `agent_name` of the agent to update.
 
-**Raises:** `ValueError` if no routed agent has that name.
+An unknown name logs a warning and returns `None`; nothing is raised.
 
 <Note>
 This method updates the agent's embedding to include its conversation history, which can improve future routing decisions based on what the agent has learned or discussed.
@@ -339,3 +339,7 @@ If agents are being matched but with low similarity:
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/agent_router.py)
+
+## Example guide
+
+Runnable, tested examples: [AgentRouter Guide](/examples/multi-agent/agent-router-example).

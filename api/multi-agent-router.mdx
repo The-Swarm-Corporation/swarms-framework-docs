@@ -98,7 +98,7 @@ def batch_run(self, tasks: List[str] = []) -> list
 **Parameters:**
 - `tasks` (List[str]): List of tasks to route
 
-**Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list; the batch keeps going.
+**Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list; the batch keeps going. The router's conversation is created once and never reset, so with a history `output_type` such as `"dict"` or `"str"`, each result also contains every earlier task routed by this router. Use `output_type="final"`, or a new router, when each result must stand alone.
 
 ### concurrent_batch_run()
 
@@ -114,7 +114,7 @@ def concurrent_batch_run(self, tasks: List[str] = []) -> list
 **Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list.
 
 <Warning>
-  Every task shares the router's single `Conversation`, so their histories interleave. Use `batch_run()` when each result's history matters.
+  Every task shares the router's single `Conversation`, so their histories interleave. Run the tasks one at a time, with `output_type="final"` or a new router per task, when each result's history matters.
 </Warning>
 
 ## Usage Examples
@@ -259,3 +259,7 @@ For multiple agents:
 - **Batch Processing**: Process multiple tasks sequentially or concurrently
 - **Flexible Output**: Support for various output formats (dict, string, json, etc.)
 - **Null Task Handling**: Option to skip agents with null/empty task assignments
+
+## Example guide
+
+Runnable, tested examples: [MultiAgentRouter Guide](/examples/multi-agent/multi-agent-router-example).
