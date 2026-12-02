@@ -32,7 +32,7 @@ pip install -U swarms
   The agents participating in the swarm. Optional when `load_path` is set; pass at least one of the two, or the constructor raises `ValueError("No agents are provided.")`
 </ParamField>
 
-<ParamField path="autosave" type="bool" default="True">
+<ParamField path="autosave" type="bool" default="False">
   Whether to save results. When `True`, each run appends rows to the CSV at `save_file_path` and writes a JSON metadata file to the swarm's workspace directory. When `False`, nothing is written to disk
 </ParamField>
 
@@ -193,6 +193,10 @@ With `max_loops=3` a run takes about three times as long as a single loop, and `
 ### Custom Save Path
 
 ```python
+import os
+
+os.makedirs("results", exist_ok=True)  # The swarm does not create the folder
+
 swarm = SpreadSheetSwarm(
     name="Custom-Swarm",
     agents=agents,
@@ -202,6 +206,8 @@ swarm = SpreadSheetSwarm(
 
 result = swarm.run("Custom task")
 ```
+
+The folder in `save_file_path` must already exist, or the save raises `FileNotFoundError`.
 
 ### Export Results
 
@@ -243,8 +249,10 @@ The `run()` method returns a dictionary:
 
 `start_time`, `end_time` and each output's `timestamp` are ISO 8601 strings recorded when the run starts, when it ends, and when each result is tracked.
 
+An agent that raises still gets a row: its `result` is `"Error: <message>"`, the error is logged, and it is not counted in `tasks_completed`. The other agents' results are kept.
+
 <Note>
-`outputs` and `tasks_completed` are not reset between `run()` calls on the same instance. A second run returns the first run's outputs too, and the CSV save writes every accumulated output again. Create a new `SpreadSheetSwarm` when you want a clean result set.
+Every `run()` starts with a new `run_id` and empty `outputs`, and resets `tasks_completed`, so a second run returns only its own results. The CSV file is opened in append mode, so rows from every run collect in one file.
 </Note>
 
 ## CSV Output Format
@@ -269,3 +277,7 @@ The header row is written only when the file does not exist yet. Later saves app
 - **JSON Export**: Export results to JSON format
 - **Metadata Tracking**: Tracks timestamps, run IDs, and execution metadata
 - **Telemetry**: Emits OpenTelemetry spans for construction and each run
+
+## Example guide
+
+Runnable, tested examples: [SpreadSheetSwarm Guide](/examples/multi-agent/spreadsheet-swarm-example).

@@ -8,7 +8,7 @@ icon: "gavel"
 
 The `CouncilAsAJudge` implements a parallel evaluation system where multiple specialized judge agents evaluate different aspects of a task response simultaneously. Their findings are aggregated into a comprehensive technical report.
 
-You do not pass agents to the council. It builds one judge per dimension and one aggregator itself. Pass the text to evaluate as the `task` argument of `run`, including both the original question and the response, because each judge receives that single string as both the task and the response to grade.
+You do not pass agents to the council. It builds one judge per dimension and one aggregator itself. Pass the text to evaluate as the `task` argument of `run`, including both the original question and the response, because each judge receives that single string once, as the task and response to grade.
 
 ## Installation
 
@@ -50,7 +50,7 @@ The council evaluates responses across six key dimensions:
 </ParamField>
 
 <ParamField path="cache_size" type="int" default="128">
-  Size of the LRU cache for prompts
+  Unused; accepted for compatibility. The prompt builders keep a fixed module-level LRU cache of 128 entries.
 </ParamField>
 
 <ParamField path="random_model_name" type="bool" default="False">
@@ -285,10 +285,13 @@ evaluation = council.run(task_response)
 
 3. **Performance**:
    - Council auto-configures workers based on CPU count
-   - Consider cache_size for repeated similar evaluations
    - Monitor costs when using multiple premium models
 
 4. **Integration**:
    - Parse the aggregated report for actionable insights
    - Use dimension-specific feedback for targeted improvements
    - Store evaluations for tracking quality over time
+
+## Example guide
+
+Runnable, tested examples: [CouncilAsAJudge Guide](/examples/multi-agent/council-as-a-judge-example).

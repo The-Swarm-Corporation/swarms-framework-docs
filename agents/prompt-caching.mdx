@@ -12,7 +12,7 @@ Prompt caching lets a provider store the **stable prefix** of your request — t
 
 ## Quick start
 
-The minimal setup: flip `prompt_caching=True` on an Anthropic model. Swarms automatically inserts ephemeral `cache_control` breakpoints on the tool block, the system prompt, and the last message.
+The minimal setup: flip `prompt_caching=True` on an Anthropic model. Swarms automatically inserts ephemeral `cache_control` breakpoints on the tool block, the system prompt, and the last message, plus the last image block when the request carries images.
 
 ```python
 from swarms import Agent
@@ -57,7 +57,7 @@ Swarms only injects `cache_control` breakpoints for the **Anthropic model family
 
 <CardGroup cols={2}>
   <Card title="Anthropic (Claude)" icon="anchor">
-    Requires explicit `cache_control` markers. Swarms injects them automatically. Up to **4 breakpoints** per request — the defaults use tools + system + last message = 3.
+    Requires explicit `cache_control` markers. Swarms injects them automatically. Up to **4 breakpoints** per request — the defaults use tools + system + last message = 3, or 4 with images.
   </Card>
   <Card title="OpenAI & xAI" icon="bolt">
     Cache **automatically** — no markers needed. Swarms leaves their messages untouched. OpenAI-only routing/retention hints are passed through.
@@ -71,7 +71,7 @@ Swarms only injects `cache_control` breakpoints for the **Anthropic model family
 </CardGroup>
 
 <Note>
-  Anthropic allows a maximum of **4 cache breakpoints** per request. The Swarms defaults place breakpoints on the tools block, the system prompt, and the last message (3 total), leaving one spare.
+  Anthropic allows a maximum of **4 cache breakpoints** per request. The Swarms defaults place breakpoints on the tools block, the system prompt, and the last message (3 total). A request that carries images adds a fourth, on the last image block, so it leaves none spare.
 </Note>
 
 ## Parameters
@@ -93,7 +93,7 @@ Prompt caching is controlled by two `Agent` constructor parameters.
 </ParamField>
 
 <ParamField path="cache_config.cache_messages" type="bool" default="True">
-  Cache through the last message, enabling incremental multi-turn caching where each new turn extends the cached prefix.
+  Cache through the last message, enabling incremental multi-turn caching where each new turn extends the cached prefix. When the request carries images, the last image block also gets a breakpoint, so later requests with new text after the images reuse them.
 </ParamField>
 
 <ParamField path="cache_config.cache_tools" type="bool" default="True">
@@ -417,4 +417,4 @@ for label in ("write", "read"):
 - **Leave `temperature` unset on models that reject it.** `temperature` defaults to `None`, and an unset temperature is not sent at all, so newer Claude models that reject any temperature value work without extra configuration.
 - **The 1-hour cache costs 2x on writes.** Use `ttl="1h"` only when gaps between related requests exceed the 5-minute default window; otherwise the extra write cost isn't worth it.
 - **Order matters for tool-heavy agents.** Tools render before the system prompt, so a large, stable tool block cached via `cache_tools=True` is often the single biggest saving.
-- **Stay within 4 breakpoints (Anthropic).** The defaults use 3 (tools + system + last message). If you add manual breakpoints elsewhere, keep the total at or below 4.
+- **Stay within 4 breakpoints (Anthropic).** The defaults use 3 (tools + system + last message), and 4 when the request carries images. If you add manual breakpoints elsewhere, keep the total at or below 4.

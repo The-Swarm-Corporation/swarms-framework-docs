@@ -46,7 +46,7 @@ OPENROUTER_API_KEY=your_openrouter_api_key
 </ParamField>
 
 <ParamField path="max_tokens" type="int" default="4000">
-  Stored as `router.max_tokens` and shown in `repr()`. Neither LLM call reads it: the execution call uses the `max_tokens` from the routing reply.
+  Upper limit on output tokens for the execution call. The routing reply's `max_tokens` is used when it is lower; when the reply gives none, this value is used. The routing call does not read it.
 </ParamField>
 
 <ParamField path="temperature" type="Optional[float]" default="None">
@@ -435,7 +435,7 @@ The default routing prompt embeds these recommendations. The routing model can s
 | `claude-opus-5-5` | anthropic | Research, complex analysis, technical writing, code generation |
 | `claude-sonnet-5-5` | anthropic | Everyday coding, detailed analysis, agentic tool use |
 | `claude-haiku-5-5` | anthropic | Classification, summarization, simple queries |
-| `gemini-2.5-pro` | gemini | Multimodal tasks, code generation, very long documents |
+| `gemini-3.8-flash` | gemini | Multimodal tasks, code generation, very long documents |
 | `deepseek-v4-pro` | deepseek | Complex problem solving, logical reasoning, mathematical analysis |
 | `mistral-large-latest` | mistral | General purpose tasks, code assistance, content generation |
 | `minimax/minimax-m3` | openrouter | Long-horizon agentic tasks, coding, very long documents |
@@ -459,7 +459,7 @@ The prompt tells the routing model to name one of these exactly, with that entry
 ## Performance Optimization Tips
 
 1. **Token Management**
-   - The routing reply sets `max_tokens` for each execution call, so ask for a limit in your `system_prompt` if you need one
+   - The execution call uses the routing reply's `max_tokens`, capped at the router's `max_tokens` (default 4000)
    - Raise `max_loops` only when refinement is worth the extra calls; each step makes two LLM calls
 
 2. **Concurrency Settings**
@@ -487,3 +487,7 @@ The prompt tells the routing model to name one of these exactly, with that entry
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/model_router.py)
+
+## Example guide
+
+Runnable, tested examples: [ModelRouter Guide](/examples/multi-agent/model-router-example).

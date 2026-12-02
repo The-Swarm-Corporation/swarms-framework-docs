@@ -47,7 +47,7 @@ tool_manager = BaseTool(
 </ParamField>
 
 <ParamField path="tools" type="List[Callable]" default="None">
-  List of callable functions to manage
+  List of callable functions to manage. Tools are matched by function name, so two different callables with the same `__name__` raise `ValueError` at construction; rename one. The same callable listed twice is fine.
 </ParamField>
 
 <ParamField path="tool_system_prompt" type="str" default="None">
@@ -187,7 +187,10 @@ This method processes all functions in the tools list, validates them for proper
 It also sets `function_map` from the tools list, which `execute_tool_by_name` needs.
 
 **Raises:**
-- `ToolValidationError`: If tools are not properly configured, or if any function fails conversion. A missing docstring or type hint surfaces here as a `ToolValidationError` whose message names the function
+- `ToolValidationError`: If `tools` is an empty list
+- `FunctionSchemaError`: If any function lacks a docstring or type hints, or fails to convert. The message names each failing function
+
+With `tools=None` it logs a warning and returns without raising.
 
 #### execute_tool_by_name
 
@@ -221,16 +224,14 @@ result = tool.execute_tool_by_name(
 | Method | Description |
 |---|---|
 | `convert_tool_into_openai_schema()` | Check every function in `tools` for a docstring and type hints, and return `{"type": "function", "functions": [...]}`. Raises `ToolValidationError` when `tools` is unset or empty and `FunctionSchemaError` naming each function that failed |
-| `function_to_dict(func)` | The schema `func_to_dict()` returns, built with `get_openai_function_schema_from_func` |
 | `multiple_functions_to_dict(funcs)` | A list of tool schemas, one per function. Raises `ToolValidationError` for an empty list or a non-callable item |
 | `check_func_if_have_docs(func)` | `True` when `func` has a non-empty docstring; otherwise raises `ToolDocumentationError` |
 | `check_func_if_have_type_hints(func)` | `True` when `func` has annotations; otherwise raises `ToolTypeHintError` |
 | `find_function_name(func_name)` | The function in `tools` with that `__name__`, or `None` |
 | `check_str_for_functions_valid(output)` | `True` when `output` is JSON of the form `{"type": "function", "function": {"name": ...}}` and the name is in `function_map` |
-| `detect_tool_input_type(input)` | `"Pydantic"`, `"Dictionary"`, `"Function"` or `"Unknown"` |
 
 <Warning>
-**Removed methods.** 26 `BaseTool` methods that nothing called were deleted, 18 of them public: `validate_function_schema`, `dynamic_run`, `execute_tool`, `execute_tool_from_text`, `execute_function_with_dict`, `execute_multiple_functions_with_dict`, `dict_to_openai_schema_str`, `multi_dict_to_openai_schema_str`, `get_docs_from_callable`, `load_params_from_func_for_pybasemodel`, `detect_api_response_format`, `get_schema_provider_format`, `convert_schema_between_providers`, and their helpers. Calling one raises `AttributeError`.
+**Removed methods.** `BaseTool` methods that nothing called were deleted, among them: `validate_function_schema`, `function_to_dict`, `detect_tool_input_type`, `dynamic_run`, `execute_tool`, `execute_tool_from_text`, `execute_function_with_dict`, `execute_multiple_functions_with_dict`, `dict_to_openai_schema_str`, `multi_dict_to_openai_schema_str`, `get_docs_from_callable`, `load_params_from_func_for_pybasemodel`, `detect_api_response_format`, `get_schema_provider_format`, `convert_schema_between_providers`, and their helpers. Calling one raises `AttributeError`.
 
 | Removed | Use instead |
 |---|---|
@@ -238,6 +239,8 @@ result = tool.execute_tool_by_name(
 | `execute_function_with_dict`, `execute_multiple_functions_with_dict` | `execute_function_calls_from_api_response()` |
 | `dict_to_openai_schema_str`, `multi_dict_to_openai_schema_str` | Build schemas with `func_to_dict()` or `base_model_to_dict()` and `json.dumps` them |
 | `get_docs_from_callable` | `scrape_tool_func_docs` |
+| `function_to_dict` | `func_to_dict()` |
+| `detect_tool_input_type` | None; check the type yourself |
 </Warning>
 
 ## Tool Registry

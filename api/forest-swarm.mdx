@@ -68,7 +68,7 @@ def extract_keywords(prompt: str, top_n: int = 5) -> List[str]
 - `prompt` (str): The text to extract keywords from
 - `top_n` (int): Maximum number of keywords to return
 
-**Returns:** List of extracted keywords sorted by frequency. The prompt is lowercased and split on whitespace, and any token that is not purely alphanumeric (for example `planning,`) is dropped. Stop words are not removed, so short words such as `i` or `a` can be keywords
+**Returns:** List of extracted keywords sorted by frequency. The prompt is lowercased and split on every character that is not a letter or digit, so `planning,` counts as `planning`. One-character words and common stop words such as `the`, `and` or `you` are dropped
 
 ### cosine_similarity()
 
@@ -91,11 +91,11 @@ def cosine_similarity(vec1: List[float], vec2: List[float]) -> float
 ### TreeAgent Attributes
 
 <ParamField path="name" type="str" default="None">
-  Forwarded to `Agent`, which does not use it to name the agent. Set `agent_name` instead; without it the agent's name is `None`
+  The agent's name when `agent_name` is not given. `agent_name` wins when both are set
 </ParamField>
 
 <ParamField path="description" type="str" default="None">
-  Forwarded to `Agent`, which ignores it. Pass `agent_description` to describe the agent
+  The agent's `agent_description` when `agent_description` is not passed in the keyword arguments
 </ParamField>
 
 <ParamField path="system_prompt" type="str" default="None">
@@ -171,10 +171,10 @@ def is_relevant_for_task(self, task: str, threshold: float = 0.7) -> bool
 - `task` (str): The task to check relevance for
 - `threshold` (float): Similarity threshold (default: 0.7)
 
-**Returns:** `True` if any of the agent's keywords appears as a substring of the task (case-insensitive). Otherwise it embeds the task and returns whether the cosine similarity with the system prompt embedding is at least `threshold`. An agent with no system prompt embedding is always relevant
+**Returns:** `True` if any of the agent's keywords appears as a whole word in the task, after the task is tokenized the same way as the keywords. Otherwise it embeds the task and returns whether the cosine similarity with the system prompt embedding is at least `threshold`. An agent with no system prompt embedding is always relevant
 
 <Warning>
-Keyword matching is a substring check, and keywords are not filtered for stop words. A prompt such as "I am a tax expert" yields keywords like `i` and `a`, which appear in almost every task, so the agent matches without any embedding comparison. Write system prompts whose most frequent words are domain terms when you rely on routing.
+A keyword match skips the embedding comparison, and keywords are the most frequent words in the system prompt. Common words that survive the stop-word filter, such as `expert` or `help`, can make an agent match unrelated tasks. Write system prompts whose most frequent words are domain terms when you rely on routing.
 </Warning>
 
 ## Tree
@@ -304,7 +304,7 @@ def batched_run(self, tasks: List[str], *args, **kwargs) -> List[Any]
 
 **Parameters:**
 - `tasks` (List[str]): List of tasks to execute
-- `**kwargs`: Forwarded to the helper. Pass `max_workers=N` to run tasks concurrently in `N` threads; by default they run one after another. `img` (one image for every task) and `imgs` (one image per task) are also accepted
+- `**kwargs`: Forwarded to the helper. Pass `max_workers=N` to run tasks concurrently in `N` threads; by default they run one after another. Two tasks routed to the same agent at the same time share that agent's memory and can come back with the same answer, so keep the default when tasks may land on one agent. `img` (one image for every task) and `imgs` (one image per task) are also accepted
 
 **Returns:** List of results, one per task, in task order
 
@@ -422,7 +422,7 @@ for i, result in enumerate(results):
 ### Batch Processing
 
 - **Batched Execution**: Process multiple tasks efficiently using `batched_run` method
-- **Optional Concurrency**: Pass `max_workers` to run tasks in parallel threads; each task is routed independently
+- **Optional Concurrency**: Pass `max_workers` to run tasks in parallel threads; each task is routed independently, but tasks routed to the same agent at once share its memory
 - **Result Aggregation**: All results are returned as a list for easy processing
 
 ## Logging Models
@@ -475,3 +475,7 @@ The ForestSwarm Architecture leverages a hierarchical structure (forest) compose
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/tree_swarm.py)
+
+## Example guide
+
+Runnable, tested examples: [ForestSwarm Guide](/examples/multi-agent/forest-swarm-example).

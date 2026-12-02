@@ -112,12 +112,13 @@ graph TD
 Executes the multi-loop majority voting system for a single task and returns the consensus result.
 
 ```python
-def run(self, task: str, streaming_callback: Optional[Callable[[str, str, bool], None]] = None, *args, **kwargs) -> Any
+def run(self, task: str, streaming_callback: Optional[Callable[[str, str, bool], None]] = None, img: Optional[str] = None, *args, **kwargs) -> Any
 ```
 
 **Parameters:**
 - `task` (str): The task or question to be analyzed by the agent panel
-- `streaming_callback` (Optional[Callable[[str, str, bool], None]]): Optional callback invoked as `(agent_name, chunk, is_final)` while the consensus agent streams its response. Only the consensus agent's output is streamed, and `is_final` is always `False`.
+- `streaming_callback` (Optional[Callable[[str, str, bool], None]]): Optional callback invoked as `(agent_name, chunk, is_final)` while the consensus agent streams its response. Only the consensus agent's output is streamed, and `is_final` is always `False`. Chunks that are only whitespace are not passed to the callback, so joining the chunks can lose spaces and line breaks; use the return value for the exact text.
+- `img` (Optional[str]): Image (path, URL or base64) sent to every voter with the task on each loop. The consensus agent does not receive it.
 - `*args`, `**kwargs`: Accepted for compatibility and ignored. They are not forwarded to the agents.
 
 **Returns:** The conversation formatted according to `output_type`
@@ -532,3 +533,7 @@ results = swarm.batch_run(tasks)
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/majority_voting.py)
+
+## Example guide
+
+Runnable, tested examples: [MajorityVoting Guide](/examples/multi-agent/majority-voting-example).

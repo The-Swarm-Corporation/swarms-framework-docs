@@ -40,15 +40,13 @@ class AgentRearrange:
         output_type: OutputType = "all",
         autosave: bool = False,
         team_awareness: bool = False,
-        time_enabled: bool = False,
-        message_id_on: bool = False,
         collab_prompt: Optional[str] = None,
         channel: Optional[CommsChannel] = None,
     )
 ```
 
 <Note>
-  Earlier versions accepted `human_in_the_loop`, `custom_human_in_the_loop`, and `rules` parameters (and an `H` token in the flow string for human review steps). These have been **removed** — `AgentRearrange` no longer supports inline human-in-the-loop steps or a `rules` argument. `memory_system` has also been removed, since nothing read it; passing it raises `TypeError`. Query your store yourself and pass the records in the task. `SwarmRearrange` is gone too: pass the swarms to `AgentRearrange` directly (see [Nested Swarms](#nested-swarms)).
+  Earlier versions accepted `human_in_the_loop`, `custom_human_in_the_loop`, and `rules` parameters (and an `H` token in the flow string for human review steps). These have been **removed** — `AgentRearrange` no longer supports inline human-in-the-loop steps or a `rules` argument. `memory_system` has also been removed, since nothing read it; passing it raises `TypeError`. Query your store yourself and pass the records in the task. `SwarmRearrange` is gone too: pass the swarms to `AgentRearrange` directly (see [Nested Swarms](#nested-swarms)). `time_enabled` and `message_id_on` were removed as well: every message in the shared conversation now carries a `timestamp` and a `message_id`, and passing either raises `TypeError`. The `rearrange()` helper was removed; build an `AgentRearrange` and call `run()`.
 </Note>
 
 ## Parameters
@@ -84,7 +82,7 @@ class AgentRearrange:
 </ParamField>
 
 <ParamField path="output_type" type="OutputType" default="all">
-  Format of the returned conversation. One of `"list"`, `"dict"`, `"dictionary"`, `"str"`, `"string"`, `"all"`, `"final"`, `"last"`, `"json"`, `"yaml"`, `"dict-all-except-first"`, `"str-all-except-first"`, `"dict-final"`, `"list-final"`. The default `"all"` returns the transcript as `"role: content"` text. Any other value raises `ValueError` at construction.
+  Format of the returned conversation. One of `"list"`, `"dict"`, `"dictionary"`, `"str"`, `"string"`, `"all"`, `"final"`, `"last"`, `"json"`, `"yaml"`, `"dict-all-except-first"`, `"str-all-except-first"`, `"dict-final"`, `"list-final"`. The default `"all"` returns the transcript as `"[timestamp] role: content"` lines. `"dict"` gives each message's `role`, `content`, `timestamp` and `message_id`; `"list"` gives only `role` and `content`. Any other value raises `ValueError` at construction.
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
@@ -92,7 +90,7 @@ class AgentRearrange:
 </ParamField>
 
 <ParamField path="team_awareness" type="bool" default="False">
-  If `True`, the step-by-step flow structure (see `get_sequential_flow_structure()`) is added to the shared conversation as a system message at the start of each run. Agents in single-agent steps always receive the names of the agents ahead and behind them as a system turn, whether or not this is set.
+  If `True`, the step-by-step flow structure (see `get_sequential_flow_structure()`) is added to the shared conversation as a system message at the start of each run, and each agent in a single-agent step is told the agents ahead of and behind it as a system turn, for example `"Sequential awareness: Agent ahead: agent1 | Agent behind: agent3"`. With the default `False`, neither is sent.
 </ParamField>
 
 <ParamField path="collab_prompt" type="str" optional>
@@ -100,14 +98,6 @@ class AgentRearrange:
   of the run. It is not written to the shared conversation, so other agents never
   see it, and the caller's `Agent` objects are not modified. `SequentialWorkflow`
   passes its collaboration preamble through this parameter.
-</ParamField>
-
-<ParamField path="time_enabled" type="bool" default="False">
-  Whether to track timestamps in conversations
-</ParamField>
-
-<ParamField path="message_id_on" type="bool" default="False">
-  Whether to include message IDs in conversations
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
@@ -162,7 +152,7 @@ A nested swarm receives the whole shared conversation so far, flattened into one
 
 Execute the agent rearrangement task.
 
-Each call starts a fresh shared conversation, so a reused instance does not carry the previous task's transcript. Every agent's final answer, not its whole transcript, is added to that conversation. The flow is not validated up front: a step that names an unregistered agent raises `ValueError` when it is reached, after earlier steps have run.
+Each call starts a fresh shared conversation, so a reused instance does not carry the previous task's transcript. Every agent's final answer, not its whole transcript, is added to that conversation. The flow is validated before the first step, so a flow that names an unregistered agent raises `ValueError` before any agent runs and no model call is spent. Construction does not check the names, so you can still add an agent with `add_agent()` before running.
 
 A failing agent raises, in a sequential step and in a parallel step alike: the exception propagates out of `run()` instead of being written into the conversation as that agent's answer.
 
@@ -180,7 +170,7 @@ A failing agent raises, in a sequential step and in a parallel step alike: the e
 
 ### `batch_run(tasks, img=None, batch_size=10, *args, **kwargs)`
 
-Process multiple tasks in batches. Batches run one after another; the tasks inside a batch run concurrently. Each task runs on an isolated clone with a fresh conversation and deep-copied agents (falling back to the original agent when it cannot be copied).
+Run every task through the flow with at most `batch_size` tasks running at once. A new task starts as soon as one finishes; there are no batch boundaries. Each task runs on an isolated clone with a fresh conversation and deep-copied agents (falling back to the original agent when it cannot be copied).
 
 <ParamField path="tasks" type="List[str]" required>
   List of tasks to process through the agent workflow
@@ -191,7 +181,7 @@ Process multiple tasks in batches. Batches run one after another; the tasks insi
 </ParamField>
 
 <ParamField path="batch_size" type="int" default="10">
-  Number of tasks to process simultaneously in each batch. Must be positive, or `ValueError` is raised.
+  Maximum number of tasks running at once. Must be positive, or `ValueError` is raised.
 </ParamField>
 
 <ResponseField name="results" type="List[str]">
@@ -542,7 +532,7 @@ result = system.run("Create comprehensive analysis")
 system_all = AgentRearrange(
     agents=[researcher, writer],
     flow="researcher -> writer",
-    output_type="all"  # Whole transcript as "role: content" text
+    output_type="all"  # Whole transcript as "[timestamp] role: content" lines
 )
 
 # Return only final output
@@ -564,21 +554,6 @@ system_answers = AgentRearrange(
     agents=[researcher, writer],
     flow="researcher -> writer",
     output_type="str-all-except-first"
-)
-```
-
-## Convenience Function
-
-The `rearrange()` function provides a quick way to create and execute:
-
-```python
-from swarms import rearrange
-
-result = rearrange(
-    name="Quick Analysis",
-    agents=[researcher, writer, editor],
-    flow="researcher -> writer -> editor",
-    task="Analyze AI trends in 2024"
 )
 ```
 
@@ -639,3 +614,7 @@ flow = "agent1, agent2, agent3, agent4 -> aggregator"
 - [ConcurrentWorkflow](/api/concurrent-workflow): For parallel agent execution
 - [GraphWorkflow](/api/graph-workflow): For complex DAG-based workflows
 - [Agent](/api/agent): The base agent class used in workflows
+
+## Example guide
+
+Runnable, tested examples: [AgentRearrange Guide](/examples/multi-agent/agent-rearrange-example).

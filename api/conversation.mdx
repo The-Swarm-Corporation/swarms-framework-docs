@@ -112,7 +112,7 @@ The constructor runs these steps in order:
 
 <Steps>
 <Step title="Resume">
-If you passed `name`, `save_filepath`, or `load_filepath`, the history is loaded from `load_filepath` when that file exists, otherwise from `save_filepath` when that file exists.
+If you passed `name`, `save_filepath`, or `load_filepath`, the history is loaded from `load_filepath` when that file exists, otherwise from `save_filepath` when that file exists. If that file exists but cannot be parsed, the constructor raises the parse error and leaves the file unchanged, so autosave never overwrites a saved history with an empty one.
 </Step>
 <Step title="Seed">
 Only when nothing was restored: `system_prompt`, then `rules`, then `custom_rules_prompt` are added.
@@ -278,7 +278,7 @@ Truncate the stored history to `context_length` tokens.
 def truncate_memory_with_tokenizer(self)
 ```
 
-Messages are kept from the start until the budget runs out. The message that crosses the limit is cut to fit, at a sentence boundary when possible, and every later message is dropped.
+The newest messages are kept until the budget runs out. The next older message keeps only the tail that fits, and every message before it is dropped.
 
 ### export_and_count_categories()
 

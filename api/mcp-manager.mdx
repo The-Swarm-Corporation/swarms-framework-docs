@@ -286,7 +286,7 @@ MCPManager(mcp_config=MCPConnection(url="https://api.example.com/mcp", oauth=MCP
 
 `MCPOAuthConfig` supports three modes:
 
-1. **Authorization code** (`grant_type="authorization_code"`, the default). The interactive browser flow with PKCE, run by the `mcp` SDK, which discovers the endpoints and registers the client dynamically (RFC 7591). A loopback listener on `redirect_uri` (default `http://127.0.0.1:8765/callback`) catches the redirect, and tokens are cached in `~/.swarms/mcp_auth/<server>.json` with `0600` permissions, so the browser step runs once.
+1. **Authorization code** (`grant_type="authorization_code"`, the default). The interactive browser flow with PKCE, run by the `mcp` SDK, which discovers the endpoints and registers the client dynamically (RFC 7591). Set `client_id` (and `client_secret` for a confidential client) to use a client you registered yourself; registration is then skipped, so servers without dynamic registration work too. A loopback listener on `redirect_uri` (default `http://127.0.0.1:8765/callback`) catches the redirect, and tokens are cached in `~/.swarms/mcp_auth/<server>.json` with `0600` permissions, so the browser step runs once.
 2. **Client credentials** (`grant_type="client_credentials"`). Headless. Needs `client_id`, and usually `client_secret`. Unless `token_url` is set, the token endpoint is read from the OAuth or OpenID Connect metadata of each authorization server the MCP server lists in `/.well-known/oauth-protected-resource`, then from the MCP server's own origin, and a new token is fetched shortly before the old one expires.
 3. **Pre-issued token** (`access_token="..."`). No flow runs; the token is sent as a bearer credential.
 

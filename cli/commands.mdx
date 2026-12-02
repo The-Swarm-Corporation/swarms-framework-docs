@@ -562,7 +562,7 @@ Many commands support these common flags:
 
 An unknown command prints the available commands, with a suggestion when one is close, and exits with status 2.
 
-If a command fails, the CLI classifies the error and prints targeted recovery hints. For example:
+If a command fails, the CLI classifies the error, prints targeted recovery hints, and exits with status 1, so scripts and CI see the failure. For example:
 
 - `401 Unauthorized` → suggests `swarms init` or `swarms get-api-key`
 - `model_not_found` → suggests `swarms models --search <name>`

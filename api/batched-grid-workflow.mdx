@@ -73,7 +73,7 @@ pip install -U swarms
 </ParamField>
 
 <Note>
-  `BatchedGridWorkflow` has no `output_type` parameter and keeps no `Conversation`. `run()` returns each agent's raw `run()` output.
+  `BatchedGridWorkflow` has no `output_type` parameter and keeps no `Conversation`. `run()` returns each agent's raw `run()` output. With the agents' default `output_type`, that output is the agent's history, so after the first loop it also holds the earlier loops' turns. Give the agents `output_type="final"` to get only each loop's answer.
 </Note>
 
 ## Methods
@@ -201,3 +201,7 @@ The workflow includes comprehensive error handling:
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/batched_grid_workflow.py)
+
+## Example guide
+
+Runnable, tested examples: [BatchedGridWorkflow Guide](/examples/multi-agent/batched-grid-workflow-example).

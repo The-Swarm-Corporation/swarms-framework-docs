@@ -98,6 +98,10 @@ Dataclass describing a single in-flight or completed task. Populated by `Subagen
 
 ## SubagentRegistry
 
+<Warning>
+The registry runs each agent object as given. An `Agent` keeps its conversation, so spawning several tasks on one `Agent` mixes their histories and outputs. Give every task its own `Agent`.
+</Warning>
+
 ### Constructor
 
 ```python
@@ -219,7 +223,7 @@ def gather(
 
 #### shutdown()
 
-Shut down the thread pool without waiting. Tasks already spawned still run in the background; calling `spawn()` afterwards raises `RuntimeError`.
+Shut down the thread pool without waiting. Tasks already spawned still run in the background; calling `spawn()` afterwards raises `RuntimeError`. That task has already been registered, so it stays in `tasks` with status `RUNNING` and no future; don't spawn after shutting down.
 
 ```python
 def shutdown(self) -> None
@@ -290,7 +294,9 @@ task = registry.get_task(task_id)
 print(task.status, task.retries, task.result or task.error)
 ```
 
-### Take the First Successful Result
+### Take the First Result to Finish
+
+`wait_first` returns as soon as any task finishes, so the first result can be an exception or a `CancelledError` rather than a successful answer. Check it before using it.
 
 ```python
 from swarms import Agent, SubagentRegistry
@@ -337,3 +343,7 @@ See [Autonomous mode](/agents/autonomous-mode) for the full tool set.
 ## Source Code
 
 View the [source on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/async_subagent.py).
+
+## Example guide
+
+Runnable, tested examples: [SubagentRegistry Guide](/examples/multi-agent/subagent-registry-example).

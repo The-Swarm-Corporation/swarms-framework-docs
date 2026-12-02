@@ -119,7 +119,7 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 | Tool | What it does | Arguments |
 | --- | --- | --- |
 | `grep` | Runs `grep` on a file or folder, without a shell, with a 30-second timeout. Output is capped | `pattern`, `path`, `recursive`, `case_insensitive`, `include_line_numbers`, `file_pattern`, `context_lines` |
-| `glob` | Finds files whose names match a pattern, recursively. Returns paths relative to the search root, newest first, so a result can go straight into `read_file`. Output is capped | `pattern`, `path` |
+| `glob` | Finds files whose names match a pattern, recursively. Returns each match joined onto `path` (relative to the workspace when `path` is relative, absolute when it is absolute), newest first, so a result can go straight into `read_file`. Output is capped | `pattern`, `path` |
 
 ### Shell
 

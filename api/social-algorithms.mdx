@@ -122,8 +122,7 @@ def add_agent(self, agent: Agent) -> None
 **Parameters:**
 - `agent` (Agent): The agent to add.
 
-**Raises:**
-- `ValueError`: If agent is not an instance of the Agent class.
+Unlike the constructor, `add_agent` does not type-check the object it appends.
 
 ---
 
@@ -436,7 +435,7 @@ def negotiation_algorithm(agents, task, **kwargs):
 
 ### Communication Logging
 
-Every `agent.run()` and `agent.talk_to()` call made while the algorithm runs is recorded into `conversation`, under the calling agent's own name. For `run`, the recorded content is whatever `run` returns. For `talk_to`, the outgoing message is recorded with the receiver's name in the message metadata. This is always on; the algorithm does not have to report anything itself.
+Every `agent.run()` and `agent.talk_to()` call made while the algorithm runs is recorded into `conversation`, under the calling agent's own name. For `run`, the recorded content is the agent's final reply, not the whole value `run` returns. For `talk_to`, the outgoing message is recorded with the receiver's name in the message metadata, and the sender's and receiver's replies follow as their own entries, so one `talk_to` call records three messages. This is always on; the algorithm does not have to report anything itself.
 
 ### Error Handling
 
@@ -472,3 +471,7 @@ The constructor captures its configuration and each `run` call is recorded as a 
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/social_algorithms.py)
+
+## Example guide
+
+Runnable, tested examples: [SocialAlgorithms Guide](/examples/multi-agent/social-algorithms-example).

@@ -40,6 +40,12 @@ Task Input → Reasoning Agent → Structured Analysis → Main Agent → Final 
 | `run` | `task: str, img: Optional[str] = None` | Formatted per `output_type` | Starts a new conversation, then processes the task through both agents for `max_loops` iterations |
 | `batched_run` | `tasks: List[str], imgs: Optional[List[str]] = None` | `list` | Processes multiple tasks sequentially. `imgs` pairs one image with each task and must be the same length as `tasks`, or `ValueError` is raised |
 
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `usage` | `dict` | Provider token usage summed over the reasoning agent and the main agent, with the keys of [`Agent.usage`](/agents/token-usage). It grows across runs. Each read returns a new dict |
+
 ## How a run works
 
 Each `run()` starts from an empty conversation, so one task never leaks into the next and every `batched_run` result holds only its own task. After a run, `duo.conversation` holds that run's messages.

@@ -106,11 +106,11 @@ workflow = SequentialWorkflow(
 </ParamField>
 
 <ParamField path="output_type" type="OutputType" default="dict">
-  Format for workflow output, for example `"dict"`, `"list"`, `"str"`, `"final"` or `"str-all-except-first"`. The default `"dict"` returns a list of `{"role", "content"}` message dicts.
+  Format for workflow output, for example `"dict"`, `"list"`, `"str"`, `"final"` or `"str-all-except-first"`. The default `"dict"` returns a list of message dicts, each with `role`, `content`, `timestamp` and `message_id`.
 </ParamField>
 
 <ParamField path="team_awareness" type="bool" default="False">
-  Add the step-by-step flow structure to the shared conversation. Each agent is always told which agents come before and after it.
+  Add the step-by-step flow structure to the shared conversation, and tell each agent which agents come before and after it. With the default `False`, neither is sent.
 </ParamField>
 
 <ParamField path="multi_agent_collab_prompt" type="bool" default="False">
@@ -135,7 +135,7 @@ workflow = SequentialWorkflow(
   Minimum alignment score (0-1) required to accept the output when `drift_detection` is enabled
 </ParamField>
 
-<ParamField path="drift_model" type="str" default="claude-sonnet-4-5">
+<ParamField path="drift_model" type="str" default="claude-sonnet-5-5">
   Model used by the drift-detection judge agent
 </ParamField>
 
@@ -342,7 +342,7 @@ history = workflow.agent_rearrange.conversation.conversation_history
 ```
 
 <Warning>
-  The workflow raises `ValueError` on initialization if `agents` is empty, `max_loops` is `0`, or `drift_max_retries` is negative
+  The workflow raises `ValueError` on initialization if `agents` is empty, `max_loops` is `0`, `drift_max_retries` is negative, or two different agents share one name (`agent_name`, or `name` for a nested workflow). Listing the same agent twice is allowed
 </Warning>
 
 ## Related Architectures

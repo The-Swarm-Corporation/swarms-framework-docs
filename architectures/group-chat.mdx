@@ -161,6 +161,10 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
   A comms channel the chat posts to: the task as `User`, then each message that wins a turn. Bids are not posted. See [Comms Channels](/api/channels/overview).
 </ParamField>
 
+<ParamField path="score_only_bids" type="bool" default="False">
+  When `True`, agents bid with a score alone and only the winner is then asked for its reply. One extra call per turn, but the losing agents no longer write full replies.
+</ParamField>
+
 ## Methods
 
 ### run()

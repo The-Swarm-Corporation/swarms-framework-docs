@@ -371,6 +371,8 @@ is likely to fire first for a given configuration.
 | `output_type` | `"str-all-except-first"` | Passed through to `history_output_formatter`. |
 | `verbose` | `False` | Log internal messages and print each posted message as a panel. |
 | `auto_equip` | `True` | Auto-inject `RESPOND_TOOL` into any agent that doesn't already carry it. |
+| `channel` | `None` | Comms channel that receives the task and each posted message. |
+| `score_only_bids` | `False` | Agents bid with a score alone; only the winner is asked for its reply, at one extra call per turn. |
 
 `run(task, streaming_callback=None)` runs one conversation synchronously
 (`asyncio.run(self._run_async(...))`) and returns the transcript formatted

@@ -223,6 +223,10 @@ result = swarm.run(
 
 When the top-level planner produces a CRITICAL task (e.g., "Design the database schema and API endpoints"), it gets cancelled and replaced by the sub-planner's more granular subtasks.
 
+<Warning>
+Tasks that depended on the cancelled CRITICAL task are not moved onto its subtasks. A task only starts once every task it depends on is completed, and a cancelled task never completes, so those dependents stay pending and never run.
+</Warning>
+
 ### Timeouts
 
 ```python
@@ -373,7 +377,7 @@ Represents a single task in the shared queue.
 | Best Practice | Description |
 |---|---|
 | **Agent Specialization** | Give each worker a specific expertise area (research, analysis, writing) so the planner can match tasks to strengths |
-| **Agent Descriptions** | Provide clear `agent_description` fields -- the planner uses these to understand what each worker can do |
+| **Agent Descriptions** | The planner is not shown the workers, so it plans from the task alone; any worker can claim any task. Put the skills you need in the task text |
 | **Single-Loop Workers** | Set `max_loops=1` on worker agents -- the swarm's outer loop handles iteration |
 | **Model Selection** | Use a capable model for the planner and judge (task decomposition and evaluation are harder than execution) |
 | **Reasonable max_loops** | 1-3 cycles is typical; diminishing returns after that |
@@ -408,3 +412,7 @@ Represents a single task in the shared queue.
 ## Source Code
 
 View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/planner_worker_swarm.py)
+
+## Example guide
+
+Runnable, tested examples: [PlannerWorkerSwarm Guide](/examples/multi-agent/planner-worker-swarm-example).

@@ -200,7 +200,7 @@ Make sure to set the `SWARMS_API_KEY` environment variable before publishing. Ge
 </Warning>
 
 <Note>
-When publishing via `publish_to_marketplace=True`, use the Agent's real constructor parameters: `agent_description` (not `description`) and `tags` as a `List[str]`. There is currently no `category` parameter on `Agent` — auto-published agents are always filed under the `"research"` category server-side, regardless of the agent's actual domain. `tags` and `capabilities` are merged into a single comma-separated string when publishing; either may be set on its own, or neither. `use_cases` is required: publishing without it raises `AgentInitializationError`. The prompt that gets published is `short_memory.get_str()`, the agent's conversation history as one string, not the raw `system_prompt` you passed in. To control the category or publish exactly the prompt text you wrote, call `AgentMarketplaceHandler.add_prompt` directly instead.
+When publishing via `publish_to_marketplace=True`, use the Agent's real constructor parameters: `agent_description` (or its alias `description`) and `tags` as a `List[str]`. There is currently no `category` parameter on `Agent` — auto-published agents are always filed under the `"research"` category server-side, regardless of the agent's actual domain. `tags` and `capabilities` are merged into a single comma-separated string when publishing; either may be set on its own, or neither. `use_cases` is required: publishing without it raises `AgentInitializationError`. The published prompt is the agent's `system_prompt`. To control the category, call `AgentMarketplaceHandler.add_prompt` directly instead.
 </Note>
 
 ## API Configuration

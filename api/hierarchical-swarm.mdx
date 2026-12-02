@@ -74,16 +74,16 @@ from swarms import HierarchicalSwarm
   Enable enhanced multi-agent collaboration prompts for worker agents
 </ParamField>
 
-<ParamField path="director_temperature" type="float" default="0.7">
-  Temperature parameter for director agent's LLM
+<ParamField path="director_temperature" type="Optional[float]" default="None">
+  Temperature for the director agent's LLM. Sent to the director only when set, here or as `temperature` in `director_settings`; otherwise the model's default applies.
 </ParamField>
 
-<ParamField path="director_top_p" type="float" default="0.9">
-  Top-p parameter for director agent's LLM
+<ParamField path="director_top_p" type="Optional[float]" default="None">
+  Top-p for the director agent's LLM. Sent only when set, here or as `top_p` in `director_settings`.
 </ParamField>
 
 <Note>
-  The auto-created director sends both `director_temperature` and `director_top_p`. Anthropic's current models reject the two together, so for a Claude director set one of them to `None`, for example `director_settings={"model_name": "claude-sonnet-4-6", "top_p": None}`.
+  Neither value is sent unless you set it, so a Claude director works with the defaults. Anthropic's current models reject temperature and top_p together, so set at most one of them for a Claude director.
 </Note>
 
 <ParamField path="planning_enabled" type="bool" default="False">
@@ -103,7 +103,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="max_workers" type="int" default="None">
-  The most orders that run at once when `parallel_execution` is `True`. When unset, every order in a loop runs at once. Must be greater than zero if provided.
+  The most agents whose orders run at once when `parallel_execution` is `True`. When unset, every agent with an order runs at once. Orders for the same agent run one after another on that agent's thread, since one agent has one memory. Must be greater than zero if provided.
 </ParamField>
 
 <ParamField path="agent_as_judge" type="bool" default="False">
@@ -181,7 +181,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
-7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop gets the previous loop's result and the original task
+7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results and feedback from its conversation history and is asked to refine or complete the work; the previous output is not resent
 8. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
 <Warning>
