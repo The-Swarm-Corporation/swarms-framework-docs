@@ -162,6 +162,7 @@
               "api/tool-manager",
               "api/mcp-manager",
               "api/mcp-deployer",
+              "api/a2a",
               "api/skills-manager",
               "api/agent-marketplace-handler",
               "api/conversation",
@@ -382,6 +383,7 @@
               "examples/channels/http-channel",
               "examples/channels/smtp-channel",
               "examples/channels/agentmail-channel",
+              "examples/channels/message-board",
               "examples/channels/multi-agent-structures"
             ]
           },
@@ -495,6 +497,7 @@
             "group": "Deployment",
             "pages": [
               "examples/deployment-overview",
+              "examples/a2a-quickstart",
               "examples/fastapi-agent-api",
               "examples/cloud-run",
               "examples/cloudflare-workers",

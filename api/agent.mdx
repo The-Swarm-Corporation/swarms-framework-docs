@@ -1466,6 +1466,23 @@ result = coordinator.run(task="Call all the agents and ask them how they are doi
 print(result)
 ```
 
+**Remote agents as targets.** A handoff target only needs `agent_name`, `agent_description` and `run(task)`, so it can be an agent running in another process or on another machine. [`A2AClient`](/api/a2a) wraps any agent that speaks the A2A protocol, including one served with `A2AServer`, and takes its name and description from the remote agent card:
+
+```python
+from swarms import A2AClient, Agent
+
+remote_researcher = A2AClient("http://127.0.0.1:8000", api_key="demo-key")
+
+coordinator = Agent(
+    agent_name="Coordinator",
+    model_name="gpt-5.4",
+    max_loops=2,
+    handoffs=[remote_researcher],
+)
+```
+
+See the [A2A quickstart](/examples/a2a-quickstart#6-hand-tasks-off-to-a-remote-agent).
+
 ### Autonomous Mode
 
 When `max_loops="auto"` is set, `run()` hands the task to the autonomous loop (`agent.autonomous_loop`). The agent creates a structured plan with subtasks, executes them in dependency order, and generates a comprehensive summary. `run_stream` and `arun_stream` take the same path, and `interactive` has no effect here. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
