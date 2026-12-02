@@ -91,6 +91,8 @@ These are exported from `swarms` alongside the structures above. They serve, sch
 |---|---|---|
 | [`MCPDeployer`](/api/mcp-deployer) | Serves an agent, swarm, or callable as an authenticated MCP server, one tool per target. | [mcp_deployer.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/mcp_deployer.py) |
 | [`deploy_as_mcp`](/api/mcp-deployer) | Builds an `MCPDeployer` for one target and serves it. Blocks. | [mcp_deployer.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/mcp_deployer.py) |
+| [`A2AServer`](/api/a2a) | Serves an agent, swarm, or callable as an A2A 1.0 agent, with a public agent card; also serves it over MCP. | [a2a_server.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/a2a_server.py) |
+| [`A2AClient`](/api/a2a) | Calls a remote A2A 1.0 agent like a local one; usable as a handoff target. | [a2a_client.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/a2a_client.py) |
 | [`CronJob`](/api/cron-job) | Turns any callable, including an `Agent`, into a scheduled job. | [cron_job.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/cron_job.py) |
 | [`DecisionModel`](/api/decision-model) | HTTP client for decision models (TypeSafe Jev, Cloudflare Clef) that answer typed questions about a state. | [decision_model.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/decision_model.py) |
 | [`get_decision_models`](/api/decision-model) | Lists decision model names from every provider. | [decision_model.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/decision_model.py) |
