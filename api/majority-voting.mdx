@@ -23,10 +23,8 @@ graph TD
     C --> D{Execution Mode}
     D --> E[Single Task]
     D --> F[Batch Tasks]
-    D --> G[Concurrent Tasks]
     E --> H[Multi-Loop Execution]
     F --> H
-    G --> H
     H --> I[Run All Agents Concurrently]
     I --> J[Collect Agent Responses]
     J --> K[Run Consensus Agent]
@@ -188,20 +186,7 @@ def batch_run(self, tasks: List[str], *args, **kwargs) -> List[Any]
 
 **Returns:** List of consensus results, one for each input task
 
-### run_concurrently()
-
-Executes the majority voting system for multiple tasks concurrently in a thread pool. Each task runs on its own shallow copy of the instance, so the tasks never share a conversation. The copies share the same voter and consensus agents.
-
-```python
-def run_concurrently(self, tasks: List[str], *args, **kwargs) -> Union[List[Any], Dict[Any, Any]]
-```
-
-**Parameters:**
-- `tasks` (List[str]): List of tasks or questions to be processed
-- `max_workers` (int, keyword): Number of threads. Defaults to one per task
-- `*args`, `**kwargs`: Forwarded to each task's `run` call
-
-**Returns:** List of consensus results in **input order**, so element *i* is the vote for `tasks[i]`
+The voters keep each run's turns in their own memory, so two tasks must not run on the same agents at once. To run tasks concurrently, give each task its own `MajorityVoting` with its own agents.
 
 ### reliability_check()
 
@@ -416,7 +401,7 @@ for i, result in enumerate(batch_results, 1):
     print(result[:500] + "..." if len(str(result)) > 500 else result)
 ```
 
-### Research Analysis with Concurrent Processing
+### Research Analysis Across Several Questions
 
 ```python
 from swarms import Agent, MajorityVoting
@@ -458,13 +443,13 @@ research_agents = [
 # Create majority voting system for research
 research_system = MajorityVoting(
     name="Research-Analysis-System",
-    description="Concurrent multi-perspective research analysis",
+    description="Multi-perspective research analysis",
     agents=research_agents,
     verbose=True,
     output_type="list"
 )
 
-# Define research questions for concurrent analysis
+# Define research questions
 research_questions = [
     "What are the environmental impacts of electric vehicle adoption?",
     "How does remote work affect employee productivity and well-being?",
@@ -473,12 +458,12 @@ research_questions = [
     "What are the social effects of social media on mental health?"
 ]
 
-# Execute concurrent research analysis
-concurrent_results = research_system.run_concurrently(research_questions)
+# Run the questions one after another
+research_results = research_system.batch_run(research_questions)
 
-print("Concurrent Research Analysis Results:")
-print(f"Total questions analyzed: {len(concurrent_results)}")
-for i, result in enumerate(concurrent_results, 1):
+print("Research Analysis Results:")
+print(f"Total questions analyzed: {len(research_results)}")
+for i, result in enumerate(research_results, 1):
     print(f"\nResearch Question {i}:")
     print(f"Result: {str(result)[:300]}...")
 ```
@@ -536,26 +521,12 @@ tasks = [f"Analyze {sector} sector opportunities" for sector in sectors]
 results = swarm.batch_run(tasks)
 ```
 
-### Concurrent Processing
-
-```python
-# Process multiple research questions concurrently
-questions = [
-    "What are the environmental impacts of AI?",
-    "How will quantum computing affect cryptography?",
-    "What are the economic implications of space exploration?"
-]
-results = swarm.run_concurrently(questions)
-```
-
 ## Performance Considerations
 
 | Consideration | Description |
 |---|---|
 | Sequential Processing (`batch_run`) | Tasks are processed one after another, not in parallel |
-| Concurrent Processing (`run_concurrently`) | Tasks run in a thread pool, one thread per task by default (`max_workers`) |
 | Independent Conversation History | Each task starts from its own fresh conversation |
-| Shared Agents | Concurrent tasks share the same voter agents, so each voter may serve several tasks at once |
 | Memory Usage | Scales with the number of tasks and the length of each conversation |
 
 ## Source Code
