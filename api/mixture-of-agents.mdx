@@ -166,51 +166,39 @@ Executes the complete mixture of agents workflow with multiple layers and aggreg
 
 ---
 
-### `run_batched()`
+### `batch_run()`
 
 ```python
-def run_batched(self, tasks: List[str]) -> List[str]
+def batch_run(self, tasks: List[str], *args: Any, **kwargs: Any) -> List[Any]
 ```
 
-Runs the mixture of agents for a batch of tasks sequentially.
+Runs the tasks one after another through `run()` on this instance. Each task starts a fresh conversation, so one task's answers don't carry into the next. `SwarmRouter.batch_run()` calls this method when the router's `swarm_type` is `"MixtureOfAgents"`, unless you pass `max_workers` or the router has `fallback_swarms`.
 
 **Parameters:**
 
 <ParamField path="tasks" type="List[str]" required>
-  A list of tasks to be executed by the mixture of agents
+  The tasks to run, in order
+</ParamField>
+
+<ParamField path="*args, **kwargs" type="Any" optional>
+  Passed through `batched_run()` to `run()` for every task. `img` sends one image with every task, and `imgs` sends one image per task
 </ParamField>
 
 **Returns:**
 
-<ResponseField name="results" type="List[str]">
-  A list of aggregated responses from the mixture of agents, one for each task
+<ResponseField name="results" type="List[Any]">
+  One result per task, in task order, each formatted as `run()` formats it
 </ResponseField>
 
 ---
 
-### `run_concurrently()`
+### `run_batched()`
 
 ```python
-def run_concurrently(self, tasks: List[str]) -> List[str]
+def run_batched(self, tasks: List[str]) -> List[Any]
 ```
 
-Runs the mixture of agents for a batch of tasks concurrently, on a thread pool with one thread per task.
-
-**Parameters:**
-
-<ParamField path="tasks" type="List[str]" required>
-  A list of tasks to be executed concurrently
-</ParamField>
-
-**Returns:**
-
-<ResponseField name="results" type="List[str]">
-  A list of aggregated responses from the mixture of agents, in task order
-</ResponseField>
-
-<Warning>
-  `run_concurrently()` runs every task on this one instance. Each `run()` replaces `self.conversation` and reuses the same worker agents, so concurrent tasks can overwrite each other's state. Use `run_batched()`, or one `MixtureOfAgents` per task, when results must stay isolated.
-</Warning>
+The same as `batch_run(tasks)`, kept for existing callers.
 
 ---
 

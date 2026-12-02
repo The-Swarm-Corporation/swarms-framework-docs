@@ -158,9 +158,9 @@ result = moa.run(
 
 Each call starts a fresh conversation and resets every worker's memory, so a reused mixture does not carry an earlier task into the next one. If the aggregator fails, `run()` raises its exception rather than returning it as the answer. A failing worker does not stop the run: its exception is recorded as that worker's answer.
 
-### run_batched()
+### batch_run()
 
-Process multiple tasks sequentially.
+Process multiple tasks one after another. Results come back in task order, and each task starts a fresh conversation.
 
 ```python
 tasks = [
@@ -169,21 +169,10 @@ tasks = [
     "Analyze energy sector"
 ]
 
-results = moa.run_batched(tasks)
+results = moa.batch_run(tasks)
 ```
 
-### run_concurrently()
-
-Process multiple tasks in parallel. Results come back in task order.
-
-```python
-tasks = ["Task 1", "Task 2", "Task 3"]
-results = moa.run_concurrently(tasks)
-```
-
-<Warning>
-  Every task runs on the same instance, conversation and worker agents, so concurrent tasks can overwrite each other's state. Prefer `run_batched()`, or one `MixtureOfAgents` per task, when results must stay isolated.
-</Warning>
+`run_batched(tasks)` does the same and is kept for existing callers.
 
 ### arun()
 
