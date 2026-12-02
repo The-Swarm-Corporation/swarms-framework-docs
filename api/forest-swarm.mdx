@@ -147,7 +147,7 @@ def calculate_distance(self, other_agent: TreeAgent) -> float
 
 ### run_task()
 
-Calls `run()` with the task, builds `AgentLogInput` and `AgentLogOutput` records (logged only when `verbose=True`), and returns the result.
+Resets the agent to a fresh conversation, then calls `run()` with the task, builds `AgentLogInput` and `AgentLogOutput` records (logged only when `verbose=True`), and returns the result. An earlier task routed to the same agent is not sent to the model or returned in the result.
 
 ```python
 def run_task(self, task: str, img: str = None, *args, **kwargs) -> Any
