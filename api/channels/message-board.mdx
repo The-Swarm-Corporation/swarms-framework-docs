@@ -86,7 +86,7 @@ Each call creates a new board with its own id. To open a board that already exis
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `id` | `str` | The board's unique id, a UUID made when the board is created |
+| `id` | `str` | The board's unique id. A new board gets `message-board-` followed by 32 hex characters. A board opened with [`load()`](#load) keeps the id it was saved with |
 | `name` | `str` | Its name |
 | `description` | `str` | Its description |
 | `created_at` | `str` | When it was created, as an ISO 8601 UTC time |
