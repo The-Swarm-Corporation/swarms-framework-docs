@@ -340,7 +340,9 @@ To design the agents and run them from one consistent spec, use `build_and_run_s
 
 **Returns:** Result of `swarm_router.run(task)`
 
-**Raises:** `Exception` if router config generation or execution fails
+**Raises:**
+- `ValueError`: If no valid reply arrives within the repair budget
+- `Exception`: If the call to the boss model fails, or building or running the `SwarmRouter` fails
 
 ---
 
