@@ -292,7 +292,7 @@ def one_to_three(
   Format for the returned conversation history.
 </ParamField>
 
-**Raises:** `ValueError` if there are not exactly three receivers, or if `sender` or `task` is empty.
+**Raises:** `ValueError` if there are not exactly three receivers, if `sender` or `task` is empty, or if two different agents among the sender and the receivers share an `agent_name`. Each agent's own turns are found by its name, so agents left on the default name could not be told apart.
 
 ## OneToThree
 
@@ -309,7 +309,7 @@ from swarms import OneToThree
 </ParamField>
 
 <ParamField path="receivers" type="AgentListType" required>
-  Exactly three receiving agents. Checked at construction; any other count raises `ValueError`.
+  Exactly three receiving agents. Checked at construction; any other count raises `ValueError`, and so does a receiver that shares an `agent_name` with the sender or another receiver.
 </ParamField>
 
 <ParamField path="name" type="str" default='"OneToThree"'>
