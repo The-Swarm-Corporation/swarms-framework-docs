@@ -136,22 +136,22 @@ If the file already exists, Swarms leaves it in place.
 
 ### 2. Preload on construction
 
-During `Conversation.__init__`, Swarms reads the existing `MEMORY.md` and adds it to `conversation_history` as a single `System` message. A file that holds only the header is skipped.
+During `Conversation.__init__`, Swarms reads the existing `MEMORY.md` and adds it to `conversation_history` as a single `user` message. A file that holds only the header is skipped.
 
 The resulting history order is:
 
 ```text
 [0] System: <system_prompt>             # if set; an agent has none by default
 [1] Human: <rules>                      # if provided; the role is the agent's user_name
-[2] System: [Persistent Memory — MEMORY.md]
-            ... full MEMORY.md contents ...
+[2] user: [Persistent Memory — MEMORY.md]
+          ... full MEMORY.md contents ...
 [3] ...                                 # the constructor's messages, if provided
 ```
 
 The preload is added directly to memory, so it is not written back to disk again. The constructor's `messages` come after it and go through `add()`, so they are written to `MEMORY.md`.
 
 <Warning>
-  The preload is stored in `agent.short_memory`, but `agent.run()` does not currently send it to the model. With an integer `max_loops`, requests are built from the conversation's non-`System` turns. With `max_loops="auto"`, they start from the task and `run(messages=...)`. The preload is a `System` message, so neither path includes it. To give the model what the agent remembered, pass that context yourself, for example in `system_prompt` or in the task.
+  With an integer `max_loops`, `run()` builds its request from the agent's history, so the preload reaches the model. Two cases leave it out. `run(messages=...)` sends your messages in place of the earlier history, preload included, until a compaction replaces the history with its summary. With `max_loops="auto"`, requests start from the task and `messages`. In those cases, pass what the agent remembered yourself, for example in `system_prompt` or in the task.
 </Warning>
 
 ### 3. Write-through on new messages
@@ -474,9 +474,9 @@ Swap the dictionary lookup for a real vector store, SQL query, or HTTP call and 
 
 `id` values can change between process starts. `agent_name` is user-controlled and stable, so it gives the agent a durable identity.
 
-### Why preload memory as one `System` message?
+### Why preload memory as one `user` message?
 
-The model needs to understand that the content is prior memory, not a current user request. A single system-level memory preamble is compact and less ambiguous than replaying old turns as active messages.
+Requests leave out `System` rows, because the agent's own system prompt is stored that way and sent separately, so the preload is a `user` message, the same role the compressor uses for its summary. Its `[Persistent Memory — MEMORY.md]` header tells the model the content is prior memory, not a current request. One preamble is compact and less ambiguous than replaying old turns as active messages.
 
 ### Why wipe `MEMORY.md` during compaction?
 
