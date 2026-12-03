@@ -71,7 +71,7 @@ def run(self, task: str = None, *args, **kwargs) -> dict
 
 ### run_from_config()
 
-Run each agent that has a configured task, concurrently. Agents whose `agent_name` has no entry in the loaded tasks are skipped.
+Run each agent that has a configured task, concurrently. Agents whose `agent_name` has no entry in the loaded tasks are skipped. Every agent needs its own `agent_name`: tasks are stored one per name, so if two agents share a name `run_from_config()` raises `ValueError` instead of running one row's task for both.
 
 ```python
 def run_from_config(self) -> dict
@@ -152,7 +152,7 @@ print(result)
 ### Load from CSV Configuration
 
 <Warning>
-  `load_from_csv()` builds a new agent for every CSV row and appends it to `agents`. It does not reuse the agents you passed. If a passed agent shares an `agent_name` with a CSV row, `run_from_config()` runs both the passed agent and the new one on that row's task.
+  `load_from_csv()` builds a new agent for every CSV row and appends it to `agents`. It does not reuse the agents you passed. If a passed agent shares an `agent_name` with a CSV row, `run_from_config()` raises `ValueError`, so give the agents you pass names that no row uses.
 </Warning>
 
 Create a CSV file (`agents_config.csv`) mapping each agent name to a task:
