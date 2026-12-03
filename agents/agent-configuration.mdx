@@ -378,6 +378,10 @@ asyncio.run(main())
   Summarize the conversation when it crosses 90% of `context_length`. `None` turns it on when `max_loops="auto"` and leaves it off for integer `max_loops`. Pass `True` or `False` to choose either way. See [Agent Memory](/agents/agent-memory).
 </ParamField>
 
+<ParamField path="auto_context_management" type="bool | str | AutoContextManagement" default="False">
+  Mirror the live conversation to an editable `[[CTX_TURN ...]]` file so the agent can inspect, compact, and offload its own context with `read_context`, `edit_context`, and `write_context`. Pass `True` for defaults, a string for steering guidance, or a configured `AutoContextManagement` instance. When enabled with `context_compression` left at `None`, compression defaults to off. See [Auto Context Management](/agents/auto-context-management).
+</ParamField>
+
 ### Advanced Features
 
 <ParamField path="dynamic_temperature_enabled" type="bool" default="False">
