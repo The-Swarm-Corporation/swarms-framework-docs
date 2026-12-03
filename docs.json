@@ -207,6 +207,7 @@
               "api/orchestration-methods",
               "api/debate-with-judge",
               "api/majority-voting",
+              "api/prediction-market",
               "api/planner-generator-evaluator",
               "api/llm-council",
               "api/council-as-judge",
