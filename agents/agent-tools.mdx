@@ -371,6 +371,10 @@ agent = Agent(
   ```
 </ParamField>
 
+<Note>
+  The calls in one reply run in a thread pool. To keep a tool from overlapping any other call, for example one that writes a file the others read, set `sequential = True` on the function: `write_file.sequential = True`. The calls before it finish first, and the calls after it wait until it is done. Results still reach the model in call order.
+</Note>
+
 <ParamField path="tool_call_summary" type="bool" default="False">
   After each tool batch, make one extra model call to summarize the output and add the summary to the conversation. Off by default; set to `True` to turn the extra call on. A plain-text reply that calls no tool is never summarized.
 </ParamField>
