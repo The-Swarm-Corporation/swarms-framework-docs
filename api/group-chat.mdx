@@ -15,7 +15,7 @@ The chat ends when either:
 - `max_loops` total messages have been posted (the initial user task counts as the first), or
 - no agent's bid clears `threshold` on a turn — a conversational lull.
 
-The first turn doesn't end on a lull: when no bid clears `threshold`, the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
+The first turn doesn't end on a lull: when no bid wins (none clears `threshold` with a written reply), the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
 
 Every call to `run` starts from a new conversation, so you can reuse one `GroupChat` instance for unrelated tasks without the previous transcript leaking in. With a `channel`, that new conversation is seeded with what the channel already holds, so the bidders see the earlier discussion.
 
@@ -146,7 +146,7 @@ Agents score high when they are addressed, can correct a consequential mistake, 
 
 ### `run(task, streaming_callback=None)`
 
-Synchronously run the turn-based groupchat until a lull (no agent's bid clears `threshold`) or until `max_loops` messages have been posted. Starts a new conversation (seeded from `channel` when one is set), posts `task` as the first message, then on each turn collects a concurrent `(score, message)` bid from every agent, lets the single highest (recency-adjusted) bidder speak, and returns the formatted conversation. On a first turn with no bid above `threshold`, it posts the best written bid or asks the highest bidder for a reply, as described above.
+Synchronously run the turn-based groupchat until a lull (no agent's bid clears `threshold`) or until `max_loops` messages have been posted. Starts a new conversation (seeded from `channel` when one is set), posts `task` as the first message, then on each turn collects a concurrent `(score, message)` bid from every agent, lets the single highest (recency-adjusted) bidder speak, and returns the formatted conversation. When no bid wins the first turn, it posts the best written bid or asks the highest bidder for a reply, as described above.
 
 ```python
 def run(
@@ -287,7 +287,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 - Exactly one agent speaks per turn — the highest recency-adjusted bidder above `threshold` — not every agent that clears the bar. This is a turn-based design, not a free-for-all broadcast.
 - There is no human-in-the-loop REPL in this implementation — `run` is fully autonomous and returns when the chat concludes.
 - If an agent's bid raises (for example, a provider error), the failure is logged as a warning and treated as a silent bid for that turn.
-- If no agent produces any reply on the first turn, the chat ends immediately and logs a warning. This usually means an invalid `model_name`, a missing API key, or a model without function-calling support.
+- If every first-turn bid scores 0 with no reply, the chat ends immediately and logs a warning. This usually means an invalid `model_name`, a missing API key, or a model without function-calling support.
 - `run` is traced as a `GroupChat.run` span when [telemetry](/deployment/telemetry) is on.
 
 ## Source Code
