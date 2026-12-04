@@ -251,7 +251,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus `config.json` with the settings and `conversation_history.json` with the conversation in the agent workspace at those points and after each loop. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save, and `max_loops="auto"` doesn't autosave. See [Autosave](#autosave).
+  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus `config.json` with the settings and `conversation_history.json` with the conversation in the agent workspace at those points and after each loop. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save, and `max_loops="auto"` doesn't autosave. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
 </ParamField>
 
 <ParamField path="dashboard" type="bool" default="False">
@@ -2081,6 +2081,8 @@ When `autosave=True`, the agent writes two files to `{workspace}/agents/{agent-n
 
 - `config.json`: the agent's settings. It leaves out the conversation, so its size doesn't grow with the run.
 - `conversation_history.json`: the conversation. A process killed mid-run leaves the conversation as of its last finished loop.
+
+Neither file holds `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` or `mcp_oauth`: `config.json` leaves them out, and `conversation_history.json` holds only the messages. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved in `config.json`.
 
 Autosave doesn't run for `max_loops="auto"`. The autonomous loop never calls it, so it writes neither file at the start, between steps or at the end.
 
