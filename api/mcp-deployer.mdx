@@ -59,7 +59,7 @@ from swarms import MCPDeployer, deploy_as_mcp
 | **Tool description** | The target's `agent_description`, then `description`, then the first line of its docstring, then `Run <tool name> on a task.` An `Agent` always has an `agent_description`, and the default one is generic, so set it to something the calling model can choose by. |
 | **Input schema** | Always `task: str` (required) and `img: str \| None` (optional). |
 | **How it is called** | `target.run(task, img=img)` when `img` is sent and `run` accepts it, otherwise `target.run(task)`. A plain callable is called as `target(task)`, and `img` is ignored. |
-| **Result** | A string is returned as is. `None` becomes `""`. Anything else is serialized with `json.dumps(..., indent=2)`, falling back to `str()`. The client always receives one text block. |
+| **Result** | A string is returned as is. `None` becomes `""`. Anything else is serialized with `json.dumps(..., indent=2)`. A Pydantic model, such as the result of an agent with `output_schema`, is sent as its fields, and any other value that JSON cannot encode falls back to `str()`. The client always receives one text block. |
 
 The call runs on a worker thread, so a blocking agent does not stall the server. Set `timeout` to cap how long one call may take; see [Timeouts](#timeouts).
 
