@@ -159,7 +159,6 @@ print(council.usage)
 - **Seven calls per run.** Six judges and one aggregator, each with `max_loops=1`. The council's own `max_loops` is stored but not used.
 - **Parallel by default.** `run` uses a thread pool sized to 75 percent of your CPU cores, so on most machines all six judges run at once.
 - **Fixed dimensions.** The six dimensions and their grading criteria live in `EVAL_DIMENSIONS` in `swarms.structs.council_as_judge`. The judges are in `council.judge_agents`, keyed by dimension, and the aggregator is `council.aggregator_agent`.
-- **cache_size does nothing.** The prompt builders keep their own cache of 128 entries.
 - **random_model_name=True** replaces `model_name` with a model picked at random from a built-in list of several providers, so you need keys for each of them.
 
 ## Next steps
