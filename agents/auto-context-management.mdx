@@ -1,0 +1,140 @@
+---
+title: 'Auto Context Management'
+description: 'Mirror the live conversation to an editable file so the agent can inspect, compact, and offload its own context'
+icon: 'file-lines'
+---
+
+Auto context management gives the agent a live, editable copy of its own conversation. Every turn is mirrored to a text file delimited by `[[CTX_TURN ...]]` headers. The agent can read that file, rewrite or surgically edit it with tools, and the next model call uses the edited version — so the model itself decides what to keep, what to summarize, and what to offload. This is the context-as-a-file approach from the Context Language Models paper (Shao et al., arXiv:2609.37725).
+
+It is off by default and turned on with a single `Agent` parameter:
+
+```python
+from swarms import Agent
+
+agent = Agent(
+    agent_name="Analyst",
+    model_name="gpt-5.4",
+    max_loops=4,
+    context_length=32000,
+    auto_context_management=True,
+)
+
+agent.run("Fetch the Q1 and Q2 logs and report the combined total.")
+```
+
+The parameter accepts three forms:
+
+- `True` — default `AutoContextManagement` in a temporary workspace.
+- A string — steering guidance appended to the context-management instructions in the system prompt.
+- An `AutoContextManagement` instance — full control over paths and behaviour, as in the example below.
+
+## Quick start
+
+```python
+from pathlib import Path
+
+from swarms import Agent, AutoContextManagement
+
+
+def fetch_quarterly_log(quarter: str) -> str:
+    """Return a verbose quarterly log containing one key metric."""
+    filler = "\n".join(
+        f"[INFO] {quarter} telemetry heartbeat #{i}: status=ok"
+        for i in range(40)
+    )
+    return (
+        f"{filler}\n"
+        f"[METRIC] {quarter} net_revenue_usd=4_820_000\n"
+        f"{filler}"
+    )
+
+
+agent = Agent(
+    agent_name="Context-Manager-Analyst",
+    model_name="gpt-5.4",
+    tools=[fetch_quarterly_log],
+    max_loops=4,
+    context_length=32000,
+    reasoning_prompt_on=False,
+    stopping_condition=lambda r: isinstance(r, str) and bool(r.strip()),
+    auto_context_management=AutoContextManagement(
+        context_dir=str(Path(__file__).resolve().parent),
+        context_filename="context.md",
+    ),
+)
+
+result = agent.run(
+    "Fetch Q1 and Q2 logs, compact the filler lines out of your "
+    "live context file while preserving the net_revenue_usd "
+    "metrics verbatim, and report the combined total."
+)
+print(result)
+print(agent.auto_context_manager.context_file_path)
+print(agent.auto_context_manager.get_stats())
+```
+
+On a typical run the agent fetches both logs, sees the filler + metric output in `context.md`, rewrites the file with `write_context(backup=True)` keeping only the two metric lines, and answers `9_640_000` without re-fetching — a drop from about 3,900 to about 130 tokens in the live file.
+
+## The live context file
+
+Turns are separated by headers:
+
+```text
+[[CTX_TURN 1 role=user]]
+Fetch Q1 and Q2 logs ...
+
+[[CTX_TURN 2 role=assistant]]
+Tool schema exposed for function calling.
+
+[[CTX_TURN 3 role=tool call_id=call_abc name=fetch_quarterly_log]]
+[INFO] Q1 telemetry heartbeat #0: status=ok
+...
+[METRIC] Q1 net_revenue_usd=4_820_000
+```
+
+Custom roles such as `role=notes` are allowed for trackers and ledgers the agent maintains itself. Tool turns that cannot be represented as a native `tool` message are folded into a `user` row with a `[tool call_id=...]` prefix, and custom roles are shown to the model with a `[role]` tag so they stay visible even though the provider API only accepts standard roles.
+
+When the file is unchanged, new turns append normally and the prompt prefix is preserved for provider caching. When the agent edits the file, the edit is synced back into `short_memory` before the next model call, a confirmation note (`Context synced: 3,901 -> 129 / 32,000 tokens`) is appended, and the disk file is re-mirrored so its hash matches the synced conversation.
+
+## Tools exposed to the agent
+
+| Tool | Purpose |
+| --- | --- |
+| `read_context(start_line, end_line)` | Read numbered lines from the live file with token stats. |
+| `edit_context(old_text, new_text, replace_all)` | Surgically replace text in place. Fails if `old_text` is missing or matches more than once without `replace_all`. |
+| `write_context(content, backup)` | Overwrite the whole file. With `backup=True`, first saves a timestamped copy to `compaction_backup/`. |
+| `context_exec(command, timeout_seconds)` | Run shell or Python in the workspace when `allow_shell=True`. `LIVE_CTX_PATH`, `CTX_OFFLOAD_DIR`, and `CTX_BACKUP_DIR` are set in the environment. Dangerous commands are blocked. |
+| `offload_to_file(filename, content)` | Save a large block to `ctx_offload/` when `allow_shell=False`. |
+| `read_offloaded_file(filename, pattern)` | Read or regex-search an offloaded file when `allow_shell=False`. |
+
+Tool outputs carry a token gauge (`[context: ~used/budget tokens]`), and a budget reminder when remaining tokens drop below `reminder_reserve_tokens`. Call `read_context` on a separate turn after other tools finish: tool outputs are appended to the file after a batch completes, so a `read_context` in the same parallel batch would not see them. The manager appends a timing note when it detects that pattern.
+
+## Overflow rollback
+
+Before each model call the manager snapshots the conversation. If the call raises a context-overflow error, or the active context already exceeds `context_length`, the overflowing turn is rolled back, its dropped output is saved to `ctx_offload/overflow_turn_<n>.txt`, and the agent is told to compact the live file before continuing. Rollbacks are capped by `max_rollbacks` (default `6`).
+
+## Configuration
+
+```python
+from swarms import AutoContextManagement
+
+manager = AutoContextManagement(
+    context_dir="./my_ctx",          # live file, ctx_offload/ and compaction_backup/ live here
+    context_filename="context.md",   # default: LIVE_CTX_<agent>_<id>.txt in a temp dir
+    steering_prompt="Keep net_revenue_usd lines verbatim.",  # extra guidance
+    reminder_reserve_tokens=2048,    # warn below this many remaining tokens
+    max_rollbacks=6,
+    allow_shell=True,                # False exposes offload tools instead of context_exec
+    shell_timeout=30,
+    include_token_gauge=True,
+    cleanup_on_exit=False,           # remove the temp workspace on cleanup()
+)
+```
+
+`agent.auto_context_manager` returns the bound manager (or `None` when disabled). Useful methods: `get_stats()` (paths, token usage, edit history, prefix-reuse rate), `to_dict()`, `list_workspace_context_files()` (for agents sharing a directory), and `cleanup()`.
+
+## Interaction with context compression
+
+When `auto_context_management` is enabled and `context_compression` is left at its default `None`, compression is turned off: ACM provides its own compaction path, and running both would fight over the same history. Pass `context_compression=True` explicitly if you want both.
+
+ACM hooks are wired into `Agent._run` and `Agent._arun`, into the autonomous loop used by `max_loops="auto"`, and ACM tools stay always loaded when `dynamic_tools=True` instead of being deferred behind `tool_search`.
