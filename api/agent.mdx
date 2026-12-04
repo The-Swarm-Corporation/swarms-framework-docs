@@ -543,8 +543,10 @@ Extra keyword arguments are forwarded to the model request and override the agen
 <ParamField path="messages" type="List[Dict[str, Any]]">
   Prior conversation as typed chat turns. When given, these replace the transcript
   the agent would otherwise derive from its own memory, and `task` is appended as
-  the new user turn. The turns are also recorded in `short_memory`, and with
-  `max_loops="auto"` the autonomous loop's transcript starts from them.
+  the new user turn. The turns are not kept in `short_memory`, which records
+  only the task and the answer, so a later `run` without `messages` doesn't
+  resend them. With `transforms` set or with `max_loops="auto"` they are still
+  recorded, and the autonomous loop's transcript starts from them.
   Multi-agent structures use this to hand an agent the shared
   room with roles intact (the agent's own turns as `assistant`, everyone else's
   as labelled `user` turns) instead of one flattened string. When the agent has a
