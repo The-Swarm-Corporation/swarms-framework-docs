@@ -146,7 +146,7 @@ def one_to_one(
   Format for the returned conversation history.
 </ParamField>
 
-**Raises:** `ValueError` if `sender`, `receiver`, or `task` is empty.
+**Raises:** `ValueError` if `sender`, `receiver`, or `task` is empty, or if two different agents share an `agent_name`. Each agent's own turns are found by its name, so a sender and receiver left on the default name could not be told apart. `OneToOne` raises the same name error when it is constructed.
 
 ## OneToOne
 
