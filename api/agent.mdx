@@ -544,7 +544,7 @@ Extra keyword arguments are forwarded to the model request and override the agen
   Prior conversation as typed chat turns. When given, these replace the transcript
   the agent would otherwise derive from its own memory, and `task` is appended as
   the new user turn. The turns are not added to `short_memory`, so a later
-  `run` without `messages` doesn't resend them. They are still added when
+  `run` without `messages` doesn't resend them from `short_memory`. They are still added when
   `transforms`, `plan_enabled` or context compression is on, since those read
   `short_memory`, and with `max_loops="auto"`, where the autonomous loop's
   transcript starts from them.
