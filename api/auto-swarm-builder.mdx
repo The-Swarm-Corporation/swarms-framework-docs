@@ -172,7 +172,7 @@ Designs a multi-agent team for `task` and executes it. Generates one validated `
   `{"name", "description", "agents" (names actually built), "swarm_type", "task", "output"}` where `output` is the `SwarmRouter`'s execution result
 </ResponseField>
 
-The router is built with `output_type="dict"` and the builder's `max_loops`. The spec's `rules` and `multi_agent_collab_prompt` fields are not applied to the agents.
+The router is built with `output_type="dict"` and the builder's `max_loops`. The spec's `rules` are appended to every built agent's system prompt. Its `multi_agent_collab_prompt` field is not applied to the agents.
 
 ---
 
@@ -206,7 +206,8 @@ Creates agent specifications for a given task using the boss agent.
 ```python
 def create_agents_from_specs(
     self,
-    agents_dictionary: Any
+    agents_dictionary: Any,
+    rules: Optional[str] = None
 ) -> List[Agent]
 ```
 
@@ -216,6 +217,10 @@ Creates Agent objects from agent specifications.
 
 <ParamField path="agents_dictionary" type="Any" required>
   Dictionary or Pydantic model containing agent specifications
+</ParamField>
+
+<ParamField path="rules" type="Optional[str]" default="None">
+  Text appended to every created agent's system prompt. Skipped when empty. `build_and_run_swarm()` passes the spec's `rules` here.
 </ParamField>
 
 **Returns:**
@@ -389,7 +394,7 @@ class SwarmRouterConfig(BaseModel):
     agents: List[AgentSpec]                # Agent configurations
     swarm_type: SwarmType                  # Multi-agent structure type
     rearrange_flow: Optional[str]          # Flow configuration
-    rules: Optional[str]                   # Generated, not applied on execution
+    rules: Optional[str]                   # Generated, appended to each agent's system prompt
     multi_agent_collab_prompt: Optional[str]  # Generated, not applied on execution
     task: str                              # Task to execute
 ```
