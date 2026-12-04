@@ -794,7 +794,7 @@ def run_concurrent_tasks(
 
 ### save
 
-Save the agent's current state to a JSON file, writing atomically through a temporary file. A relative `file_path` is resolved inside the agent workspace (`agent.workspace.dir`); an absolute path is used as-is. `.json` is appended when missing. With no argument, `saved_state_path` is used. The conversation in `agent.short_memory` is saved too, as a list of messages under the `short_memory` key. `long_term_memory`, when set, is saved alongside as `{name}_memory.json`. The file leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`, so the agent keeps them only in memory. A key written into `mcp_url` or `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, is still saved.
+Save the agent's current state to a JSON file, writing atomically through a temporary file. A relative `file_path` is resolved inside the agent workspace (`agent.workspace.dir`); an absolute path is used as-is. `.json` is appended when missing. With no argument, `saved_state_path` is used. The conversation in `agent.short_memory` is saved too, as a list of messages under the `short_memory` key. `long_term_memory`, when set, is saved alongside as `{name}_memory.json`. The file leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`, so the agent keeps them only in memory. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
 
 ```python
 def save(
@@ -2077,7 +2077,7 @@ restored.run("Continue with the task")
 
 ### Autosave
 
-When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, is still saved.
+When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
 
 ```python
 from swarms import Agent
