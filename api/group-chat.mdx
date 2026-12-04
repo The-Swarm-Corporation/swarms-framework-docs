@@ -15,6 +15,8 @@ The chat ends when either:
 - `max_loops` total messages have been posted (the initial user task counts as the first), or
 - no agent's bid clears `threshold` on a turn — a conversational lull.
 
+The first turn doesn't end on a lull: when no bid clears `threshold`, the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
+
 Every call to `run` starts from a new conversation, so you can reuse one `GroupChat` instance for unrelated tasks without the previous transcript leaking in. With a `channel`, that new conversation is seeded with what the channel already holds, so the bidders see the earlier discussion.
 
 <Note>
@@ -144,7 +146,7 @@ Agents score high when they are addressed, can correct a consequential mistake, 
 
 ### `run(task, streaming_callback=None)`
 
-Synchronously run the turn-based groupchat until a lull (no agent's bid clears `threshold`) or until `max_loops` messages have been posted. Starts a new conversation (seeded from `channel` when one is set), posts `task` as the first message, then on each turn collects a concurrent `(score, message)` bid from every agent, lets the single highest (recency-adjusted) bidder speak, and returns the formatted conversation.
+Synchronously run the turn-based groupchat until a lull (no agent's bid clears `threshold`) or until `max_loops` messages have been posted. Starts a new conversation (seeded from `channel` when one is set), posts `task` as the first message, then on each turn collects a concurrent `(score, message)` bid from every agent, lets the single highest (recency-adjusted) bidder speak, and returns the formatted conversation. A first turn with no bid above `threshold` still gets a reply, as described above.
 
 ```python
 def run(
@@ -270,7 +272,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 2. **Bid** — each turn, every agent is run concurrently (via `asyncio.gather` + `asyncio.to_thread` on a thread pool sized to the number of agents, so every bid runs at once and one slow model call never stalls the turn) and forced through the `respond` tool to return a `(score, message)` bid. Each agent receives the shared conversation as typed turns plus the decision prompt described in [How agents decide](#how-agents-decide).
 3. **Select** — the highest bid wins, after subtracting `recency_penalty` from any agent that spoke within the last `recency_window` turns. Bids with an empty message never win (unless `score_only_bids=True`), and the turn ends with no winner if no adjusted score clears `threshold`.
 4. **Post** — only the winning agent's reply is appended to the shared conversation; every other bid from that turn is discarded. All agents see the new message as context on the next turn.
-5. **Stop** — the chat ends when `max_loops` messages have been posted, or a turn passes with no bid clearing `threshold` (a conversational lull), and the formatted transcript is returned.
+5. **Stop** — the chat ends when `max_loops` messages have been posted, or a turn passes with no bid clearing `threshold` (a conversational lull) after the first, and the formatted transcript is returned. The first turn doesn't end on a lull: when no bid clears `threshold`, the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
 
 ## Tuning
 

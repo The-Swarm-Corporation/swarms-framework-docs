@@ -23,7 +23,7 @@ description: A turn-based, self-selecting multi-agent conversation for debate, b
 2. **Bid (in parallel)** — each turn, every agent is asked concurrently (via a forced `respond(score, message)` tool call) how much it wants to speak, on a `0..1` scale, along with the reply it would give. Agents read the shared conversation as typed turns: the task as a `user` turn, their own replies as `assistant` turns, and peers' replies as `user` turns labelled with the speaker's name.
 3. **Select one speaker** — the single highest *recency-adjusted* bidder that clears `threshold` and has a non-empty reply takes the floor. Only that one reply is posted to the conversation for this turn.
 4. **Recency penalty** — an agent that spoke within the last `recency_window` turns has `recency_penalty` subtracted from its bid, so the floor tends to move around the room instead of one agent monologuing.
-5. **Stop** — the chat ends when `max_loops` total messages have been posted, or a turn arrives where no agent's adjusted bid clears `threshold` (a conversational lull).
+5. **Stop** — the chat ends when `max_loops` total messages have been posted, or a turn arrives where no agent's adjusted bid clears `threshold` (a conversational lull). The first turn doesn't end on a lull: when no bid clears `threshold`, the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
 
 <Note>
   The `idle_timeout` parameter has been removed; passing it raises `TypeError`. The chat stops on a bidding lull (step 5 above), not a wall-clock timeout.
@@ -169,7 +169,7 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
 
 ### run()
 
-Run the group chat until no agent's bid clears `threshold` (a lull) or `max_loops` is hit.
+Run the group chat until no agent's bid clears `threshold` on a turn after the first (a lull) or `max_loops` is hit.
 
 ```python
 result = chat.run("Discuss the future of quantum computing")
