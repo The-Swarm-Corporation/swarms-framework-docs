@@ -361,7 +361,7 @@ agent = Agent(
 </ParamField>
 
 <ParamField path="tool_retry_attempts" type="int" default="3">
-  How many times the batch of tool calls from one reply runs before the agent gives up. Each attempt runs the whole batch once, so calls that succeeded run again with it. When the last attempt fails, each call still without a result gets `Error: <message>` as its tool result, so the model sees the failure on its next request.
+  How many times the batch of tool calls from one reply runs before the agent gives up. Each attempt runs the whole batch once, so calls that succeeded run again with it. With an integer `max_loops`, when the last attempt fails, each call still without a result gets `Error: <message>` as its tool result, so the model sees the failure on its next request.
   
   ```python
   agent = Agent(

@@ -335,7 +335,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="tool_retry_attempts" type="int" default="3">
-  Total attempts for a batch of callable tool calls. Each attempt runs the batch once. If every attempt fails, `AgentToolExecutionError` is raised inside the loop, each call left without a result gets `Error: <message>` as its tool result, and the run continues so the model can react to it. Also used as the MCP retry count.
+  Total attempts for a batch of callable tool calls. Each attempt runs the batch once. If every attempt fails, `AgentToolExecutionError` is raised inside the loop and the run continues so the model can react to it. With an integer `max_loops`, each call left without a result gets `Error: <message>` as its tool result in the next request. Also used as the MCP retry count.
 </ParamField>
 
 <ParamField path="show_tool_execution_output" type="bool" default="True">
