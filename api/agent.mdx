@@ -251,7 +251,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. See [Autosave](#autosave).
+  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
 </ParamField>
 
 <ParamField path="dashboard" type="bool" default="False">
@@ -794,7 +794,7 @@ def run_concurrent_tasks(
 
 ### save
 
-Save the agent's current state to a JSON file, writing atomically through a temporary file. A relative `file_path` is resolved inside the agent workspace (`agent.workspace.dir`); an absolute path is used as-is. `.json` is appended when missing. With no argument, `saved_state_path` is used. The conversation in `agent.short_memory` is saved too, as a list of messages under the `short_memory` key. `long_term_memory`, when set, is saved alongside as `{name}_memory.json`.
+Save the agent's current state to a JSON file, writing atomically through a temporary file. A relative `file_path` is resolved inside the agent workspace (`agent.workspace.dir`); an absolute path is used as-is. `.json` is appended when missing. With no argument, `saved_state_path` is used. The conversation in `agent.short_memory` is saved too, as a list of messages under the `short_memory` key. `long_term_memory`, when set, is saved alongside as `{name}_memory.json`. The file leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`, so the agent keeps them only in memory.
 
 ```python
 def save(
@@ -804,7 +804,7 @@ def save(
 
 ### load
 
-Load agent state from a saved JSON file via `SafeStateManager`. If `file_path` is omitted, falls back to `load_state_path`, then `f"{saved_state_path}.json"`. Unlike `save`, a relative path is resolved against the current working directory, not the agent workspace, so pass an absolute path to load what `save` wrote. The saved messages replace the agent's conversation. A file with no `short_memory` key, such as one written by an older version, leaves the conversation as it is.
+Load agent state from a saved JSON file via `SafeStateManager`. If `file_path` is omitted, falls back to `load_state_path`, then `f"{saved_state_path}.json"`. Unlike `save`, a relative path is resolved against the current working directory, not the agent workspace, so pass an absolute path to load what `save` wrote. The saved messages replace the agent's conversation. A file with no `short_memory` key, such as one written by an older version, leaves the conversation as it is. The saved file holds no credentials, so `load()` keeps the API keys and MCP credentials the agent was built with. A file saved by an older version still holds them, and loading it sets them from the file.
 
 ```python
 def load(
@@ -824,7 +824,7 @@ def save_to_yaml(
 
 ### to_dict
 
-Convert every agent attribute (except `llm`) to a dictionary. Callables become `{"name", "doc"}` dicts, and values that cannot be serialized become `"<Non-serializable: TypeName>"`.
+Convert every agent attribute except `llm` and the credentials (`llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`) to a dictionary. Callables become `{"name", "doc"}` dicts, and values that cannot be serialized become `"<Non-serializable: TypeName>"`.
 
 ```python
 def to_dict() -> Dict[str, Any]
@@ -2077,7 +2077,7 @@ restored.run("Continue with the task")
 
 ### Autosave
 
-When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption.
+When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`.
 
 ```python
 from swarms import Agent
