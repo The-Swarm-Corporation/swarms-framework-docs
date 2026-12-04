@@ -15,7 +15,7 @@ The chat ends when either:
 - `max_loops` total messages have been posted (the initial user task counts as the first), or
 - no agent's bid clears `threshold` on a turn — a conversational lull.
 
-The first turn doesn't end on a lull: when no bid wins (none clears `threshold` with a written reply), the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
+The first turn doesn't end on a lull: when no bid wins the turn, the highest-scoring bid with a written reply is posted, or the highest bidder is asked for its reply. The chat stops there with no reply only when every bid scored 0 with no message, or that request returns none.
 
 Every call to `run` starts from a new conversation, so you can reuse one `GroupChat` instance for unrelated tasks without the previous transcript leaking in. With a `channel`, that new conversation is seeded with what the channel already holds, so the bidders see the earlier discussion.
 
