@@ -309,21 +309,13 @@ Fetch the OpenAI tool schemas exposed by every configured MCP server through `ag
 
 ```python
 def mcp_tool_handling(
-    response: Any,
-    current_loop: Optional[int] = 0,
-    turn_calls: Optional[list] = None,
-    turn_results: Optional[dict] = None,
-) -> None
+    response: Any, current_loop: Optional[int] = 0
+) -> Optional[list]
 ```
 
-Execute the MCP tool calls in a reply, record the results, and record a summary. Returns early when the reply holds no MCP calls. Errors are logged and re-raised. `amcp_tool_handling` is the async version and takes the same arguments.
+Execute the MCP tool calls in a reply, record the results, and record a summary. Returns the MCP results, one per call in call order, or `None` when the reply holds no MCP calls. Errors are logged and re-raised. `amcp_tool_handling` is the async version and takes the same arguments.
 
-| Parameter | Description |
-|---|---|
-| `turn_calls` | The tool calls recorded for this turn, each with an `id` and a `name`. |
-| `turn_results` | Results keyed by tool-call id, updated in place. Each MCP result is stored under the id of the call with the same tool name, in call order, unless that id already has a result. |
-
-Without `turn_calls` and `turn_results`, the results are recorded only as the `"MCP Tool Response: ..."` message.
+`handle_tool_calls` and `ahandle_tool_calls` store each returned result under the id of the call it answers, unless that id already has a result, so the next request sends it as that call's tool message.
 
 ## Handoffs
 
