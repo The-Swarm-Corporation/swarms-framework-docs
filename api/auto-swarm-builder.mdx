@@ -398,6 +398,8 @@ This `SwarmRouterConfig` lives in `swarms.structs.auto_swarm_builder` and is the
 
 The generated `swarm_type` must be a `SwarmType` member. `"AutoSwarmBuilder"` and `"auto"` are always rejected so a generated spec cannot recurse.
 
+An `AgentRearrange` spec must also set `rearrange_flow`, because `SwarmRouter` cannot build an `AgentRearrange` without one. A spec that leaves it empty fails validation, so the boss gets the error and is asked again, the same as for invalid JSON.
+
 ## Boss Agent Design Principles
 
 The AutoSwarmBuilder uses a sophisticated boss agent with expertise in:
