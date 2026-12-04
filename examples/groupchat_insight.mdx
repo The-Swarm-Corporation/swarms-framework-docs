@@ -221,10 +221,10 @@ Three exact, code-level facts fall out of this:
    `score`. `recency_penalty` only affects *who* wins, never the score value
    later attached to the posted message's metadata.
 
-`recent` is a `set` built from a `deque(maxlen=max(1, self.recency_window))`
-of the last speakers' names, so `recency_window <= 0` still behaves like a
-window of `1` — the only way to fully disable the rotation effect is
-`recency_penalty=0.0`.
+`recent` is a `set` built from a `deque(maxlen=self.recency_window)` of the
+last speakers' names, so `recency_window=0` keeps no speakers and turns the
+rotation effect off, the same as `recency_penalty=0.0`. A negative
+`recency_window` raises `ValueError` when the chat is built.
 
 A direct consequence of the arithmetic: for an agent to win two turns in a
 row (with the default `recency_window=1`), its raw score on the second turn
@@ -267,7 +267,7 @@ async def _run_async(self, task, streaming_callback=None):
                streaming_callback=streaming_callback)
     last_sender, last_message = "User", task
 
-    recent = deque(maxlen=max(1, self.recency_window))
+    recent = deque(maxlen=self.recency_window)
     message_count = 1  # the user task counts as the first message
 
     while message_count < self.max_loops:
