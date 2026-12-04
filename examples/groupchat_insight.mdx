@@ -110,22 +110,30 @@ gated by the `auto_equip` constructor flag (default `True`):
 
 ```python
 def _ensure_respond_tool(self) -> None:
-    for agent in self.agents:
-        tools = agent.tools_list_dictionary or []
-        if any(
+    def has_respond(tools: List[dict]) -> bool:
+        return any(
             tool.get("function", {}).get("name") == "respond"
             for tool in tools
             if isinstance(tool, dict)
-        ):
-            continue
-        agent.tools_list_dictionary = [*tools, RESPOND_TOOL]
-        agent.llm = agent.llm_handling()
+        )
+
+    for agent in self.agents:
+        tools = agent.tools_list_dictionary or []
+        if not has_respond(tools):
+            agent.tools_list_dictionary = [*tools, RESPOND_TOOL]
+        if isinstance(getattr(agent, "llm", None), LiteLLM):
+            llm_tools = agent.llm.tools_list_dictionary or []
+            if not has_respond(llm_tools):
+                agent.llm.tools_list_dictionary = [
+                    *llm_tools,
+                    RESPOND_TOOL,
+                ]
 ```
 
-The rebuild via `agent.llm_handling()` is necessary because the agent's LLM
-client bakes its tool list in at construction time; appending to
-`tools_list_dictionary` afterwards would otherwise have no effect until the
-client is regenerated. If `auto_equip=False` and an agent never receives
+The schema also goes into the agent's LiteLLM client, because the client
+sends its own `tools_list_dictionary` with every request, not the agent's.
+The client is appended to rather than rebuilt, so an `llm` the caller passed
+in keeps its model, endpoint and key. If `auto_equip=False` and an agent never receives
 `RESPOND_TOOL` some other way, its replies won't parse as a tool call and it
 will bid `(0.0, "")` — silent — every turn (see `_extract_args` below).
 
