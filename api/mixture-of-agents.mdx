@@ -154,7 +154,7 @@ Executes the complete mixture of agents workflow with multiple layers and aggreg
 </ResponseField>
 
 **Raises:**
-- Whatever the aggregator raised. A failed aggregation is not returned as an answer, so wrap the call in a `try`/`except` if you need to recover. A failing worker does not raise: its exception is recorded as that worker's answer and the run continues
+- Whatever a worker or the aggregator raised. A failed worker or aggregation is not returned as an answer, so wrap the call in a `try`/`except` if you need to recover
 
 **Workflow:**
 1. Starts a fresh conversation and resets every worker agent's memory, so a reused instance does not carry the previous task into the next one, then adds the task
@@ -236,7 +236,7 @@ Runs the same workflow as `run()` on the event loop, awaiting each agent's `arun
 </ResponseField>
 
 <Note>
-  A failing worker's error is recorded as that worker's answer, in the form `"Error: {e}"`, and the other workers carry on. A failing aggregator raises.
+  A failing worker or aggregator raises its error, as `run()` does.
 </Note>
 
 <Note>
