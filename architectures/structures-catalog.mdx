@@ -28,7 +28,7 @@ The table below lists every multi-agent structure currently shipped, linked to i
 <Note>
   **Not everything in this table is re-exported from the top-level package.** These names ship in the library but are absent from `__all__` in `swarms/structs/__init__.py`, so `from swarms import X` raises `ImportError` — import them by full module path instead, e.g. `from swarms.structs.tree_swarm import ForestSwarm`:
 
-  `AgentRouter`, `AuctionSwarm`, `PhasedFanOutWorkflow`, `ForestSwarm`, `OneOnOneDebate`, `ExpertPanelDiscussion`, `one_on_one_debate`, `AgentRegistry`.
+  `AgentRouter`, `AuctionSwarm`, `PhasedFanOutWorkflow`, `ForestSwarm`, `OneOnOneDebate`, `ExpertPanelDiscussion`, `one_on_one_debate`.
 
   Everything else in the table is importable directly as `from swarms import X`.
 </Note>
@@ -69,7 +69,6 @@ The table below lists every multi-agent structure currently shipped, linked to i
 | [`AutoAgentBuilder`](/api/auto-agent-builder) | Generates only the agent roster — name, description, system prompt, model — via a forced function call, leaving the architecture to you. | [auto_agent_builder.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/auto_agent_builder.py) |
 | [`AutoSwarmBuilder`](/api/auto-swarm-builder) | Takes a high-level description and auto-generates agents, roles, and swarm structure. | [auto_swarm_builder.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/auto_swarm_builder.py) |
 | [`SocialAlgorithms`](/api/social-algorithms) | Framework for uploading user-defined communication algorithms over a fixed agent set. | [social_algorithms.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/social_algorithms.py) |
-| `AgentRegistry` | Thread-safe registry of named agents with schema validation and lookup. | [agent_registry.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/agent_registry.py) |
 | [`OneToOne`](/api/swarming-architectures) | Reusable sender/receiver pair that alternates for `max_loops` exchanges. | [one_to_one.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/one_to_one.py) |
 | [`Broadcast`](/api/swarming-architectures) | Reusable one-sender, many-receiver group; receivers reply in turn. `run` is synchronous. | [broadcast.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/broadcast.py) |
 | [`OneToThree`](/api/swarming-architectures) | Reusable one sender plus exactly three receivers, who reply in turn. | [one_to_three.py](https://github.com/kyegomez/swarms/blob/master/swarms/structs/one_to_three.py) |
