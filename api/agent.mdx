@@ -670,7 +670,7 @@ asyncio.run(main())
 
 ### run_batched
 
-Run multiple tasks **sequentially**, one after another, and collect the results. For concurrent execution use `run_concurrent_tasks` instead.
+Run multiple tasks **sequentially**, one after another, and collect the results. Each task starts on a fresh conversation, as if `reset()` were called before it, so no task sees an earlier task or its answer, and each result holds only its own task's output. History from runs before the batch is not sent either. For concurrent execution use `run_concurrent_tasks` instead.
 
 ```python
 def run_batched(
@@ -1076,7 +1076,7 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `arun(task, img, imgs, streaming_callback, messages)` | Async version of `run`, awaited on the event loop | `await agent.arun("Task")` |
 | `run_stream(task, img)` | Sync streaming generator over `run` | `for t in agent.run_stream("Task"): ...` |
 | `arun_stream(task, img)` | Async streaming generator over `arun`; closing it early cancels the run | `async for t in agent.arun_stream("Task"): ...` |
-| `run_batched(tasks, imgs)` | Run multiple tasks sequentially | `agent.run_batched(["Task 1", "Task 2"])` |
+| `run_batched(tasks, imgs)` | Run multiple independent tasks sequentially, each on a fresh conversation | `agent.run_batched(["Task 1", "Task 2"])` |
 | `run_concurrent_tasks(tasks)` | Run multiple tasks concurrently | `agent.run_concurrent_tasks(["T1", "T2"])` |
 | `call_llm(task, img, imgs, current_loop, streaming_callback)` | Make one LLM call through `LLMManager`, with the selected skills attached | `agent.call_llm("Generate text")` |
 | `plan(task)` | Add an LLM-generated plan to the conversation | `agent.plan("Analyze trends")` |
@@ -1600,7 +1600,7 @@ print(result)
 
 ### Batch Processing
 
-Run a list of tasks one after another with `run_batched`. It is sequential, not concurrent — reach for `run_concurrent_tasks` when the tasks are independent and you want them in parallel:
+Run a list of independent tasks one after another with `run_batched`. Each task starts on a fresh conversation, so one task's answer is not sent with the next. It is sequential, not concurrent — reach for `run_concurrent_tasks` when you want them in parallel:
 
 ```python
 tasks = [
@@ -2270,7 +2270,7 @@ Every constructor parameter, including the MCP, reasoning, memory, tool, and mar
 | `autosave`, `save`/`load`                               | Utilize autosave and save/load methods for continuity across sessions.                           |
 | `dynamic_context_window` & `input_tokens`               | Optimize token usage with the dynamic_context_window parameter and check the next request's size with the input_tokens property. |
 | `concurrent` & `async` methods                          | Use concurrent and async methods for performance-critical applications.                          |
-| `run_batched`                                           | Leverage run_batched to process a list of related tasks in order; use run_concurrent_tasks for parallelism. |
+| `run_batched`                                           | Leverage run_batched to process a list of independent tasks in order; use run_concurrent_tasks for parallelism. |
 | `mcp_url` or `mcp_urls`                                 | Use mcp_url or mcp_urls to extend agent capabilities with external tools.                        |
 | `react_on`                                              | Enable react_on for complex reasoning tasks requiring step-by-step analysis.                     |
 | `tool_retry_attempts`                                   | Configure tool_retry_attempts for robust tool execution in production environments.              |
