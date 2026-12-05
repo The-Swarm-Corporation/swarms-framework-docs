@@ -96,7 +96,7 @@ Each loop of `Agent.run` with an integer `max_loops` sends one request, then han
     When `agent.tools` is non-empty, `tool_execution_retry` runs the batch through `execute_tools`. The output is mapped back to each tool-call id.
   </Step>
   <Step title="Run MCP calls">
-    When `agent.mcp_enabled` is true, `mcp_tool_handling` sends the reply to the agent's [MCPManager](/api/mcp-manager), which routes each call to the server that exposes it.
+    When `agent.mcp_enabled` is true, `mcp_tool_handling` sends the reply to the agent's [MCPManager](/api/mcp-manager), which routes each call to the server that exposes it. Each MCP result is mapped back to its tool-call id. A call that already has a result from an earlier step keeps it.
   </Step>
   <Step title="Answer every call">
     Every tool call recorded in `short_memory` gets exactly one tool result. A call with no recorded result gets a `(no result recorded for <name>)` placeholder, because a gap makes the next request invalid.
@@ -115,7 +115,7 @@ When `agent.tools` is set, the whole batch goes to the local executor, which onl
 
 ### MCP servers
 
-`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead.
+`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead.
 
 ### Handoffs
 
@@ -308,10 +308,14 @@ Fetch the OpenAI tool schemas exposed by every configured MCP server through `ag
 ### mcp_tool_handling
 
 ```python
-def mcp_tool_handling(response: Any, current_loop: Optional[int] = 0) -> None
+def mcp_tool_handling(
+    response: Any, current_loop: Optional[int] = 0
+) -> Optional[list]
 ```
 
-Execute the MCP tool calls in a reply, record the results, and record a summary. Returns early when the reply holds no MCP calls. Errors are logged and re-raised.
+Execute the MCP tool calls in a reply, record the results, and record a summary. Returns the MCP results, one per call in call order, or `None` when the reply holds no MCP calls. Errors are logged and re-raised. `amcp_tool_handling` is the async version and takes the same arguments.
+
+`handle_tool_calls` and `ahandle_tool_calls` store each returned result under the id of the call it answers, unless that id already has a result, so the next request sends it as that call's tool message.
 
 ## Handoffs
 
