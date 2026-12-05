@@ -142,7 +142,7 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
 </ParamField>
 
 <ParamField path="recency_window" type="int" default="1">
-  How many of the most recent speakers are subject to `recency_penalty`.
+  How many of the most recent speakers are subject to `recency_penalty`. Set to `0` to disable the penalty. A negative value raises `ValueError`.
 </ParamField>
 
 <ParamField path="output_type" type="str" default="str-all-except-first">
