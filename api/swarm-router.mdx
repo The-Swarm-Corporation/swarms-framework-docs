@@ -200,7 +200,7 @@ These are only consulted when the corresponding `swarm_type` is selected.
 #### HierarchicalSwarm
 
 <ParamField path="director_model_name" type="str" default="gpt-5.4">
-  Model used by the auto-created director agent. Forwarded to `HierarchicalSwarm` by `_create_hierarchical_swarm()`.
+  Model used by the auto-created director agent. Forwarded to `HierarchicalSwarm` as its `director_model_name`, and wins over `model_name`.
 </ParamField>
 
 <ParamField path="director_settings" type="Dict[str, Any]" optional>
