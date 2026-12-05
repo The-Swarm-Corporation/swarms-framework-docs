@@ -49,10 +49,6 @@ The council evaluates responses across six key dimensions:
   Type of output to return (`"final"`, `"dict"`, `"list"`, `"json"`, and so on). `"final"` returns only the aggregator's report. Setting it to `None` raises `ValueError`.
 </ParamField>
 
-<ParamField path="cache_size" type="int" default="128">
-  Unused; accepted for compatibility. The prompt builders keep a fixed module-level LRU cache of 128 entries.
-</ParamField>
-
 <ParamField path="random_model_name" type="bool" default="False">
   When `True`, `model_name` is replaced at construction with a model picked at random from a built-in list. Judges then run on that model unless `judge_agent_model_name` is set. The list mixes providers, so you need API keys for each of them.
 </ParamField>
