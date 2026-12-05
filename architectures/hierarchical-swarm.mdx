@@ -339,7 +339,7 @@ With `planning_enabled=True`:
 1. A planning agent, using `DIRECTOR_PLANNING_PROMPT` or `director_settings["planning_system_prompt"]`, writes a text plan without orders
 2. The plan is added to the conversation under the role `Planner`
 3. Director then emits concrete orders
-4. Workers whose `run()` accepts `messages` see the plan in their message history
+4. Workers whose `run()` declares a `messages` parameter see the plan in their message history
 
 <Note>
   The director's history excludes messages recorded under its own name, so the plan reaches the workers but not the order-writing director.
@@ -589,6 +589,8 @@ Each agent gets only what it needs from the shared conversation:
 - **Workers** — their order as the task, plus the conversation as typed chat turns when their `run()` accepts `messages`. The roster and the director's order batches (turns recorded as `Director`) are left out, so a worker sees only its own order, not the orders given to other workers.
 - **Judge** — the conversation as typed chat turns.
 - **Feedback director** — the current step's worker responses only.
+
+A worker gets the typed chat turns only when its `run()` declares a `messages` parameter, as `Agent.run` does. A nested swarm used as a worker, such as `AgentRearrange` or `RoundRobinSwarm`, gets only its order, because it would hand that history on to its own agents.
 
 `run()` starts a new conversation and resets the cursors, so every task starts clean. When the swarm has a `channel`, the new conversation is seeded with what the channel already holds, so a run can continue an earlier discussion.
 
