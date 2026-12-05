@@ -95,6 +95,7 @@ from pydantic import BaseModel
 class HierarchicalOrder(BaseModel):
     agent_name: str   # worker agent that should execute
     task: str         # specific task for that agent
+    depends_on: List[str] = []  # agents whose orders must finish first
 
 class OrderBatch(BaseModel):
     orders: List[HierarchicalOrder]
@@ -115,6 +116,8 @@ Example output:
     ]
 }
 ```
+
+`depends_on` is optional. It lists the agents whose output an order needs.
 
 `SwarmSpec` is the older shape with a `plan`. A custom director can still return it, and the plan then appears above the orders in the console panel. `parse_orders()` accepts either shape, as a model, JSON string, dict or tool call.
 
@@ -491,7 +494,7 @@ A loop that finishes writes no marker to the conversation. A loop that raises is
 
 ### Concurrent Execution (default)
 
-Orders for multiple agents run in parallel on a thread pool sized by `max_workers` (`execute_orders`). Outputs are added to the conversation in order sequence once the orders that ran together have finished. An order whose task names another agent that also has an order in the same step waits for that agent, so it can read that agent's answer; the answer is added to the conversation before the waiting order runs. The director's own turn is recorded as JSON of its plan and orders, without provider metadata.
+Orders for multiple agents run in parallel on a thread pool sized by `max_workers` (`execute_orders`). Outputs are added to the conversation in order sequence once the orders that ran together have finished. An order waits for each agent in its `depends_on` list that also has an order in the same step, so it can read that agent's answer; the answer is added to the conversation before the waiting order runs. When `depends_on` is empty, the order waits for any ordered agent its task names instead, and a `depends_on` name with no order in the step is ignored. The director's own turn is recorded as JSON of its plan and orders, without provider metadata.
 
 ```python
 orders = [
@@ -587,7 +590,7 @@ except Exception as e:
 
 ### Parallel Order Execution
 
-`execute_orders` runs orders for different agents simultaneously when `parallel_execution=True`, except that an order naming another ordered agent runs after that agent. Each agent's orders share one thread and run in sequence, with up to `max_workers` threads when set, and each order runs with its own retries.
+`execute_orders` runs orders for different agents simultaneously when `parallel_execution=True`, except that an order runs after the ordered agents in its `depends_on` list, or the ordered agents its task names when that list is empty. Each agent's orders share one thread and run in sequence, with up to `max_workers` threads when set, and each order runs with its own retries.
 
 ### Conversation context
 
