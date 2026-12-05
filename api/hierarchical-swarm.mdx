@@ -59,7 +59,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="director_feedback_on" type="bool" default="False">
-  Whether director feedback is enabled. Feedback runs only when `max_loops > 1`, never on the final loop, and not when `agent_as_judge=True`
+  Whether director feedback is enabled. Feedback runs only when `max_loops > 1`, never on the final loop, and not when `agent_as_judge=True`. The feedback is recorded under the `Director Feedback` role, which is not filtered out of worker history, so every worker receives it on its next run; only the director's orders are hidden from workers
 </ParamField>
 
 <ParamField path="interactive" type="bool" default="False">
