@@ -132,7 +132,7 @@ Each `run()` clears the conversation and resets every agent, so a reused swarm s
 
 - **Start with `variant="medium"`.** It has the fewest agents and shows the whole flow.
 - **Watch it live.** `show_dashboard=True` shows progress for each phase, and `agent_prints_on=True` prints each specialist's output. The synthesizer always prints its report.
-- **Specialists work in threads.** The pool is sized to 95% of the machine's CPU cores, with at least one thread.
+- **Specialists work in threads.** Each specialist gets its own thread, so all of them run at once. Set `max_workers` to run fewer at a time.
 
 ## Next steps
 
