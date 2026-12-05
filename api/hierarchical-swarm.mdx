@@ -114,6 +114,14 @@ from swarms import HierarchicalSwarm
   Model used by the judge agent when `agent_as_judge=True`.
 </ParamField>
 
+<ParamField path="judge_pass_score" type="Optional[int]" default="None">
+  The judge's `overall_quality`, from 0 to 10, at which the run stops. A pass scored at or above it ends the run, even with loops left. A pass scored below it runs again with the judge's report in the director's history, past `max_loops` if needed, up to `max_judge_retries` extra passes. A report with no readable score stops at `max_loops` as before. Requires `agent_as_judge=True`. When unset, the score does not change how many loops run.
+</ParamField>
+
+<ParamField path="max_judge_retries" type="int" default="1">
+  How many passes past `max_loops` a low judge score can add. Used only when `judge_pass_score` is set. Must be 0 or greater.
+</ParamField>
+
 <ParamField path="director_settings" type="Optional[Dict[str, Any]]" default="None">
   Additional `Agent` constructor settings for the automatically created director. Values in this dictionary override the legacy director parameters. Use `planning_system_prompt` to customize the optional planning pass. The swarm always forces the director's `output_type` to `"final"`.
 </ParamField>
@@ -185,7 +193,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
-7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results, feedback, and progress reports from its conversation history and is asked to refine or complete the work; the previous output is not resent
+7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results, feedback, and progress reports from its conversation history and is asked to refine or complete the work; the previous output is not resent. With `judge_pass_score` set, a passing judge score ends the run early, and a low one adds a pass past `max_loops`, up to `max_judge_retries`
 8. With `director_synthesis=True` (the default), the director writes a progress report after each successful loop except the last, and a closing report after the last successful loop. The closing report is the last message
 9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
@@ -338,6 +346,8 @@ Performs validation checks to ensure the swarm is properly configured.
 - max_agent_retries is greater than or equal to 0
 - max_reassignment_attempts is greater than or equal to 0
 - max_workers is greater than 0 when provided
+- judge_pass_score is from 0 to 10 and agent_as_judge is True, when judge_pass_score is provided
+- max_judge_retries is greater than or equal to 0
 - Director is available (creates default if needed)
 
 **Raises:**
