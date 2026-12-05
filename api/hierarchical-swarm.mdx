@@ -177,7 +177,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 **Workflow:**
 1. Starts a new conversation and clears every agent's delivery cursor, then adds the worker roster and the task, so each call starts clean. With a `channel`, the new conversation is first seeded with what the channel already holds
 2. Director distributes orders to agents (after an optional planning pass)
-3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another
+3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another, and an order whose task names another ordered agent waits for that agent and reads its answer
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
@@ -227,7 +227,7 @@ Executes a single step of the hierarchical swarm workflow.
 
 **Process:**
 1. Director runs (after the planning pass, if enabled) and returns orders
-2. `parse_orders()` extracts the plan and orders; the panel prints them when `print_on=True`
+2. `parse_orders` (from `swarms.structs.hierarchical_order_parser`) extracts the plan and orders; the panel prints them when `print_on=True`
 3. Agents execute assigned tasks
 4. Optional judge scoring or director feedback on results
 
@@ -238,10 +238,12 @@ Errors are not swallowed. If the director fails or its output cannot be parsed, 
 ### `parse_orders()`
 
 ```python
-def parse_orders(self, output)
+from swarms.structs.hierarchical_order_parser import parse_orders
+
+def parse_orders(output)
 ```
 
-Parses a director response and returns a `(plan, orders)` tuple, where `orders` is a list of `HierarchicalOrder`. Accepts an `OrderBatch`, a `SwarmSpec`, a JSON string (decoded twice if double-encoded), a dict, an OpenAI-style tool call, or a list of tool calls or conversation turns. `plan` is `None` unless the output carries one. Raises `ValueError` when no `orders` can be found. The logic lives in `swarms/structs/hierarchical_order_parser.py`.
+A module function, not a method of `HierarchicalSwarm`. Parses a director response and returns a `(plan, orders)` tuple, where `orders` is a list of `HierarchicalOrder`. Accepts an `OrderBatch`, a `SwarmSpec`, a JSON string (decoded twice if double-encoded), a dict, an OpenAI-style tool call, or a list of tool calls or conversation turns. `plan` is `None` unless the output carries one. Raises `ValueError` when no `orders` can be found. The logic lives in `swarms/structs/hierarchical_order_parser.py`.
 
 ---
 
