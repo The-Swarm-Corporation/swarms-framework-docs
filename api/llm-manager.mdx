@@ -233,7 +233,7 @@ Forward every chunk unchanged while assembling fragmented `delta.tool_calls` del
 def extract_thinking_from_stream(stream)
 ```
 
-Swallow reasoning chunks, flush them to a thinking panel when `print_on` is set, and yield only content chunks onward. The streaming modes of `call()` no longer use it; they stream reasoning through `stream_parts` instead. It remains available through `Agent._extract_thinking_from_stream`.
+Swallow reasoning chunks, flush them to a thinking panel when `print_on` is set, and yield only content chunks onward. The streaming modes of `call()` no longer use it; they stream reasoning through `stream_parts` instead.
 
 ## Agent-level wrappers
 
@@ -246,8 +246,6 @@ Each of these delegates to the manager and remains the supported public API:
 | `check_model_supports_utilities(img)` | `check_model_supports_utilities()` |
 | `dynamic_temperature()` | `randomize_temperature()` |
 | `get_llm_parameters()` | `get_parameters()` |
-| `_stream_with_tool_collection(stream, tool_calls_out)` | `stream_with_tool_collection()` |
-| `_extract_thinking_from_stream(stream)` | `extract_thinking_from_stream()` |
 
 ## Related
 
