@@ -131,7 +131,11 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
-  A comms channel the swarm posts to: the task as `User`, the director's plan and orders, each worker's report under its name, and the director's feedback. `System` notes are not posted. Any channel set on a member agent is detached with a warning, so each message is posted once. See [Comms Channels](/api/channels/overview).
+  A comms channel the swarm posts to: the task as `User`, the director's plan and orders, each worker's report under its name, the director's feedback, and the director's reports. `System` notes are not posted. Any channel set on a member agent is detached with a warning, so each message is posted once. See [Comms Channels](/api/channels/overview).
+</ParamField>
+
+<ParamField path="director_synthesis" type="bool" default="True">
+  After each successful loop, the director writes a report of the workers' results, recorded under the role `Director`. A loop that is not the last gets a progress report of what each agent produced, what is done, and what remains. The report after the last loop closes the run: what each agent produced, how the results meet the task, and the answer. That closing report is the last message, so `output_type="final"` returns it. The report is written by a separate agent on `director_model_name` with no order schema. It does not take `director_settings`. A loop that raises gets no progress report. If every loop fails, `run()` re-raises and writes no report. Set this to `False` to skip the reports.
 </ParamField>
 
 <Note>
@@ -181,8 +185,9 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
-7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results and feedback from its conversation history and is asked to refine or complete the work; the previous output is not resent
-8. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
+7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results, feedback, and progress reports from its conversation history and is asked to refine or complete the work; the previous output is not resent
+8. With `director_synthesis=True` (the default), the director writes a progress report after each successful loop except the last, and a closing report after the last successful loop. The closing report is the last message
+9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
 <Warning>
   A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation as a `System` message, `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. The next loop's director sees it, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.

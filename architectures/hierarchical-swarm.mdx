@@ -24,6 +24,7 @@ The `HierarchicalSwarm` implements a director-worker pattern. A central director
 - Optional team-awareness preamble for workers
 - Parallel order execution (default)
 - Worker retries, and director reassignment of failed tasks
+- A director report of the workers' results after every loop, on by default
 - Conversation history tracking, reset at the start of every run
 - Autosave of conversation history to a workspace directory
 
@@ -75,7 +76,10 @@ print(result)
    then reassigned by the director
 6. Worker outputs are added to the shared conversation
 7. (Optional) Judge agent scores outputs, OR director feedback
-8. Loop back to step 2 with the previous result until max_loops,
+8. The director writes a report of the workers' results (on by
+   default). Earlier loops get a progress report; the last loop's
+   report closes the run and is the last message
+9. Loop back to step 2 with the previous result until max_loops,
    then return the conversation formatted by output_type
 ```
 
@@ -166,6 +170,10 @@ Example output:
 
 <ParamField path="director_feedback_on" type="bool" default="False">
   Enable director feedback after each loop except the last. Has no effect when `max_loops=1` or `agent_as_judge=True`.
+</ParamField>
+
+<ParamField path="director_synthesis" type="bool" default="True">
+  After each successful loop, the director writes a report of the workers' results. Earlier loops get a progress report. The last loop's report closes the run and is the last message, so `output_type="final"` returns it. Set this to `False` to skip the reports.
 </ParamField>
 
 <ParamField path="planning_enabled" type="bool" default="False">

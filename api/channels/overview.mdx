@@ -179,7 +179,7 @@ Nine structures take a `channel` argument. Each one posts to the channel through
 | [`ConcurrentWorkflow`](/api/concurrent-workflow) | The task, then every agent's answer in agent order once the step completes | `User` |
 | [`GraphWorkflow`](/api/graph-workflow) | Each node's output as its layer completes. It does not post the task | Not posted |
 | [`MixtureOfAgents`](/api/mixture-of-agents) | The task, each worker's answer per layer (named like `Analyst (layer 1/3)`), then the aggregator's answer | `User` |
-| [`HierarchicalSwarm`](/api/hierarchical-swarm) | The task, the director's plan and orders, each worker's report, and the director's feedback | `User` |
+| [`HierarchicalSwarm`](/api/hierarchical-swarm) | The task, the director's plan and orders, each worker's report, the director's feedback, and the director's reports | `User` |
 | [`GroupChat`](/api/group-chat) | The task, then each message that wins a turn | `User` |
 | [`MajorityVoting`](/api/majority-voting) | The task, each voter's answer, then the consensus agent's answer | `user` |
 | [`PlannerWorkerSwarm`](/api/planner-worker-swarm) | The task, the planner's plan, each worker's result, and the cycle judge's verdict | `User` |
