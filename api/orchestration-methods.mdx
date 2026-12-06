@@ -147,7 +147,7 @@ Simulates an expert panel discussion with a moderator guiding the conversation. 
 
 The moderator receives the round's expert replies as a labelled transcript, one `Expert_Name: reply` block per expert, in list order. A run makes `max_rounds * (N + 2)` agent calls for `N` experts, in three sequential steps per round. If an expert's call raises, `run()` raises that error once the round's other experts finish.
 
-The panel records each agent's final reply and passes only that on, so the context does not grow with each agent's transcript. Each expert sees the moderator's message for the round, not the other experts' replies from the same round. Experts that share a `channel` may not see each other's same-round replies there either, since they run at the same time.
+The panel records each agent's final reply and passes only that on, so the context does not grow with each agent's transcript. Each expert's prompt carries the moderator's message for the round, not the other experts' replies from the same round. Experts that share a `channel` run at the same time, so a reply posted there may or may not reach another expert in the same round.
 
 The panel does not reset its agents. Every round stays in each agent's memory, so running the same panel again continues from the previous discussion. Call `agent.reset()` on the moderator and every expert, or build new agents, for a fresh panel.
 
