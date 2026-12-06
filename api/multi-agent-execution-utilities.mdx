@@ -60,6 +60,8 @@ def run_single_agent(
 - `*args` (Any): Additional positional arguments
 - `**kwargs` (Any): Additional keyword arguments
 
+If `inspect.signature` can't read the agent's `run`, `img` and `messages` are both passed when set.
+
 **Returns:** Agent execution result
 
 ```python
