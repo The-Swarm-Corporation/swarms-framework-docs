@@ -72,7 +72,11 @@ print(result)
    - orders: list of (agent_name, task) pairs
 4. The orders panel prints (print_on=True)
 5. Orders execute (parallel by default); failed workers are retried,
-   then reassigned by the director
+   then reassigned by the director. Each worker
+   also receives a team brief with the roster (names and
+   descriptions) and the other orders in the step, so it can tell who
+   else is on the team and avoid repeating their work; its own order
+   arrives as the task
 6. Worker outputs are added to the shared conversation
 7. (Optional) Judge agent scores outputs, OR director feedback
 8. Loop back to step 2 with the previous result until max_loops,
