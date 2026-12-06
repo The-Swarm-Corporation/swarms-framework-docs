@@ -141,7 +141,7 @@ The banana bread task returns the string `"No relevant agent found to handle thi
 
 - **Order matters.** The first match wins and agents are not ranked against each other. Put the most specific trees first.
 - **Keep keywords specific.** A keyword such as `advisor` or `planner` matches any task that uses the word. Name agents and write prompts so the frequent words are domain terms.
-- **Building costs one embedding call per agent.** Build the forest once and reuse it.
+- **Building costs one embedding call per distinct system prompt and embedding model.** Recent embeddings are cached by model and text, so routing embeds each task once. Build the forest once and reuse it.
 
 ## Next steps
 

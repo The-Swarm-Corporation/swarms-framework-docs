@@ -99,7 +99,7 @@ def cosine_similarity(vec1: List[float], vec2: List[float]) -> float
 </ParamField>
 
 <ParamField path="system_prompt" type="str" default="None">
-  A string that defines the agent's area of expertise and task-handling capability. When set, the constructor calls the embedding model once to embed it
+  A string that defines the agent's area of expertise and task-handling capability. When set, the constructor embeds it with one embedding call, or none when the same prompt was recently embedded with the same model
 </ParamField>
 
 <ParamField path="model_name" type="str" default="gpt-5.4">
@@ -405,7 +405,8 @@ for i, result in enumerate(results):
 
 - **Embedding Generation**: Uses litellm's `embedding()` function for generating high-quality embeddings
 - **Model Flexibility**: Supports various embedding models (default: "text-embedding-ada-002")
-- **Error Handling**: A failed embedding call falls back to a zero vector instead of raising
+- **Caching**: Successful embeddings of the 128 most recent texts are cached by embedding model and text, so routing embeds a task once instead of once for every agent it checks
+- **Error Handling**: A failed embedding call falls back to a zero vector instead of raising, and is not cached, so the next call tries again
 
 ### Semantic Similarity
 
