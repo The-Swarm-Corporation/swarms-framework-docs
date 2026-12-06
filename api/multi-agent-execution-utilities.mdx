@@ -42,14 +42,25 @@ pip install -U swarms
 Runs a single agent synchronously.
 
 ```python
-def run_single_agent(agent: AgentType, task: str, *args, **kwargs) -> Any
+def run_single_agent(
+    agent: AgentType,
+    task: str,
+    img: Optional[str] = None,
+    messages: Optional[Any] = None,
+    *args,
+    **kwargs,
+) -> Any
 ```
 
 **Parameters:**
 - `agent` (AgentType): Agent instance to run
 - `task` (str): Task string to execute
+- `img` (Optional[str]): Image to pass to the agent. It is passed only when the agent's `run` takes `img` by name or through `**kwargs`, and dropped otherwise
+- `messages` (Optional[Any]): Message history to pass to the agent. It is passed only when the agent's `run` names a `messages` parameter. A `run` that takes only `**kwargs`, such as a nested swarm's, doesn't get it, because the swarm builds its own agents' messages
 - `*args` (Any): Additional positional arguments
 - `**kwargs` (Any): Additional keyword arguments
+
+If `inspect.signature` can't read the agent's `run`, `img` and `messages` are both passed when set.
 
 **Returns:** Agent execution result
 
