@@ -188,6 +188,14 @@ Example output:
   Model used by the judge agent when `agent_as_judge=True`.
 </ParamField>
 
+<ParamField path="judge_pass_score" type="Optional[int]" default="None">
+  Judge score from 0 to 10 that ends the run. A lower score runs another pass, past `max_loops` if needed. Requires `agent_as_judge=True`.
+</ParamField>
+
+<ParamField path="max_judge_retries" type="int" default="1">
+  How many passes past `max_loops` a low judge score can add, when `judge_pass_score` is set.
+</ParamField>
+
 <ParamField path="director_settings" type="Optional[Dict[str, Any]]" default="None">
   Additional `Agent` constructor settings for the automatically created director. These values override the legacy director parameters. Set `planning_system_prompt` in this dictionary to customize the optional planning pass.
 </ParamField>
@@ -362,10 +370,14 @@ swarm = HierarchicalSwarm(
     agent_as_judge=True,
     judge_agent_model_name="claude-sonnet-4-6",
     max_loops=2,
+    judge_pass_score=8,
+    max_judge_retries=1,
 )
 ```
 
-When enabled, after worker outputs are gathered the judge agent reads the conversation and returns a structured `JudgeReport`: an overall 0-10 score, an `AgentScore` per worker and a summary. The report is added to the conversation and passed to the next loop as the previous result. Director feedback is skipped while the judge is on.
+When enabled, after worker outputs are gathered the judge agent reads the conversation and returns a structured `JudgeReport`: an overall 0-10 score, an `AgentScore` per worker and a summary. The report is added to the conversation, and the next loop's director reads it from its history. Director feedback is skipped while the judge is on.
+
+With `judge_pass_score=8`, a pass the judge scores 8 or higher ends the run, so this swarm can stop after one loop. A lower score sends the work back to the director with the report, and after the second loop a low score earns one more pass, set by `max_judge_retries`. Without `judge_pass_score`, the run makes `max_loops` passes whatever the score.
 
 ### Team-Awareness Preamble
 
