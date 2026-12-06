@@ -135,7 +135,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="director_synthesis" type="bool" default="False">
-  When `True`, the director makes one more call after the last loop. It reads the conversation, including the workers' results, and writes the answer to the task, recorded under the role `Director` as the last message, so `output_type="final"` returns it. This call uses the director's settings without the order schema or the system prompt, so it answers in text. It's skipped when no loop issued orders.
+  When `True`, the director makes one more call after the last loop. It reads the conversation, including the workers' results, and writes the answer to the task, recorded under the role `Director` as the last message, so `output_type="final"` returns it. This call goes to a separate agent on `director_model_name` with no order schema, so it answers in text. It doesn't take `director_settings`.
 </ParamField>
 
 <Note>
