@@ -160,7 +160,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 </ParamField>
 
 <ParamField path="system_prompt" type="str | None" default="None">
-  The system prompt that defines agent behavior and expertise. Left as `None`, the agent sends no system message at all. With an integer `max_loops` of 2 or more the loop prompt is still added, and with `max_loops="auto"` the autonomous prompt is, after your text when you give one. For the framework's old general-purpose persona, pass `system_prompt=build_agent_system_prompt()` (from `swarms.prompts.agent_system_prompts`).
+  The system prompt that defines agent behavior and expertise. Left as `None`, the agent sends no system message at all. With an integer `max_loops` of 2 or more the loop prompt is still added, and with `max_loops="auto"` the autonomous prompt is, after your text when you give one. For the framework's old general-purpose persona, pass `system_prompt=AGENT_SYSTEM_PROMPT_3` (from `swarms.prompts.agent_system_prompts`).
   
   ```python
   SYSTEM_PROMPT = """
