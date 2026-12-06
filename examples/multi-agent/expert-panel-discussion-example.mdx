@@ -75,14 +75,14 @@ Tell the moderator never to answer for the experts. Without that line, a model a
 
 Each agent's first prompt in round 1 opens with a short briefing. The moderator's names everyone on the panel. Each expert's gives its number, the other experts' names and the moderator's name.
 
-Then, in each round:
+In each round:
 
 1. The moderator gets `Round N: <topic>` and opens the round. The first round's topic is your task.
-2. Every expert gets `Expert <name>, please respond to: <moderator's message>`, and the experts run at the same time. Experts do not see each other's answers from the same round, and their answers are recorded in list order. If an expert's call raises, `run` raises that error once the round's other experts finish.
+2. Every expert gets `Expert <name>, please respond to: <moderator's message>`, and the experts run at the same time. The prompt carries no other expert's answer from the same round, and the answers are recorded in list order. If an expert's call raises, `run` raises that error once the round's other experts finish.
 3. The moderator gets every expert's answer for the round, as one `name: answer` block per expert, and is asked to sum up and ask a follow-up question.
 4. That summary becomes the next round's topic.
 
-Each agent's final answer is what gets recorded and passed on, not its whole conversation. A run makes `max_rounds * (N + 2)` agent calls for `N` experts, and waits on three at a time per round: the moderator's opening, the experts together, then the moderator's summary. The panel in section 1 makes 5.
+Each agent's final answer is what gets recorded and passed on, not its whole conversation. A run makes `max_rounds * (N + 2)` agent calls for `N` experts, in three sequential steps per round: the moderator's opening, the experts together, then the moderator's summary. The panel in section 1 makes 5.
 
 ## 3. Read the transcript
 
