@@ -485,7 +485,7 @@ Each loop:
 4. Results — and any feedback/judge output — are appended to the conversation
 5. The next loop's director receives the messages it has not seen yet
 
-A loop that finishes writes no marker to the conversation. A loop that raises is recorded as a `[LOOP FAILED]` system message naming the loop and its error, and the next loop still runs; if every loop raises, `run()` raises the last error. A worker that fails after its retries is still recorded as a `[WORKER UNAVAILABLE]` system message.
+A loop that finishes writes no marker to the conversation. A loop that raises is recorded as a `[LOOP FAILED]` message naming the loop and its error, and the next loop still runs; if every loop raises, `run()` raises the last error. This notice and the `[RECOVERY ...]` notices are recorded under the `Swarm` role, so the judge, when `agent_as_judge=True`, the workers and the director's reports receive them as well as the director.
 
 ## Order Execution
 

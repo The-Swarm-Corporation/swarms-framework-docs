@@ -131,7 +131,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
-  A comms channel the swarm posts to: the task as `User`, the director's plan and orders, each worker's report under its name, the director's feedback, and the director's reports. `System` notes are not posted. Any channel set on a member agent is detached with a warning, so each message is posted once. See [Comms Channels](/api/channels/overview).
+  A comms channel the swarm posts to: the task as `User`, the director's plan and orders, each worker's report under its name, the director's feedback, the director's reports, and the runtime notices under `Swarm`. The worker roster, a `System` note, is not posted. Any channel set on a member agent is detached with a warning, so each message is posted once. See [Comms Channels](/api/channels/overview).
 </ParamField>
 
 <ParamField path="director_synthesis" type="bool" default="True">
@@ -190,7 +190,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
 <Warning>
-  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation as a `System` message, `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. The next loop's director sees it, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
+  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation as a `Swarm` message, `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. The next loop's director sees it, the judge sees it the next time it runs when `agent_as_judge=True`, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
 </Warning>
 
 ---
