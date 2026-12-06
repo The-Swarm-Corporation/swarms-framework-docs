@@ -30,7 +30,7 @@ Give the channel to the structure only. A structure with a channel detaches the 
 | [AgentRearrange](#agentrearrange) | `User`, then each agent as its step of the flow completes |
 | [GraphWorkflow](#graphworkflow) | Each node's output as its layer completes; no task row |
 | [MixtureOfAgents](#mixtureofagents) | `User`, each worker per layer as `Name (layer i/n)`, then the aggregator |
-| [HierarchicalSwarm](#hierarchicalswarm) | `User`, the director's plan and orders, each worker's report |
+| [HierarchicalSwarm](#hierarchicalswarm) | `User`, the director's plan and orders, each worker's report, and the director's reports |
 | [GroupChat](#groupchat) | `User`, then each message that wins a turn |
 | [MajorityVoting](#majorityvoting) | `user`, each voter, then `Consensus-Agent` |
 | [PlannerWorkerSwarm](#plannerworkerswarm) | `User`, the plan, each worker's result, the `CycleJudge` verdict |
@@ -205,7 +205,7 @@ swarm = HierarchicalSwarm(
 swarm.run("Produce a short competitive analysis of the AI chip market.")
 ```
 
-The channel records the task, the director's plan and orders, and each worker's report under its name. Internal `System` notes stay out of the channel.
+The channel records the task, the director's plan and orders, each worker's report under its name, and the director's reports. Internal `System` notes stay out of the channel.
 
 ## GroupChat
 
