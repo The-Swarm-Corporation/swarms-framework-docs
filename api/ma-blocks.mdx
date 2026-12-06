@@ -13,7 +13,6 @@ icon: "cubes"
 | `aggregate` | Run a list of agents concurrently on the same task, then synthesize via an aggregator agent |
 | `run_agent` | Run a single agent with argument validation and error wrapping |
 | `find_agent_by_name` | Look up an agent by `.agent_name` in a list |
-| `find_agent_by_id` | Look up an agent by `.id` in a list |
 | `return_all_agent_names` | Return every agent's `.agent_name` |
 
 `aggregate`, `run_agent`, and `find_agent_by_name` are exported from the top-level `swarms` package. The rest must be imported from `swarms.structs.ma_blocks`.
@@ -127,29 +126,6 @@ def find_agent_by_name(
 | `ValueError` | `agents` is empty, `agent_name` is empty/whitespace, or no match found |
 | `TypeError` | `agent_name` is not a string |
 
-## find_agent_by_id()
-
-Linear search for an agent by its `.id` attribute. Unlike `find_agent_by_name`, this does not raise on a miss.
-
-```python
-def find_agent_by_id(
-    agents: List[Union[Agent, Callable]],
-    agent_id: str,
-) -> Agent
-```
-
-<ParamField path="agents" type="List[Union[Agent, Callable]]" required>
-  List of agent-like objects to search through.
-</ParamField>
-
-<ParamField path="agent_id" type="str" required>
-  The `.id` value to match.
-</ParamField>
-
-**Returns:** The matching agent, or `None` if no agent has that `.id`.
-
-**Import:** not exported from top-level `swarms` — use `from swarms.structs.ma_blocks import find_agent_by_id`.
-
 ## return_all_agent_names()
 
 Return every agent's `.agent_name`.
@@ -233,10 +209,7 @@ writer = find_agent_by_name(agents, "Writer")
 
 ```python
 from swarms import Agent
-from swarms.structs.ma_blocks import (
-    find_agent_by_id,
-    return_all_agent_names,
-)
+from swarms.structs.ma_blocks import return_all_agent_names
 
 agents = [
     Agent(agent_name="Researcher", model_name="claude-sonnet-4-6"),
@@ -246,8 +219,6 @@ agents = [
 
 print(return_all_agent_names(agents))
 # ['Researcher', 'Writer', 'Editor']
-
-by_id = find_agent_by_id(agents, agents[0].id)
 ```
 
 ## Source Code
