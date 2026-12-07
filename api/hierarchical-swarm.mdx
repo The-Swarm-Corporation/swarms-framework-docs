@@ -114,6 +114,14 @@ from swarms import HierarchicalSwarm
   Model used by the judge agent when `agent_as_judge=True`.
 </ParamField>
 
+<ParamField path="judge_pass_score" type="Optional[int]" default="None">
+  The `overall_quality` score, from 0 to 10, that a pass needs. A pass that scores at or above it ends the run, even with loops left. A pass that scores below it runs another pass, up to `max_loops + max_judge_retries` passes in all. A pass that raises, or a judge report that cannot be read, falls back to `max_loops`. Needs `agent_as_judge=True`, otherwise `ValueError`. When unset, the run lasts `max_loops` passes.
+</ParamField>
+
+<ParamField path="max_judge_retries" type="int" default="1">
+  How many passes a score below `judge_pass_score` can add after `max_loops` is used up. Has no effect when `judge_pass_score` is unset. Must be greater than or equal to `0`.
+</ParamField>
+
 <ParamField path="director_settings" type="Optional[Dict[str, Any]]" default="None">
   Additional `Agent` constructor settings for the automatically created director. Values in this dictionary override the legacy director parameters. Use `planning_system_prompt` to customize the optional planning pass. The swarm always forces the director's `output_type` to `"final"`.
 </ParamField>
@@ -338,6 +346,8 @@ Performs validation checks to ensure the swarm is properly configured.
 - max_agent_retries is greater than or equal to 0
 - max_reassignment_attempts is greater than or equal to 0
 - max_workers is greater than 0 when provided
+- judge_pass_score is from 0 to 10 and agent_as_judge is True, when judge_pass_score is provided
+- max_judge_retries is greater than or equal to 0
 - Director is available (creates default if needed)
 
 **Raises:**

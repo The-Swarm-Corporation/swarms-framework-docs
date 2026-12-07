@@ -188,6 +188,14 @@ Example output:
   Model used by the judge agent when `agent_as_judge=True`.
 </ParamField>
 
+<ParamField path="judge_pass_score" type="Optional[int]" default="None">
+  Judge score from 0 to 10 that a pass needs. A passing score ends the run early, a lower score runs another pass. Needs `agent_as_judge=True`.
+</ParamField>
+
+<ParamField path="max_judge_retries" type="int" default="1">
+  Passes a low judge score can add after `max_loops` is used up.
+</ParamField>
+
 <ParamField path="director_settings" type="Optional[Dict[str, Any]]" default="None">
   Additional `Agent` constructor settings for the automatically created director. These values override the legacy director parameters. Set `planning_system_prompt` in this dictionary to customize the optional planning pass.
 </ParamField>
@@ -366,6 +374,21 @@ swarm = HierarchicalSwarm(
 ```
 
 When enabled, after worker outputs are gathered the judge agent reads the conversation and returns a structured `JudgeReport`: an overall 0-10 score, an `AgentScore` per worker and a summary. The report is added to the conversation and passed to the next loop as the previous result. Director feedback is skipped while the judge is on.
+
+Set `judge_pass_score` to let the score decide how many passes run:
+
+```python
+swarm = HierarchicalSwarm(
+    name="Reviewed-Team",
+    agents=workers,
+    agent_as_judge=True,
+    judge_pass_score=8,
+    max_judge_retries=2,
+    max_loops=1,
+)
+```
+
+A pass that scores 8 or more ends the run, even with loops left. A lower score runs another pass, and the director reads the judge's report before writing its next orders. Here the run stops after at most three passes: `max_loops` plus `max_judge_retries`.
 
 ### Team-Awareness Preamble
 
@@ -572,6 +595,8 @@ except ValueError as e:
 - `max_loops > 0`
 - `max_agent_retries >= 0` and `max_reassignment_attempts >= 0`
 - `max_workers > 0`
+- `judge_pass_score` from 0 to 10, and only with `agent_as_judge=True`
+- `max_judge_retries >= 0`
 - Director agent can be created or is already valid
 
 At run time, a failing worker is retried, then marked unavailable and reassigned; the swarm records it in the conversation and keeps going. A failing loop is recorded and the next loop runs. `run()` raises only when every loop fails:
