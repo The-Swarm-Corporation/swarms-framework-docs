@@ -438,7 +438,7 @@ def get_swarms_info(swarms: List[Callable]) -> str
 **Parameters:**
 - `swarms` (List[Callable]): List of swarm objects to get information about
 
-**Returns:** Formatted string with each swarm's `name`, `description`, agent count and `swarm_type`. Every swarm must have those four attributes. Returns `"No swarms currently available in the system."` for an empty list
+**Returns:** Formatted string with each swarm's `name`, `description`, agent count and `swarm_type`. Only `SwarmRouter` declares `swarm_type`; a swarm without it is shown as `Swarm Type: Unknown`, so `name`, `description` and `agents` are the attributes every swarm needs. Returns `"No swarms currently available in the system."` for an empty list
 
 ```python
 from swarms import get_swarms_info
