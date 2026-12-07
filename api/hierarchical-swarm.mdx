@@ -135,7 +135,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <ParamField path="director_synthesis" type="bool" default="True">
-  After each successful loop, the director writes a report of the workers' results, recorded under the role `Director`. A loop that is not the last gets a progress report of what each agent produced, what is done, and what remains. The report after the last loop closes the run: what each agent produced, how the results meet the task, and the answer. That closing report is the last message, so `output_type="final"` returns it. The report is written by a separate agent on `director_model_name` with no order schema. It does not take `director_settings`. A loop that raises gets no progress report. If every loop fails, `run()` re-raises and writes no report. Set this to `False` to skip the reports.
+  After each successful loop, the director writes a report of the workers' results, recorded under the role `Director`. A loop that is not the last gets a progress report of what each agent produced, what is done, and what remains. The report after the last loop closes the run: what each agent produced, how the results meet the task, and the answer. That closing report is the last message, so `output_type="final"` returns it. The report is written by a separate agent on `director_model_name` with no order schema. It does not take `director_settings`. A loop that raises gets no progress report. If every loop fails, `run()` re-raises and writes no report. A report call that fails is logged and skipped; the run continues and returns the results so far. Set this to `False` to skip the reports.
 </ParamField>
 
 <Note>
