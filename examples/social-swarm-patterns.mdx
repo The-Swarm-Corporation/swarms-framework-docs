@@ -58,7 +58,7 @@ pip install -U swarms
   </Tab>
 
   <Tab title="Grid">
-    Agents in a square grid (list length should be a perfect square, e.g. 4 or 9):
+    Agents take the tasks in turn: task `i` goes to agent `i % len(agents)`, so any agent and task counts work:
 
     ```python
     from swarms import Agent, grid_swarm
