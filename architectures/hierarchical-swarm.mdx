@@ -200,12 +200,8 @@ Example output:
   Maximum number of recovery rounds in which the director can move failed tasks to healthy workers. A failed task does not stop successful workers or abort the swarm.
 </ParamField>
 
-<ParamField path="add_collaboration_prompt" type="bool" default="True">
-  Forwarded to the roster helper that seeds the shared conversation. The roster is added to the conversation before the collaboration prompt would be appended, so this flag currently has no effect.
-</ParamField>
-
-<ParamField path="multi_agent_prompt_improvements" type="bool" default="False">
-  Augment every worker's system prompt with team awareness (other agents + roles).
+<ParamField path="add_collaboration_prompt" type="bool" default="False">
+  Append the collaboration prompts and the team roster to the end of each worker's `system_prompt`. The text is added once per worker, stays on the agent you passed in, and the worker's model client is rebuilt so the new prompt is sent. The director's prompt is not changed. This replaces the removed `multi_agent_prompt_improvements` parameter.
 </ParamField>
 
 <ParamField path="parallel_execution" type="bool" default="True">
@@ -372,11 +368,11 @@ When enabled, after worker outputs are gathered the judge agent reads the conver
 ```python
 swarm = HierarchicalSwarm(
     agents=workers,
-    multi_agent_prompt_improvements=True,
+    add_collaboration_prompt=True,
 )
 ```
 
-Each worker's `system_prompt` is extended with a description of every other team member so workers can write coherent hand-offs.
+Each worker's `system_prompt` is extended with the collaboration prompts and a description of every team member, so workers can write coherent hand-offs. It is off by default and adds about 9,000 characters to each worker's system prompt.
 
 ### Orders panel and interactive mode
 
@@ -485,7 +481,7 @@ Each loop:
 4. Results — and any feedback/judge output — are appended to the conversation
 5. The next loop's director receives the messages it has not seen yet
 
-A loop that finishes writes no marker to the conversation. A loop that raises is recorded as a `[LOOP FAILED]` system message naming the loop and its error, and the next loop still runs; if every loop raises, `run()` raises the last error. A worker that fails after its retries is still recorded as a `[WORKER UNAVAILABLE]` system message.
+A loop that finishes writes no marker to the conversation. A loop that raises is recorded as a `[LOOP FAILED]` message naming the loop and its error, and the next loop still runs; if every loop raises, `run()` raises the last error. Orders that still fail after retries and reassignment are recorded as a `[RECOVERY INCOMPLETE]` message. These notices are recorded under the swarm's own `name`, not `System`, so the judge and the workers receive them as well as the director.
 
 ## Order Execution
 
@@ -569,12 +565,13 @@ except ValueError as e:
 `reliability_checks()` runs at construction and validates:
 
 - At least one agent is provided
+- No two different workers share a name, since orders reach a worker by name
 - `max_loops > 0`
 - `max_agent_retries >= 0` and `max_reassignment_attempts >= 0`
 - `max_workers > 0`
 - Director agent can be created or is already valid
 
-At run time, a failing worker is retried, then marked unavailable and reassigned; the swarm records it in the conversation and keeps going. A failing loop is recorded and the next loop runs. `run()` raises only when every loop fails:
+At run time, a failing worker is retried, then marked unavailable and reassigned; the swarm records it in the conversation and keeps going. A failing loop is recorded and the next loop runs. A director report that fails is logged and skipped, and the workers' results are still returned. `run()` raises only when every loop fails:
 
 ```python
 try:
