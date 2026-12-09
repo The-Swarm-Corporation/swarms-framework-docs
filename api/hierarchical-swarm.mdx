@@ -177,7 +177,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 **Workflow:**
 1. Starts a new conversation and clears every agent's delivery cursor, then adds the worker roster and the task, so each call starts clean. With a `channel`, the new conversation is first seeded with what the channel already holds
 2. Director distributes orders to agents (after an optional planning pass)
-3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another, and an order whose task names another ordered agent waits for that agent and reads its answer
+3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another, and an order waits for the agents in its `depends_on` list, or, when the list is empty, for the ordered agents its task names, and reads their answers
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
@@ -350,7 +350,10 @@ The schemas live in `swarms.schemas.hs_schemas`. `SwarmSpec` is also importable 
 class HierarchicalOrder(BaseModel):
     agent_name: str  # Name of agent assigned to execute task
     task: str        # Specific task to be executed
+    depends_on: Optional[List[str]] = None
 ```
+
+`depends_on` names the agents whose orders in the same step must finish first, because this task needs their output. It is optional and only changes run order when `parallel_execution=True`. When it is empty or missing, the order waits for any ordered agent its task names, as before. A name with no order in the step is ignored with a warning, and orders that wait on each other run together.
 
 ### OrderBatch
 
