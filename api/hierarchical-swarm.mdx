@@ -54,8 +54,8 @@ from swarms import HierarchicalSwarm
   Model name for the main director agent
 </ParamField>
 
-<ParamField path="add_collaboration_prompt" type="bool" default="True">
-  Forwarded to the helper that adds the worker roster to the shared conversation. The roster is added before the collaboration prompt would be appended, so this flag currently has no effect
+<ParamField path="add_collaboration_prompt" type="bool" default="False">
+  Append the collaboration prompts and the team roster to the end of each worker's `system_prompt`. The text is added once per worker, stays on the agent you passed in, and the worker's model client is rebuilt so the new prompt is sent. The director's prompt is not changed. This replaces the removed `multi_agent_prompt_improvements` parameter.
 </ParamField>
 
 <ParamField path="director_feedback_on" type="bool" default="False">
@@ -68,10 +68,6 @@ from swarms import HierarchicalSwarm
 
 <ParamField path="director_system_prompt" type="str" default="HIERARCHICAL_SWARM_SYSTEM_PROMPT">
   Custom system prompt for the director agent
-</ParamField>
-
-<ParamField path="multi_agent_prompt_improvements" type="bool" default="False">
-  Enable enhanced multi-agent collaboration prompts for worker agents
 </ParamField>
 
 <ParamField path="director_temperature" type="Optional[float]" default="None">
@@ -190,7 +186,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
 <Warning>
-  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation as a `System` message, `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. The next loop's director sees it, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
+  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation under the swarm's own `name`, as `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. Recovery notices such as `[RECOVERY INCOMPLETE]` use the same role. The next loop's director, the judge and the workers see them, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
 </Warning>
 
 ---
@@ -334,6 +330,7 @@ Performs validation checks to ensure the swarm is properly configured.
 
 **Validates:**
 - At least one agent is provided
+- No two different workers share a name
 - max_loops is greater than 0
 - max_agent_retries is greater than or equal to 0
 - max_reassignment_attempts is greater than or equal to 0
