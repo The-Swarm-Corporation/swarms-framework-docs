@@ -122,7 +122,8 @@ def add_agent(self, agent: Agent) -> None
 **Parameters:**
 - `agent` (Agent): The agent to add.
 
-Unlike the constructor, `add_agent` does not type-check the object it appends.
+**Raises:**
+- `ValueError`: If `agent` is not an `Agent` instance.
 
 ---
 
