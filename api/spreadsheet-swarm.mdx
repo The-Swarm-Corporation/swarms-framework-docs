@@ -41,7 +41,7 @@ pip install -U swarms
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="1">
-  The number of times to repeat the swarm tasks. Loops run one after another; within a loop every agent runs once, concurrently with the others. Each agent's conversation is reset before every loop, so loops are independent samples rather than refinements of the previous loop
+  The number of times to repeat the swarm tasks. Loops run one after another; within a loop every agent runs once, concurrently with the others. Each loop sends an agent its task without its earlier loops, so loops are independent samples rather than refinements of the previous loop. Each agent's final answer, its last message, is recorded
 </ParamField>
 
 <ParamField path="load_path" type="str" default="None">
