@@ -64,7 +64,7 @@ RoundRobinSwarm(
 </ParamField>
 
 <ParamField path="agents" type="List[Agent]" required>
-  Agents that take turns in declared order. **Required** — constructing the swarm without agents raises `ValueError`.
+  Agents that take turns in declared order. **Required** — constructing the swarm without agents raises `ValueError`, and so does passing two different agents that share an `agent_name` (each agent's own turns are found by name). The same agent object listed twice is accepted.
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="False">
