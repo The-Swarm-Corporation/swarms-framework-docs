@@ -287,7 +287,7 @@ The loader reads `name`, `description`, `model_name` (or `model`), `temperature`
 
 ### autoswarm
 
-Generate and execute an autonomous swarm configuration based on a task. The command asks the model for a swarm spec, always writes it to disk as a ready-to-run Python file, and then runs it unless you pass `--no-run`.
+Generate and execute an autonomous swarm configuration based on a task. The command asks the model for a swarm spec, writes it to disk as a ready-to-run Python file, and then runs it unless you pass `--no-run`. If the spec sets the swarm's `max_loops` to a boolean or 0, the command stops with an error and writes no file.
 
 **Usage:**
 ```bash
