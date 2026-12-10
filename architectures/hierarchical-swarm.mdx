@@ -487,7 +487,7 @@ A loop that finishes writes no marker to the conversation. A loop that raises is
 
 ### Concurrent Execution (default)
 
-Orders for multiple agents run in parallel on a thread pool sized by `max_workers` (`execute_orders`). Outputs are added to the conversation in order sequence once the orders that ran together have finished. An order whose task names another agent that also has an order in the same step waits for that agent, so it can read that agent's answer; the answer is added to the conversation before the waiting order runs. The director's prompt states this rule, so an order that reviews or combines other agents' work is expected to name each of them; an order that names no one runs without their output. The director's own turn is recorded as JSON of its plan and orders, without provider metadata.
+Orders for multiple agents run in parallel on a thread pool sized by `max_workers` (`execute_orders`). Outputs are added to the conversation in order sequence once the orders that ran together have finished. An order whose task names another agent that also has an order in the same step waits for that agent, so it can read that agent's answer; the answer is added to the conversation before the waiting order runs. The director's own turn is recorded as JSON of its plan and orders, without provider metadata.
 
 ```python
 orders = [
