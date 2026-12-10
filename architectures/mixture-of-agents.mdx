@@ -156,7 +156,7 @@ result = moa.run(
 )
 ```
 
-Each call starts a fresh conversation, and each worker runs on its layer's input without its earlier runs, so a reused mixture does not carry an earlier task into the next one. If the aggregator fails, `run()` raises its exception rather than returning it as the answer. A failing worker does not stop the run: its exception is recorded as that worker's answer.
+Each call starts a fresh conversation and resets every worker's memory, so a reused mixture does not carry an earlier task into the next one. If the aggregator fails, `run()` raises its exception rather than returning it as the answer. A failing worker does not stop the run: its exception is recorded as that worker's answer.
 
 ### batch_run()
 

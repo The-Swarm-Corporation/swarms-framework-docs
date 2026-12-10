@@ -157,7 +157,7 @@ Executes the complete mixture of agents workflow with multiple layers and aggreg
 - Whatever the aggregator raised. A failed aggregation is not returned as an answer, so wrap the call in a `try`/`except` if you need to recover. A failing worker does not raise: its exception is recorded as that worker's answer and the run continues
 
 **Workflow:**
-1. Starts a fresh conversation and adds the task. Each worker runs on its layer's input without its earlier runs, so a reused instance does not carry the previous task into the next one, and the workers' memory is left as it was
+1. Starts a fresh conversation and resets every worker agent's memory, so a reused instance does not carry the previous task into the next one, then adds the task
 2. For each layer:
    - Runs all agents concurrently. The first layer receives the task; later layers receive the original task plus the previous layer's answers, each prefixed with the agent's name, not the full transcript
    - Adds each agent's answer to the conversation. When `layers > 1` the speaker is labelled with the layer, for example `Research-Agent (layer 1/3)`
