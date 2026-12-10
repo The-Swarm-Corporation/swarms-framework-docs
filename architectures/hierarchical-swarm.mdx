@@ -173,7 +173,7 @@ Example output:
 </ParamField>
 
 <ParamField path="director_synthesis" type="bool" default="True">
-  After each successful loop, the director writes a report of the workers' results. Earlier loops get a progress report. The last loop's report closes the run and is the last message, so `output_type="final"` returns it. Set this to `False` to skip the reports.
+  After each successful loop, the director writes a report of the workers' results. Earlier loops get a progress report. The last loop's report closes the run and is the last message, so `output_type="final"` returns it. When a worker produced the answer the task asked for, the report gives that answer word for word, or says that the director changed it. Set this to `False` to skip the reports.
 </ParamField>
 
 <ParamField path="planning_enabled" type="bool" default="False">
