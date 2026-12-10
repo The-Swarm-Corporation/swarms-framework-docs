@@ -177,7 +177,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 **Workflow:**
 1. Starts a new conversation and clears every agent's delivery cursor, then adds the worker roster and the task, so each call starts clean. With a `channel`, the new conversation is first seeded with what the channel already holds
 2. Director distributes orders to agents (after an optional planning pass)
-3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another, and an order whose task names another ordered agent waits for that agent and reads its answer
+3. Agents execute tasks and report back to director. Different agents run in parallel; an agent given several orders in one step runs them one after another, and an order whose task names another ordered agent waits for that agent and reads its answer. A worker sees the user's task as well as its order, so each order ends with a line telling the worker to do only what the order asks
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`

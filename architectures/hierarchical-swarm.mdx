@@ -72,8 +72,9 @@ print(result)
 3. Director emits an OrderBatch:
    - orders: list of (agent_name, task) pairs
 4. The orders panel prints (print_on=True)
-5. Orders execute (parallel by default); failed workers are retried,
-   then reassigned by the director
+5. Orders execute (parallel by default), each ending with a line
+   telling the worker to do only that order; failed workers are
+   retried, then reassigned by the director
 6. Worker outputs are added to the shared conversation
 7. (Optional) Judge agent scores outputs, OR director feedback
 8. The director writes a report of the workers' results (on by
