@@ -234,7 +234,7 @@ Example output:
 </ParamField>
 
 <Note>
-  The swarm enforces `output_type="final"` on all configurable director and worker agents so only final responses pass between agents. The swarm-level `output_type` still determines the value returned from `run()`.
+  Only final answers pass between agents. The swarm sets `output_type="final"` on the director and on workers that keep no memory, such as a nested swarm. A worker `Agent` keeps its own `output_type`, and the swarm records its last message. The swarm-level `output_type` still determines the value returned from `run()`.
 </Note>
 
 ## Methods
