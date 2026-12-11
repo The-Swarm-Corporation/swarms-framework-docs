@@ -26,7 +26,7 @@ The topologies live in four modules. Every name below is exported from the top-l
 | Name | Topology | Call shape |
 |---|---|---|
 | `circular_swarm` | Ring. Every agent answers every task, in order, on one shared conversation | `circular_swarm(agents, tasks)` |
-| `grid_swarm` | Agents laid out in a √N×√N grid; one task per cell | `grid_swarm(agents, tasks)` |
+| `grid_swarm` | Each task goes to the next agent in turn, starting again from the first agent when the list runs out | `grid_swarm(agents, tasks)` |
 | `one_to_one`, `OneToOne` | Sender and receiver alternate for `max_loops` exchanges | `one_to_one(sender, receiver, task)` |
 | `broadcast`, `Broadcast` | One sender speaks, then every receiver replies in turn | `await broadcast(sender, agents, task)` |
 | `one_to_three`, `OneToThree` | One sender speaks, then exactly three receivers reply in turn | `one_to_three(sender, receivers, task)` |
@@ -44,7 +44,7 @@ pip install -U swarms
 Every call starts a fresh shared `Conversation` and returns its history. The topologies differ in what each agent reads.
 
 - **Reads the shared conversation:** every agent in `circular_swarm`, `one_to_one`, `broadcast` and `one_to_three`. The agent receives the conversation as typed chat turns: its own messages as `assistant` turns, everyone else's as `user` turns labelled with the speaker's name. Its final answer, not its whole transcript, is recorded under its `agent_name`.
-- **Gets only its task:** every agent in `grid_swarm`. These call `agent.run(task)` and record whatever it returns.
+- **Gets only its task:** every agent in `grid_swarm`. It calls `agent.run(task)` for each task and records whatever that returns.
 
 <Tip>
 `Agent.run` returns according to the agent's `output_type`, which defaults to `"str-all-except-first"` (the agent's whole conversation). For the "only its task" topologies, set `output_type="final"` on your agents if you want just the answer recorded.
@@ -96,7 +96,7 @@ def circular_swarm(
 
 ## grid_swarm()
 
-Places agents in a square grid of side `int(sqrt(len(agents)))` and assigns tasks to cells row by row. Each agent runs only its own task.
+Gives task `i` to `agents[i % len(agents)]`, in order, so every task runs once. With more tasks than agents, the agents take turns again from the first one. Each agent sees only the task it is given.
 
 ```python
 def grid_swarm(
@@ -106,11 +106,9 @@ def grid_swarm(
 ) -> Union[Dict[str, Any], List[str]]
 ```
 
-Best when `len(agents)` is a perfect square and `len(tasks)` matches the cell count. Agents beyond the square are idle, and tasks beyond the cell count are not processed.
+The list you pass is left unchanged. With the default `output_type`, the first message of the returned history holds every task.
 
-<Warning>
-`grid_swarm` pops tasks off the list you pass, so after the call it holds only the unprocessed tasks. Pass a copy (`tasks=list(my_tasks)`) if you need the original. It does not validate empty inputs.
-</Warning>
+**Raises:** `ValueError` if `agents` or `tasks` is empty.
 
 ## one_to_one()
 
@@ -497,7 +495,7 @@ More runnable scripts live in the swarms repo under [`examples/multi_agent/one_t
 | Pattern | When to use |
 |---|---|
 | `circular_swarm` | Each agent should see every task and the accumulating discussion |
-| `grid_swarm` | Tasks map cleanly to a 2D layout you already have |
+| `grid_swarm` | Independent tasks spread over a fixed set of agents, one agent per task |
 | `one_to_one`, `OneToOne` | Two-agent loops: writer and editor, generator and critic, proposer and judge |
 | `broadcast`, `Broadcast` | One message that many agents should react to, each seeing the replies before theirs |
 | `one_to_three`, `OneToThree` | The same, fixed to a panel of exactly three reviewers |

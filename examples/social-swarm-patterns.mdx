@@ -58,7 +58,7 @@ pip install -U swarms
   </Tab>
 
   <Tab title="Grid">
-    Agents in a square grid (list length should be a perfect square, e.g. 4 or 9):
+    Each task goes to the next agent in turn, starting again from the first agent when the list runs out:
 
     ```python
     from swarms import Agent, grid_swarm
