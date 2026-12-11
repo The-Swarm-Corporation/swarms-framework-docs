@@ -57,7 +57,7 @@ GroupChat(
 </ParamField>
 
 <ParamField path="agents" type="Optional[List[Agent]]" required>
-  Agents participating in the conversation. **At least two are required** for a meaningful discussion. Fewer than two raises `ValueError`.
+  Agents participating in the conversation. **At least two are required** for a meaningful discussion. Fewer than two raises `ValueError`. Each agent needs its own `agent_name`; two that share one raise `ValueError` at construction.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="20">

@@ -31,7 +31,7 @@ from swarms import MixtureOfAgents
 </ParamField>
 
 <ParamField path="agents" type="List[Agent]" default="None">
-  A list of reference agents to be used in the mixture. These agents will be executed in parallel layers. An empty list raises `ValueError`
+  A list of reference agents to be used in the mixture. These agents will be executed in parallel layers. An empty list raises `ValueError`, and so do two agents that share an `agent_name`, since each layer stores answers by name.
 </ParamField>
 
 <ParamField path="aggregator_agent" type="Agent" default="None">
@@ -90,6 +90,7 @@ Performs a reliability check on the Mixture of Agents class configuration.
 
 **Raises:**
 - `ValueError`: If no agents are provided
+- `ValueError`: If two agents share an `agent_name`
 - `ValueError`: If no aggregator system prompt is provided
 - `ValueError`: If no layers are specified
 
