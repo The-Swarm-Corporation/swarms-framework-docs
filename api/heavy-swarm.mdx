@@ -192,10 +192,10 @@ Executes the complete HeavySwarm orchestration flow with multi-loop functionalit
   The conversation history formatted according to `output_type` (default `"dict-all-except-first"`, which returns a `list` of message dicts covering the question-generation, agent, and synthesis output — excluding the initial task message — not just the synthesis agent's final string). Pass `output_type="str-all-except-first"` for a plain string, or `output_type="final"` / `"last"` to get only the last message's content.
 </ResponseField>
 
-**Raises:** the error from any phase that fails, so a failed run is never returned as an answer. Question generation that reports an `error` raises `RuntimeError("Error in question generation: ...")`; a failing synthesis agent or captain raises its own exception.
+**Raises:** the error from any phase that fails, so a failed run is never returned as an answer. Question generation that reports an `error` raises `RuntimeError("Error in question generation: ...")`; a loop in which every worker fails raises `RuntimeError("Every HeavySwarm worker failed. First error: ...")`; a failing synthesis agent or captain raises its own exception.
 
 <Note>
-  A single worker that raises does not stop the run. The error is logged, that worker's answer is missing from the conversation, and the other workers continue.
+  A worker that raises does not stop the run while another worker answers. The swarm logs the error when `verbose=True`, and the worker's turn in the conversation reads `[WORKER FAILED] <worker name> did not answer. Error: <error>. Its answer is missing from this synthesis.` The synthesis agent or captain receives that turn with the other workers' answers, and the other workers continue.
 </Note>
 
 **Workflow:**
@@ -204,7 +204,7 @@ Executes the complete HeavySwarm orchestration flow with multi-loop functionalit
 3. For subsequent loops: Give question generation the previous synthesis and the original task. Synthesis always gets the original task and reads the previous synthesis from the conversation
 4. Question generation: Generate specialized questions for the active variant's agents. When `img` is given, the decomposer sees the image too, so the questions refer to what it shows
 5. Parallel execution: Run the variant's specialized agents concurrently, each on its own question and the image
-6. Synthesis: The synthesis agent or captain receives the conversation as chat turns (the task, the generated questions and every worker's answer) and writes the final response
+6. Synthesis: The synthesis agent or captain receives the conversation as chat turns (the task, the generated questions, and every worker's answer or failure) and writes the final response
 7. Iteration: Repeat for max_loops, building upon previous results
 
 ---
