@@ -126,7 +126,7 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
 </ParamField>
 
 <ParamField path="agents" type="List[Agent]" required>
-  Participating agents. **At least two are required**; fewer raises `ValueError`. Every agent reads the same shared conversation.
+  Participating agents. **At least two are required**; fewer raises `ValueError`. Each agent needs its own `agent_name`; two that share one raise `ValueError` at construction. Every agent reads the same shared conversation.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="20">

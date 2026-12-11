@@ -100,7 +100,7 @@ After the last layer, the aggregator reads every labelled answer from every laye
 </ParamField>
 
 <ParamField path="agents" type="List[Agent]" required>
-  List of expert agents to run in parallel
+  List of expert agents to run in parallel. Each needs its own `agent_name`; two that share one raise `ValueError` at construction.
 </ParamField>
 
 <ParamField path="aggregator_agent" type="Agent" default="None">
