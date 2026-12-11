@@ -181,7 +181,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 4. Failed workers are retried up to `max_agent_retries`
 5. Exhausted workers are marked unavailable in shared context. An order that names an agent not in the swarm is not retried: it is recorded as `[UNKNOWN AGENT]` with the valid names and goes straight to reassignment
 6. Director reassigns failed tasks to healthy workers, up to `max_reassignment_attempts`
-7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the earlier results, feedback, and progress reports from its conversation history and is asked to refine or complete the work; the previous output is not resent
+7. Director evaluates results and issues new orders if needed (up to `max_loops`). Each later loop's director reads the workers' answers (and any `System` notes) from its conversation history; its own earlier orders, feedback, and progress reports are recorded under its own name and do not come back into its context. The director is asked to refine or complete the work; the previous output is not resent
 8. With `director_synthesis=True` (the default), the director writes a progress report after each successful loop except the last, and a closing report after the last successful loop. The closing report is the last message
 9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
