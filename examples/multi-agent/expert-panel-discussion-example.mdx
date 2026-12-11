@@ -1,10 +1,10 @@
 ---
 title: "ExpertPanelDiscussion Guide"
-description: "Run a moderated panel where experts answer the moderator in turn, and the moderator sums up and asks the next question each round"
+description: "Run a moderated panel where every expert answers the moderator, and the moderator sums up and asks the next question each round"
 icon: "microphone"
 ---
 
-`ExpertPanelDiscussion` runs a panel like one on a conference stage. A moderator agent opens each round with a question. Every expert answers it in turn. The moderator then sums up the answers and asks a follow-up question, which becomes the topic of the next round. You get back the full transcript.
+`ExpertPanelDiscussion` runs a panel like one on a conference stage. A moderator agent opens each round with a question. Every expert answers it. The moderator then sums up the answers and asks a follow-up question, which becomes the topic of the next round. You get back the full transcript.
 
 Use it when you want several specialist views on one topic, steered by a moderator who keeps the discussion moving.
 
@@ -73,16 +73,16 @@ Tell the moderator never to answer for the experts. Without that line, a model a
 
 ## 2. How a round works
 
-Before the first round, the panel briefs every agent. The moderator is told who is on the panel. Each expert is told its number, the other experts' names and the moderator's name. These briefing replies are not part of the transcript.
+Each agent's first prompt in round 1 opens with a short briefing. The moderator's names everyone on the panel. Each expert's gives its number, the other experts' names and the moderator's name.
 
-Then, in each round:
+In each round:
 
 1. The moderator gets `Round N: <topic>` and opens the round. The first round's topic is your task.
-2. Each expert, in list order, gets `Expert <name>, please respond to: <moderator's message>`. Experts do not see each other's answers from the same round.
+2. Every expert gets `Expert <name>, please respond to: <moderator's message>`, and the experts run at the same time. The prompt carries no other expert's answer from the same round, and the answers are recorded in list order. If an expert's call raises, `run` raises that error once the round's other experts finish.
 3. The moderator gets every expert's answer for the round, as one `name: answer` block per expert, and is asked to sum up and ask a follow-up question.
 4. That summary becomes the next round's topic.
 
-Each agent's final answer is what gets recorded and passed on, not its whole conversation. A run makes `1 + N + max_rounds * (N + 2)` agent calls for `N` experts, one after another. The panel in section 1 makes 9.
+Each agent's final answer is what gets recorded and passed on, not its whole conversation. A run makes `max_rounds * (N + 2)` agent calls for `N` experts, in three sequential steps per round: the moderator's opening, the experts together, then the moderator's summary. The panel in section 1 makes 5.
 
 ## 3. Read the transcript
 

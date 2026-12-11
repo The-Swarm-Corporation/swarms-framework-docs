@@ -143,13 +143,13 @@ print(transcript)
 
 ## ExpertPanelDiscussion
 
-Simulates an expert panel discussion with a moderator guiding the conversation. Before the first round, the moderator and each expert are briefed on the panel's participants. Each round, the moderator introduces the topic, every expert responds in turn to the moderator's message, and the moderator then synthesises the responses into a follow-up question that becomes the next round's topic.
+Simulates an expert panel discussion with a moderator guiding the conversation. Each agent's first prompt in round 1 opens with a short briefing on the panel's participants. Each round, the moderator introduces the topic, the experts respond to the moderator's message at the same time, and the moderator then synthesises the responses into a follow-up question that becomes the next round's topic.
 
-The moderator receives the round's expert replies as a labelled transcript, one `Expert_Name: reply` block per expert. A run makes `1 + N + max_rounds * (N + 2)` agent calls for `N` experts.
+The moderator receives the round's expert replies as a labelled transcript, one `Expert_Name: reply` block per expert, in list order. A run makes `max_rounds * (N + 2)` agent calls for `N` experts, in three sequential steps per round. If an expert's call raises, `run()` raises that error once the round's other experts finish.
 
-The panel records each agent's final reply and passes only that on, so the context does not grow with each agent's transcript. Each expert sees the moderator's message for the round, not the other experts' replies from the same round.
+The panel records each agent's final reply and passes only that on, so the context does not grow with each agent's transcript. Each expert's prompt carries the moderator's message for the round, not the other experts' replies from the same round. Experts that share a `channel` run at the same time, so a reply posted there may or may not reach another expert in the same round.
 
-The panel does not reset its agents. The briefings and every round stay in each agent's memory, so running the same panel again continues from the previous discussion. Call `agent.reset()` on the moderator and every expert, or build new agents, for a fresh panel.
+The panel does not reset its agents. Every round stays in each agent's memory, so running the same panel again continues from the previous discussion. Call `agent.reset()` on the moderator and every expert, or build new agents, for a fresh panel.
 
 ### Attributes
 
