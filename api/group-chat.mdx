@@ -85,7 +85,7 @@ GroupChat(
 </ParamField>
 
 <ParamField path="auto_equip" type="bool" default="True">
-  When `True` (default), the `RESPOND_TOOL` schema is automatically injected into any agent that does not already carry it, and that agent's LLM client is rebuilt so the forced tool call works. Set to `False` only if you equip every agent with `RESPOND_TOOL` yourself.
+  When `True` (default), the `RESPOND_TOOL` schema is automatically injected into any agent that does not already carry it, and into that agent's LiteLLM client when the client's own tool list lacks it. The client is not rebuilt, so an `llm` you passed in keeps its model, endpoint and key. Set to `False` only if you equip every agent with `RESPOND_TOOL` yourself.
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
