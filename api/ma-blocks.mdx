@@ -14,8 +14,9 @@ icon: "cubes"
 | `run_agent` | Run a single agent with argument validation and error wrapping |
 | `find_agent_by_name` | Look up an agent by `.agent_name` in a list |
 | `return_all_agent_names` | Return every agent's `.agent_name` |
+| `check_duplicate_agent_names` | Raise `ValueError` when two agents in a list share a name |
 
-`aggregate`, `run_agent`, and `find_agent_by_name` are exported from the top-level `swarms` package. The rest must be imported from `swarms.structs.ma_blocks`.
+`aggregate`, `run_agent`, and `find_agent_by_name` are exported from the top-level `swarms` package. The rest must be imported from `swarms.structs.ma_blocks`, except `check_duplicate_agent_names`, which lives in `swarms.structs.ma_utils`.
 
 Reach for these when you want quick composability — a function call instead of `ConcurrentWorkflow(...).run(...)`.
 
@@ -143,6 +144,46 @@ def return_all_agent_names(
 **Returns:** `List[str]` — `agent.agent_name` for every agent, in order.
 
 **Import:** not exported from top-level `swarms` — use `from swarms.structs.ma_blocks import return_all_agent_names`.
+
+## check_duplicate_agent_names()
+
+Raise `ValueError` when two agents in a list share a name. This is the one check the multi-agent structures use to reject a roster with a repeated name.
+
+```python
+def check_duplicate_agent_names(
+    agents: List[Any],
+    allow_repeats: bool = False,
+) -> None
+```
+
+<ParamField path="agents" type="List[Any]" required>
+  The agents to check. An agent's name is its `.agent_name`, or its `.name` when it has no `.agent_name`, as for a nested swarm. A string is taken as the name itself, and an entry with no name is skipped.
+</ParamField>
+
+<ParamField path="allow_repeats" type="bool" default="False">
+  Accept the same object listed more than once. Two different objects with one name still raise `ValueError`.
+</ParamField>
+
+**Returns:** `None`.
+
+**Raises:** `ValueError` when two entries share a name, with the message `Duplicate agent name 'X': give each agent its own agent_name.`
+
+```python
+from swarms import Agent
+from swarms.structs.ma_utils import check_duplicate_agent_names
+
+writer = Agent(agent_name="Writer", model_name="gpt-5.4")
+
+# Passes: the same agent listed twice
+check_duplicate_agent_names([writer, writer], allow_repeats=True)
+
+# Raises ValueError: Duplicate agent name 'Writer'
+check_duplicate_agent_names(
+    [writer, Agent(agent_name="Writer", model_name="gpt-5.4")]
+)
+```
+
+**Import:** not exported from top-level `swarms` — use `from swarms.structs.ma_utils import check_duplicate_agent_names`.
 
 ## Usage Examples
 
