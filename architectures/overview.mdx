@@ -41,6 +41,7 @@ These reach a decision rather than producing a pipeline result. Each has an API 
 | [Planner Worker Swarm](/api/planner-worker-swarm) | Planner emits a dependency-aware queue, workers claim tasks | Parallelizable work with dependencies |
 | [Planner Generator Evaluator](/api/planner-generator-evaluator) | Plan → generate → evaluate per step, with retries | Work that must pass a per-step contract |
 | [HHCS](/api/hhcs) | Router dispatches to a list of `SwarmRouter` clusters | Routing across whole swarms, not agents |
+| [Long Agent Swarm](/api/long-agent-swarm) | Leader questions one member per chunk of a long context | Questions about a text too long for one context window |
 
 ### Distribution and Batching
 
