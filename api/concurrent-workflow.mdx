@@ -133,7 +133,7 @@ Each call starts with a fresh conversation and calls `reset()` on every `Agent`,
 
 Execute workflow on multiple tasks sequentially, running every agent concurrently on each task.
 
-Every task runs in its own conversation, so each result holds only that task's messages. The workflow's own `conversation` is restored afterwards and is left untouched by the batch.
+Every task starts on an emptied conversation, so each result holds only that task's messages. The workflow's own `conversation` history is put back afterwards, as it was before the batch.
 
 <ParamField path="tasks" type="List[str]" required>
   List of tasks to be executed

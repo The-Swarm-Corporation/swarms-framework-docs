@@ -278,6 +278,7 @@ In the current release `plan()` uses the lead that `run()` creates, so calling i
 | Attribute | Type | Contents |
 |---|---|---|
 | `last_plan` | `WorkflowPlan` | The plan that ran |
+| `conversation` | `Conversation` | The last run's transcript: the task, the plan, each step's output and the answer. Emptied at the start of every run |
 | `last_run` | `dict` | `task`, `outputs` (every step's output by id), `failures`, `agent_count` (workers started, retries excluded), `agents` (every agent instance used, the lead included), `answer` and `usage` |
 | `usage` | `dict` | Provider token counts summed over the lead and every worker of the last run: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `total_tokens` |
 
