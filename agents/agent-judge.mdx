@@ -52,7 +52,7 @@ graph TD
 | `return_score` | `bool` | `False` | Make `run()` return a 0 or 1 keyword reward instead of the conversation |
 | `*args`, `**kwargs` | | | Extra `Agent` arguments applied to the internal agent |
 
-The constructor raises `ValueError` when `max_loops` is `0` or `None`, or when `model_name` is `None`.
+The constructor raises `ValueError` when `max_loops` is less than `1` or `None`, or when `model_name` is `None`.
 
 ## Methods
 

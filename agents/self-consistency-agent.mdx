@@ -26,7 +26,7 @@ Based on the research paper: [Self-Consistency Improves Chain of Thought Reasoni
 | `preset_agents` | `bool` | `True` | Vote with the built-in majority voting agent. Set it to `False` to vote with `aggregator_agent` instead |
 | `**kwargs` | | | Extra `Agent` arguments applied to every sample's reasoning agent |
 
-The constructor raises `ValueError` when `num_samples` is `0`, when you pass `aggregator_agent` while `preset_agents` is `True`, or when `preset_agents` is `False` and `aggregator_agent` is not set.
+The constructor raises `ValueError` when `num_samples` is less than `1`, when you pass `aggregator_agent` while `preset_agents` is `True`, or when `preset_agents` is `False` and `aggregator_agent` is not set.
 
 Each sample runs one loop. To change that, pass an `Agent` argument through `**kwargs`, such as `max_loops=3`.
 
