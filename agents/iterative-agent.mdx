@@ -43,7 +43,7 @@ graph TD
 |-----------|------|---------|-------------|
 | `agent_name` | `str` | `"General-Reasoning-Agent"` | Name of the internal reasoning agent |
 | `description` | `str` | `"A reasoning agent that can answer questions and help with tasks."` | Stored on the instance; not passed to the internal agent |
-| `agent` | `Agent` | `None` | Reserved for a Swarms agent instance; the constructor always builds and assigns its own internal `Agent` regardless of this value |
+| `agent` | `Agent` | `None` | The agent that runs every step. When you pass one, `agent_name`, `system_prompt` and `model_name` are not used. Build it with `output_type="final"`, since each step reads the agent's return value as that step's reply. Each `run()` resets its memory. When `None`, the constructor builds an internal `Agent` from `agent_name`, `system_prompt` and `model_name` |
 | `max_loops` | `int` | `5` | Number of simulate, reflect and select iterations in `run()` |
 | `system_prompt` | `str` | `GENERAL_REASONING_AGENT_SYS_PROMPT` | The system prompt for the internal agent. The default tells the model not to include finance-related content, so pass your own prompt for finance tasks |
 | `model_name` | `str` | `"gpt-5.4"` | The underlying language model used by the internal agent |
