@@ -250,7 +250,7 @@ A2AClient(
 )
 ```
 
-The constructor fetches the agent card from `url` + `card_path` right away, so the remote server must be running when you build the client.
+The constructor fetches the agent card from `url` + `card_path` right away, so the remote server must be running when you build the client. If the fetch fails, or the card advertises no matching JSON-RPC interface, the client closes its HTTP pool before the error propagates.
 
 <ParamField path="url" type="str" required>
   The remote agent's base URL, such as `http://127.0.0.1:8000`. A trailing slash is ignored.
@@ -298,6 +298,15 @@ The constructor fetches the agent card from `url` + `card_path` right away, so t
 | `url` | `str` | The JSON-RPC endpoint from the card, the first `JSONRPC` interface with a matching version |
 | `version` | `str` | The A2A version in use |
 | `client` | `httpx.Client` | The HTTP client, with the headers and timeout set |
+
+### Lifecycle
+
+| Call | What it does |
+|---|---|
+| `client.close()` | Releases the underlying HTTP connection pool |
+| `with A2AClient(...) as client:` | `close()` on exit |
+
+A client that is used and dropped without `close()` leaks its pool, so prefer the `with` block for scripts and short-lived workers. Long-lived services can call `close()` when the remote agent is retired.
 
 ### run()
 
