@@ -75,7 +75,7 @@ module.
 ### The respond protocol
 
 The central design problem is making a *speaking decision* machine-readable.
-`GroupChat` forces every agent to emit a structured decision through a
+`GroupChat` asks every agent to emit a structured decision through a
 function-calling schema, `RESPOND_TOOL`:
 
 ```python
@@ -100,8 +100,8 @@ RESPOND_TOOL = {
 ```
 
 The agent returns a pair — a **score** in `[0, 1]` for how much it wants to
-speak, and the **message** it would post. Forcing a function call rather than
-parsing prose guarantees a typed payload, separates the *decision* (score)
+speak, and the **message** it would post. Asking for a function call rather than
+parsing prose gives a typed payload, separates the *decision* (score)
 from the *content* (message), and gives the model a low-friction way to
 abstain by returning an empty string.
 
@@ -565,7 +565,7 @@ if __name__ == "__main__":
 ### What to expect when you run it
 
 The seed task is posted as `User`. Every turn, all four agents privately bid
-through the forced `respond` call; `_select_speaker` picks the single highest
+through the `respond` call; `_select_speaker` picks the single highest
 recency-adjusted bidder above `0.6` and posts only that reply, which then
 becomes the "latest message" the next turn's bids are formed around. Because
 the decide prompt asks for calibrated scores that are not inflated to keep the

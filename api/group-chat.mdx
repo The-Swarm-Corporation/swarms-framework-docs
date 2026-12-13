@@ -8,7 +8,7 @@ icon: "comments"
 
 `GroupChat` runs a **turn-based, self-selecting** conversation. There is no fixed speaking order and no speaker-selection function, but exactly **one agent speaks per turn**.
 
-Each turn, every agent is asked concurrently (via a forced `respond(score, message)` function call) how strongly it wants to speak, on a `0..1` scale, together with the reply it would give. The single highest bidder whose score — after a recency adjustment — clears `threshold` takes the floor; only that agent's reply is posted to the shared conversation, and every other bid from that turn is discarded. A `recency_penalty` is subtracted from the score of any agent that spoke within the last `recency_window` turns, so the floor rotates around the room instead of one agent monologuing.
+Each turn, every agent is asked concurrently (via a `respond(score, message)` function call) how strongly it wants to speak, on a `0..1` scale, together with the reply it would give. The single highest bidder whose score — after a recency adjustment — clears `threshold` takes the floor; only that agent's reply is posted to the shared conversation, and every other bid from that turn is discarded. A `recency_penalty` is subtracted from the score of any agent that spoke within the last `recency_window` turns, so the floor rotates around the room instead of one agent monologuing.
 
 The chat ends when either:
 
@@ -85,7 +85,7 @@ GroupChat(
 </ParamField>
 
 <ParamField path="auto_equip" type="bool" default="True">
-  When `True` (default), the `RESPOND_TOOL` schema is automatically injected into any agent that does not already carry it, and that agent's LLM client is rebuilt so the forced tool call works. Set to `False` only if you equip every agent with `RESPOND_TOOL` yourself.
+  When `True` (default), the `RESPOND_TOOL` schema is automatically injected into any agent that does not already carry it, and that agent's LLM client is rebuilt so it can make the tool call. Set to `False` only if you equip every agent with `RESPOND_TOOL` yourself.
 </ParamField>
 
 <ParamField path="channel" type="CommsChannel" default="None">
@@ -112,7 +112,7 @@ agent = Agent(
 )
 ```
 
-`RESPOND_TOOL` forces a call to `respond(score, message)`:
+`RESPOND_TOOL` asks for a call to `respond(score, message)`. The request is sent with `tool_choice="auto"`, so an agent that answers in prose instead counts as a bid of `0` and stays silent that turn:
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -267,7 +267,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 ## How It Works
 
 1. **Seed** — a new conversation is started, seeded with the channel's messages when `channel` is set, and the user task is posted as the first message.
-2. **Bid** — each turn, every agent is run concurrently (via `asyncio.gather` + `asyncio.to_thread` on a thread pool sized to the number of agents, so every bid runs at once and one slow model call never stalls the turn) and forced through the `respond` tool to return a `(score, message)` bid. Each agent receives the shared conversation as typed turns plus the decision prompt described in [How agents decide](#how-agents-decide).
+2. **Bid** — each turn, every agent is run concurrently (via `asyncio.gather` + `asyncio.to_thread` on a thread pool sized to the number of agents, so every bid runs at once and one slow model call never stalls the turn) and asked to return a `(score, message)` bid through the `respond` tool. Each agent receives the shared conversation as typed turns plus the decision prompt described in [How agents decide](#how-agents-decide).
 3. **Select** — the highest bid wins, after subtracting `recency_penalty` from any agent that spoke within the last `recency_window` turns. Bids with an empty message never win (unless `score_only_bids=True`), and the turn ends with no winner if no adjusted score clears `threshold`.
 4. **Post** — only the winning agent's reply is appended to the shared conversation; every other bid from that turn is discarded. All agents see the new message as context on the next turn.
 5. **Stop** — the chat ends when `max_loops` messages have been posted, or a turn passes with no bid clearing `threshold` (a conversational lull), and the formatted transcript is returned.
