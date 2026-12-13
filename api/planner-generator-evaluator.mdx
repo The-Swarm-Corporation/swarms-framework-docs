@@ -176,7 +176,7 @@ After `run()` completes, access `harness.last_result` for structured metadata:
 | `step_logs` | `List[Dict]` | Per-step metadata (contract, scores, retries) |
 | `total_duration` | `float` | Wall-clock time in seconds |
 | `total_steps_completed` | `int` | Number of steps that passed evaluation |
-| `total_retries` | `int` | Failed evaluations across all steps, including the last failure on a step that runs out of retries. So a step's `retries` in `step_logs` can be one more than `max_retries_per_step` |
+| `total_retries` | `int` | Retries that ran across all steps, not counting each step's first attempt. A step's `retries` in `step_logs` is never more than `max_retries_per_step` |
 
 ### batched_run()
 
