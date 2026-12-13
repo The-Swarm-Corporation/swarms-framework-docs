@@ -74,7 +74,7 @@ graph TD
 3. The model selects the most promising of the resulting paths, which become the next iteration's paths.
 4. After the last iteration, the model synthesizes a solution from the selected paths and every path seen before.
 
-Every step goes through one internal `Agent` and appends its reply to `agent.conversation`. The conversation holds the model's replies but not the task. It is not cleared between calls, so a second `run()` returns the first run's messages too.
+Each `run()` starts a new `agent.conversation` whose first message is the task, as a `User` turn, and clears the internal `Agent`'s memory, so a second `run()` returns only its own messages and sends the model nothing from the first. Every step goes through that internal agent and appends its reply to the conversation. `usage` is kept and keeps growing across runs.
 
 <Warning>
 The model call count grows with the number of paths: each iteration makes one simulation call per path, plus a reflection and a revision call for each path below 0.7. A reply with many lines produces many paths, so start with a small `max_loops`.
