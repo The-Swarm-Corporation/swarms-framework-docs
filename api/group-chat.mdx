@@ -57,7 +57,7 @@ GroupChat(
 </ParamField>
 
 <ParamField path="agents" type="Optional[List[Agent]]" required>
-  Agents participating in the conversation. **At least two are required** for a meaningful discussion. Fewer than two raises `ValueError`. Each agent needs its own `agent_name`; two that share one raise `ValueError` at construction.
+  Agents participating in the conversation. **At least two are required** for a meaningful discussion. Fewer than two raises `ValueError`. Each agent needs its own `agent_name`, because an agent reads any post under its name as its own. Two that share one raise `ValueError` at construction. An `Agent` built without `agent_name` is named `swarm-worker-01`, so two unnamed agents collide.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="20">
