@@ -12,7 +12,7 @@ description: Learn how to run a turn-based, self-selecting agent groupchat for d
 ## How Group Chat Works
 
 1. **Seed**: the task is posted to the shared conversation as the first message.
-2. **Bidding**: each turn, every agent is asked concurrently (through a forced `respond(score, message)` tool call) how much it wants to speak on a `0..1` scale, along with the reply it would give.
+2. **Bidding**: each turn, every agent is asked concurrently (through a `respond(score, message)` tool call) how much it wants to speak on a `0..1` scale, along with the reply it would give.
 3. **Recency penalty**: agents that spoke within the last `recency_window` turns have `recency_penalty` subtracted from their score.
 4. **One speaker**: the highest adjusted bid that carries a non-empty reply and exceeds `threshold` wins the turn. Only that reply is posted.
 5. **Stop condition**: the chat ends at the first lull (a turn where no agent clears `threshold`), or once `max_loops` total messages have been posted.
