@@ -323,6 +323,7 @@ def export_and_count_categories(self) -> Dict[str, int]
 | `import_conversation(filename)` | Calls `load_from_json(filename)`. Raises `ValueError` for a name that doesn't end in `.json`, since `export_conversation` writes those as text |
 | `count_messages_by_role()` | Dict of message counts keyed by role. `system`, `user`, `assistant`, and `function` are always present; roles are case-sensitive |
 | `clear()` | Empty the conversation history |
+| `reset()` | Empty the history, then seed it again as at construction: the system prompt, the rules, the `MEMORY.md` preamble and the channel's messages. Nothing is posted to the channel. Rows passed as `messages` or loaded from a file are not restored |
 | `Conversation.load_conversation(name, conversations_dir=None, load_filepath=None)` | Classmethod. With `load_filepath`, loads that file. Otherwise looks for `<name>.json`, `.yaml`, `.yml`, then `<name>` in the directory, and returns a conversation built with `name` if none is found |
 | `Conversation.list_conversations(conversations_dir=None)` | Classmethod: `{id, name, created_at, filepath}` for each JSON file with a `metadata` wrapper, newest first |
 | `Conversation.list_cached_conversations(conversations_dir=None)` | Classmethod: sorted file names (without extension) of every `.json`, `.yaml`, and `.yml` file in the directory |

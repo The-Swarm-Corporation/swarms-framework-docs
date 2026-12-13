@@ -82,7 +82,7 @@ Then, in each round:
 3. The moderator gets every expert's answer for the round, as one `name: answer` block per expert, and is asked to sum up and ask a follow-up question.
 4. That summary becomes the next round's topic.
 
-Each agent's final answer is what gets recorded and passed on, not its whole conversation. A run makes `1 + N + max_rounds * (N + 2)` agent calls for `N` experts, one after another. The panel in section 1 makes 9.
+Each agent's final answer is what gets recorded and passed on, not its whole conversation. The last run's transcript also stays on `panel.conversation` until the next run empties it. A run makes `1 + N + max_rounds * (N + 2)` agent calls for `N` experts, one after another. The panel in section 1 makes 9.
 
 ## 3. Read the transcript
 
