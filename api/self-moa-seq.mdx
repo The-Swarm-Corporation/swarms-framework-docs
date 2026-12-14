@@ -125,13 +125,21 @@ Every `run()` resets the metrics, so `total_samples_generated`, `total_aggregati
 
 ### to_dict()
 
-Inherited from `SerializableMixin`. Serializes the instance's `__dict__` into a JSON-friendly dictionary (callables are represented by name/docstring, nested objects with their own `to_dict()` are recursed into, non-serializable values are stringified).
+Inherited from `SerializableMixin`. Serializes the instance's `__dict__` into a JSON-friendly dictionary. An attribute with its own `to_dict()` is serialized through it, even when it is also callable, so the `proposer` and `aggregator` entries hold each agent's own dictionary. Other callables are represented by name and docstring, and non-serializable values are stringified.
 
 ```python
 def to_dict(self) -> Dict[str, Any]
 ```
 
 **Returns:** A dictionary representation of the instance's attributes
+
+```python
+from swarms import SelfMoASeq
+
+seq = SelfMoASeq(num_samples=3, verbose=False)
+state = seq.to_dict()
+print(state["aggregator"]["agent_name"])  # SelfMoASeq-Aggregator
+```
 
 ### Internal Methods
 
