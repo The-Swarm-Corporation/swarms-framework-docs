@@ -47,7 +47,7 @@ pip install -U swarms
 </ParamField>
 
 <ParamField path="reserved_slots" type="int" default="3">
-  Slots held back from each window. Each aggregation step takes `window_size - reserved_slots` new samples and prepends the current best output. Must be less than `window_size`.
+  Slots held back from each window. Each aggregation step takes `window_size - reserved_slots` new samples, and the prompt carries the current best output once, above them, as `best_so_far`. Must be less than `window_size`.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="10">
@@ -186,7 +186,7 @@ def _aggregate_window(self, task: str, window_samples: List[str], best_so_far: O
 
 **Parameters:**
 - `task` (str): The original task string
-- `window_samples` (List[str]): Current window, typically `[best_output] + current_window`
+- `window_samples` (List[str]): The new samples in this window. The current best output goes in `best_so_far`, not here
 - `best_so_far` (Optional[str]): Current best aggregation to bias the synthesizer
 
 **Returns:** The synthesized output for this window
