@@ -211,7 +211,7 @@ Display real-time dashboard showing agent status and outputs.
 | `description` | str | Description of the workflow's purpose |
 | `agents` | List[Union[Agent, Callable]] | List of agents to execute concurrently |
 | `agent_statuses` | dict | Status (`"pending"`, `"running"`, `"completed"`, `"error"`) and output of each agent, updated in dashboard mode |
-| `conversation` | Conversation | The latest run's conversation; replaced at the start of every `run()` |
+| `conversation` | Conversation | The latest run's conversation; reset at the start of every `run()` |
 | `on_error` | str | Failure policy, `"store"` or `"raise"` |
 | `max_workers` | Optional[int] | Most agents running at once |
 | `workspace` | WorkspaceManager | Owns the autosave directory |

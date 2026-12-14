@@ -204,7 +204,7 @@ agent = TreeOfThoughts(
 answer = agent.run(task)
 ```
 
-`run` takes the task as a string, searches, writes the answer, and returns the conversation formatted by `output_type`: the answer string for the default `"final"`. The conversation holds the task, the reasoning path, and the answer. Each call replaces `last_result` and `conversation`.
+`run` takes the task as a string, searches, writes the answer, and returns the conversation formatted by `output_type`: the answer string for the default `"final"`. The conversation holds the task, the reasoning path, and the answer. Each call replaces `last_result` and empties `conversation`.
 
 It raises `ValueError` if `task` is empty, and `RuntimeError` if the search found no solution and the final answer call also failed, so there is no answer to return. If the final answer call fails after a solution was found, the answer is the solution step itself.
 
