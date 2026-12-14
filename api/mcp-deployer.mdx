@@ -543,7 +543,7 @@ Builds an `MCPDeployer` from `target` and the same keyword arguments, then calls
 | Raised | When |
 |---|---|
 | `ValueError("MCPDeployer needs a target to serve.")` | `targets` is `None` |
-| `StopIteration` | `targets` is an empty list or dict |
+| `ValueError("MCPDeployer needs at least one target.")` | `targets` is an empty list, tuple or dict |
 | `ValueError` | `transport` is not `streamable-http`, `sse`, or `stdio` |
 | `ValueError("No auth configured. ...")` | No keys, `auth`, or `token_verifier`, and `allow_anonymous` is `False`. This applies to `stdio` too |
 | `ValueError` | A target is neither callable nor has a `run()` method |
