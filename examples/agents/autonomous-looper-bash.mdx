@@ -14,7 +14,7 @@ Use the **`run_bash`** tool so an autonomous agent can run shell commands on the
 
 ## Enable the tool
 
-Include `"run_bash"` in `selected_tools` when creating the agent:
+`run_bash` is off by default. Include `"run_bash"` in `selected_tools` when creating the agent, or pass `selected_tools="all"`:
 
 ```python
 from swarms import Agent
@@ -65,7 +65,7 @@ Commands run in the Python process's current working directory, not the agent wo
 - **Searches**: for finding files or matching text, the `glob` and `grep` tools are preferred over `find` and `grep` through bash.
 
 <Warning>
-  The blocklist is a guard, not a sandbox. The command runs with your process's permissions. Run untrusted tasks in a container or a throwaway working directory.
+  The blocklist is a best-effort guard against mistakes, not a sandbox: a command written another way can get past it. The command runs with your process's permissions. Turn `run_bash` on only for tasks you trust, and run untrusted tasks in a container or a throwaway working directory.
 </Warning>
 
 ## Example file

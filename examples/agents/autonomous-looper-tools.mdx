@@ -13,7 +13,7 @@ When an agent is set to `max_loops="auto"`, it enters autonomous loop mode where
 2. Execute each subtask using available tools
 3. Generate a comprehensive summary when complete
 
-The `selected_tools` parameter gives you fine-grained control over which built-in tools the agent can use during this autonomous execution. By default, all tools are enabled (`selected_tools="all"`). For how the loop itself works, see [Autonomous Mode](/agents/autonomous-mode).
+The `selected_tools` parameter gives you fine-grained control over which built-in tools the agent can use during this autonomous execution. By default (`selected_tools=None`), every built-in tool except `run_bash` is enabled; pass `"all"` to enable `run_bash` too. For how the loop itself works, see [Autonomous Mode](/agents/autonomous-mode).
 
 ## Available Tools
 
@@ -239,7 +239,7 @@ See [Run Bash Tool Tutorial](/examples/agents/autonomous-looper-bash) for a step
 
 ## Notes
 
-- `selected_tools` defaults to `"all"`, which enables all built-in tools except `think`, which also needs `think_tool=True`
+- `selected_tools` defaults to `None`, which enables every built-in tool except `run_bash`. `"all"` enables `run_bash` as well. In both cases `think` also needs `think_tool=True`
 - When set to a list, the agent will only have access to the built-in tools you specify
 - The filter covers built-in tools only: your own `tools`, MCP tools and `handoff_task` are added regardless
 - Tool handlers are automatically filtered based on your configuration
