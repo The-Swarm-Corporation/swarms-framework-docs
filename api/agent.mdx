@@ -432,8 +432,8 @@ Each collaborator is independently documented. Reach for it directly when you wa
   On each run the agent selects the skills whose descriptions match the task and sends them with every LLM call: as a system message when the call carries a message list, otherwise in front of the task text. `system_prompt` is not modified. See [Skills helpers](#skills-helpers).
 </ParamField>
 
-<ParamField path="selected_tools" type="Optional[Union[str, List[str]]]" default="all">
-  Tools to enable for the autonomous looper when `max_loops="auto"`. Use `"all"`, or a list of tool names — the list filters the **entire** loop tool set, control-flow tools included, so include `create_plan` and `complete_task` unless you intend to remove them. `get_autonomous_loop_tool_names()` from `swarms.structs.autonomous_loop_utils` returns every valid name.
+<ParamField path="selected_tools" type="Optional[Union[str, List[str]]]" default="None">
+  Tools to enable for the autonomous looper when `max_loops="auto"`. `None` enables every built-in tool except `run_bash`, which executes shell commands and so is enabled only when you ask for it. Use `"all"` to enable every tool, `run_bash` included, or a list of tool names — the list filters the **entire** loop tool set, control-flow tools included, so include `create_plan` and `complete_task` unless you intend to remove them. `get_autonomous_loop_tool_names()` from `swarms.structs.autonomous_loop_utils` returns every valid name.
 </ParamField>
 
 <ParamField path="think_tool" type="bool" default="False">
@@ -1529,10 +1529,10 @@ Your own `tools`, MCP tools, and the `handoff_task` tool (when `handoffs` is set
 
 **Output caps.** `read_file`, `run_bash`, `grep`, and `glob` cap their output at a quarter of `context_length` tokens (4,096 tokens when there is no context length), counted with the model's tokenizer. A truncated result ends with a note giving how many tokens were kept out of the total, so the model can narrow its query.
 
-**Bash guardrails.** `run_bash` refuses commands that match a blocklist of dangerous patterns (recursive deletes, piping into a shell, `sudo`, raw disk writes, and similar). Commands over 512 characters are refused too. When an over-length command carries a heredoc or redirect, the refusal tells the model to write the file with `create_file` or `update_file` instead.
+**Bash guardrails.** `run_bash` is offered only when `selected_tools` is `"all"` or names it. It refuses commands that match a blocklist of dangerous patterns (recursive deletes, piping into a shell, `sudo`, raw disk writes, and similar). The blocklist is best effort, not a security boundary, so turn `run_bash` on only for tasks you trust. Commands over 512 characters are refused too. When an over-length command carries a heredoc or redirect, the refusal tells the model to write the file with `create_file` or `update_file` instead.
 
 <Warning>
-  `selected_tools` filters this entire list, including the control-flow tools. A list that omits `create_plan` leaves the model unable to plan, and one that omits `subtask_done` leaves it unable to close a subtask, so each subtask ends only when it runs out of `max_subtask_loops`. Omitting `complete_task` is safe: the agent writes the final summary itself. Include the tools you need, or leave `selected_tools="all"`.
+  `selected_tools` filters this entire list, including the control-flow tools. A list that omits `create_plan` leaves the model unable to plan, and one that omits `subtask_done` leaves it unable to close a subtask, so each subtask ends only when it runs out of `max_subtask_loops`. Omitting `complete_task` is safe: the agent writes the final summary itself. Include the tools you need, or leave `selected_tools` unset.
 </Warning>
 
 <Note>

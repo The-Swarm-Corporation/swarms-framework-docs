@@ -127,13 +127,15 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 | --- | --- | --- |
 | `run_bash` | Runs a shell command and returns its exit code, stdout and stderr. Output is capped | `command`, `timeout_seconds` (default `60`) |
 
+`run_bash` is off by default. Turn it on with `selected_tools="all"` or by naming `"run_bash"` in the list (see [Choose tools with selected_tools](#choose-tools-with-selected-tools)).
+
 `run_bash` runs in the Python process's current working directory, not the agent workspace. Before running, it checks each command:
 
 - Commands longer than 512 characters are refused. When the command contains a heredoc or a redirect, the refusal tells the model to write the content with `create_file` or `update_file` instead.
 - Commands that match a blocklist are refused. The blocklist covers recursive `rm`, piping into a shell or interpreter, raw disk writes (including `> /dev/null`), `sudo` and other privilege changes, shutdown and reboot, reading `/etc/passwd`-style files, `curl -d` and similar exfiltration, `printenv`, and redirects into system folders such as `/etc` and `/usr`.
 
 <Warning>
-  The blocklist is a guard, not a sandbox. File tools accept absolute paths and `run_bash` runs with your process's permissions. Run untrusted tasks in a container or a throwaway working directory, or leave `run_bash` and `delete_file` out of `selected_tools`.
+  The blocklist is a best-effort guard against mistakes, not a sandbox: a command written another way can get past it. File tools accept absolute paths and `run_bash` runs with your process's permissions. Turn `run_bash` on only for tasks you trust, run untrusted tasks in a container or a throwaway working directory, and leave `delete_file` out of `selected_tools` when the agent should not delete files.
 </Warning>
 
 ### Sub-agents
@@ -156,7 +158,7 @@ A sub-agent uses the parent's `model_name` and gets the parent's `tools`. It run
 
 ## Choose tools with selected_tools
 
-`selected_tools="all"` (the default) offers every built-in tool. Pass a list to keep only the ones you name. The filter applies to built-in tools only. Your own `tools`, MCP tools and `handoff_task` are added regardless.
+By default (`selected_tools=None`) the agent gets every built-in tool except `run_bash`. Pass `"all"` to add `run_bash`, or a list to keep only the ones you name. The filter applies to built-in tools only. Your own `tools`, MCP tools and `handoff_task` are added regardless.
 
 ```python
 from swarms import Agent

@@ -38,7 +38,7 @@ agent = Agent(
 )
 ```
 
-`max_loops="auto"` runs the agent through three phases — plan, execute, summary — looping until it decides the task is done. `selected_tools="all"` (the default) exposes every tool the autonomous looper has access to (bash, file ops, etc.). `streaming_on=True` is what makes the model stream, so the TTS callback receives tokens.
+`max_loops="auto"` runs the agent through three phases — plan, execute, summary — looping until it decides the task is done. `selected_tools="all"` exposes every tool the autonomous looper has, including `run_bash`, which the default leaves out. `streaming_on=True` is what makes the model stream, so the TTS callback receives tokens.
 
 ## Step 3: Wire up the streaming TTS callback
 
