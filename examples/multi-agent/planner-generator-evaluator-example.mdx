@@ -114,7 +114,7 @@ for step in strict.last_result.step_logs:
             print(f"  {criterion}: {score} (needs {threshold})")
 ```
 
-The summary reads like `PGE Harness completed: 0/2 steps passed, 6 total retries, 98.6s elapsed. Shared state: ...`. In that run, the `gpt-5.4` evaluator held both steps to its thresholds. Step 1 failed on `worked example correctness` (2.0, needs 8.0), fixed it on the retry, then fell short on `brevity and focus` (6.0 and 4.0, needs 7.0). After its retries ran out, the harness moved on. A step that fails every attempt is logged with `passed=False`, and the run still completes.
+The summary reads like `PGE Harness completed: 0/2 steps passed, 4 total retries, 98.6s elapsed. Shared state: ...`. In that run, the `gpt-5.4` evaluator held both steps to its thresholds. Step 1 failed on `worked example correctness` (2.0, needs 8.0), fixed it on the retry, then fell short on `brevity and focus` (6.0 and 4.0, needs 7.0). After its retries ran out, the harness moved on. A step that fails every attempt is logged with `passed=False`, and the run still completes.
 
 ### How a step passes
 
@@ -126,7 +126,7 @@ The evaluator's reply is read in this order:
 
 So `default_thresholds={"accuracy": 8.0}` only takes effect when the evaluator writes inline scores and the criterion is named exactly `accuracy` (names are compared in lowercase).
 
-`total_retries` counts every failed evaluation, including the last one on a step that runs out of retries. A step that fails three times with `max_retries_per_step=2` adds 3 and moves on.
+`total_retries` counts the retries that ran, not each step's first attempt. A step that fails all three attempts with `max_retries_per_step=2` adds 2 and moves on.
 
 ## 4. Give the agents tools
 
