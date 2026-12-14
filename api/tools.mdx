@@ -238,7 +238,7 @@ result = tool.execute_tool_by_name(
 | `execute_tool`, `execute_tool_from_text`, `dynamic_run` | `execute_tool_by_name()` for call JSON, `execute_function_calls_from_api_response()` for a model response |
 | `execute_function_with_dict`, `execute_multiple_functions_with_dict` | `execute_function_calls_from_api_response()` |
 | `dict_to_openai_schema_str`, `multi_dict_to_openai_schema_str` | Build schemas with `func_to_dict()` or `base_model_to_dict()` and `json.dumps` them |
-| `get_docs_from_callable` | `scrape_tool_func_docs` |
+| `get_docs_from_callable` | `inspect.getdoc()` and `inspect.signature()` |
 | `function_to_dict` | `func_to_dict()` |
 | `detect_tool_input_type` | None; check the type yourself |
 </Warning>
@@ -373,26 +373,6 @@ schema = base_model_to_openai_function(WeatherQuery)
 </ResponseField>
 
 The model's docstring `Args:` section fills in each property's `description` when the field does not already set one. Indented continuation lines belong to the parameter above them, so a wrapped description such as `city` above is kept whole.
-
-### scrape_tool_func_docs
-
-Extract documentation from a tool function.
-
-```python
-from swarms import scrape_tool_func_docs
-
-docs = scrape_tool_func_docs(my_function)
-```
-
-### tool_find_by_name
-
-Find a tool by name in a list of tool objects. It compares each object's `.name` attribute and returns `None` when nothing matches, so it does not work on plain functions.
-
-```python
-from swarms import tool_find_by_name
-
-tool = tool_find_by_name("calculator", tools_list)
-```
 
 ## MCP Tools Integration
 
