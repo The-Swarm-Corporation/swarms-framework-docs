@@ -672,6 +672,13 @@ removed, along with the orphaned `get_media_base64()` utility. Use Python's
 Configure reasoning through `reasoning_effort`, `reasoning_enabled`, and
 `thinking_tokens`; the existing request builder still applies those options.
 
+The `anthropic_vision_processing()` and `openai_vision_processing()` aliases
+have been removed. Call `vision_processing()`, the method both pointed to.
+The `get_image_data_uri()` helper in `swarms.utils.image_file_b64` has been
+removed too. Call `get_image_base64(image_path)` from the same module, which
+returns the same data URI and also accepts URLs, data URIs and raw base64
+strings. Its parameter is named `image_source`, so pass the path by position.
+
 ### NetworkConnectionError
 
 Raised by `LiteLLM.run()` and `arun()` when the provider cannot be reached. The message includes troubleshooting steps.
