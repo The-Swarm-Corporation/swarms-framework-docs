@@ -8,7 +8,7 @@ icon: "toolbox"
 
 The `swarms.utils` module provides essential utilities for file operations, logging, output formatting, token counting, and data processing. These utilities support core agent functionality and framework operations.
 
-Every name in `swarms.utils.__all__` is re-exported from the top-level package, so `from swarms import count_tokens` works. Names outside `__all__`, such as `Formatter` and `get_supported_models`, are imported from their modules.
+Every name in `swarms.utils.__all__` is re-exported from the top-level package, so `from swarms import count_tokens` works. Names outside `__all__`, such as `Formatter`, are imported from their modules.
 
 ## Logging
 
@@ -427,20 +427,7 @@ print(f"Tokens: {token_count}")
 To see what a run actually cost, read the provider-reported counts on `agent.usage` instead of re-counting text. See [Token usage](/agents/token-usage).
 </Tip>
 
-### get_supported_models
-
-Get the list of models supported by LiteLLM.
-
-```python
-from swarms.utils.litellm_tokenizer import get_supported_models
-
-models = get_supported_models()
-print(models)
-```
-
-<ResponseField name="return" type="list">
-  List of supported model name strings
-</ResponseField>
+`get_supported_models()` has been removed. Nothing called it, and its cache kept the first list it read. Read `model_list` from `routehub` or `litellm`, whichever is installed, each time you need it.
 
 ## Agent Loading
 
@@ -693,18 +680,9 @@ except NetworkConnectionError as e:
     # Handle retry logic
 ```
 
-### LiteLLMException
+Provider errors such as authentication or bad-request failures reach you as LiteLLM's own exception types.
 
-Exception class for LiteLLM wrapper errors. The wrapper re-raises it if it occurs, but nothing in the framework raises it today. Provider errors such as authentication or bad-request failures reach you as LiteLLM's own exception types.
-
-```python
-from swarms import LiteLLMException
-
-try:
-    response = llm.run(prompt)
-except LiteLLMException as e:
-    print(f"LiteLLM error: {e}")
-```
+`LiteLLMException` has been removed. Nothing in the framework raised it, so an `except LiteLLMException` handler never ran for a framework error.
 
 <Note>
 When the call goes through an `Agent`, a model that still fails after `retry_attempts` (and after any `fallback_models`) raises `AgentLLMError` from `Agent.run()`. See [Agent error schemas](/api/schemas#agent-error-schemas).
