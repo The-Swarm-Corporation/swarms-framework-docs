@@ -427,7 +427,7 @@ print(f"Tokens: {token_count}")
 To see what a run actually cost, read the provider-reported counts on `agent.usage` instead of re-counting text. See [Token usage](/agents/token-usage).
 </Tip>
 
-`get_supported_models()` has been removed. Nothing called it, and its cache kept the first list it read. Read `model_list` from `routehub` or `litellm`, whichever is installed, each time you need it.
+`get_supported_models()` has been removed. Nothing in swarms called it, and its cache kept the first list it read. Read `model_list` from `swarms.utils.llm_backend` each time you need it. It comes from the library swarms makes model calls through, RouteHub or litellm.
 
 ## Agent Loading
 
@@ -680,7 +680,7 @@ except NetworkConnectionError as e:
     # Handle retry logic
 ```
 
-Provider errors such as authentication or bad-request failures reach you as LiteLLM's own exception types.
+Other provider errors, such as authentication or bad-request failures, reach you as exceptions from the library swarms makes model calls through, RouteHub or litellm.
 
 `LiteLLMException` has been removed. Nothing in the framework raised it, so an `except LiteLLMException` handler never ran for a framework error.
 
