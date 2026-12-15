@@ -68,7 +68,7 @@ Settings passed here are defaults for every server. Credentials and OAuth only f
 </ParamField>
 
 <ParamField path="oauth" type="Union[MCPOAuthConfig, Dict]">
-  OAuth 2.1 configuration applied to every server that does not define its own.
+  OAuth 2.1 configuration applied to every server that does not define its own. A server whose `auth_type` is set to anything other than `oauth` never runs the OAuth flow.
 </ParamField>
 
 <ParamField path="headers" type="Dict[str, str]">
