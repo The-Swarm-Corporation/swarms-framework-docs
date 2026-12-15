@@ -388,11 +388,11 @@ All workers fan out on a thread pool that carries the tracing context into each 
 
 ```python
 with ContextThreadPoolExecutor(
-    max_workers=self.max_workers or len(agent_tasks)
+    max_workers=self.max_workers or len(workers)
 ) as executor:
-    future_to_agent = {
-        executor.submit(execute_agent, task): task[0]
-        for task in agent_tasks
+    future_to_key = {
+        executor.submit(execute_agent, key, agent, question): key
+        for key, agent, question in workers
     }
 ```
 
