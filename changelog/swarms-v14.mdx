@@ -172,6 +172,10 @@ spec = AgentSchema(agent_name="Analyst", system_prompt="You analyze.")
 agent = Agent(**spec.model_dump())
 ```
 
+<Note>
+`swarms.utils.class_to_pydantic` was deleted after 18.0.1, so this example runs only on 18.0.1 and earlier. See [kyegomez/swarms#4272](https://github.com/kyegomez/swarms/issues/4272).
+</Note>
+
 ### ConcurrentWorkflow failure policy and pool sizing
 
 `ConcurrentWorkflow` gained `on_error`. With `"store"` (the default), a failing agent's error is recorded as its output and the other agents finish. With `"raise"`, the exception aborts the run. Thread pools are now sized for network-bound work: `max_workers` defaults to the number of agents, capped at 32. `MixtureOfAgents` and `HierarchicalSwarm` expose `max_workers` too. See [ConcurrentWorkflow](/api/concurrent-workflow).
