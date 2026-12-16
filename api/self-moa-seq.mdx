@@ -47,7 +47,7 @@ pip install -U swarms
 </ParamField>
 
 <ParamField path="reserved_slots" type="int" default="3">
-  Slots held back from each window. Each aggregation step takes `window_size - reserved_slots` new samples, and the prompt carries the current best output once, above them, as `best_so_far`. Must be less than `window_size`.
+  Slots held back from each window. Each aggregation step takes `window_size - reserved_slots` new samples, and the prompt carries the current best output once, above them, as `best_so_far`. Must be at least 0 and less than `window_size`.
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="10">
@@ -79,7 +79,7 @@ pip install -U swarms
 </ParamField>
 
 **Raises:**
-- `ValueError` for invalid parameter ranges (e.g., `window_size < 2`, `reserved_slots >= window_size`, temperature outside [0, 2], etc.)
+- `ValueError` for invalid parameter ranges (e.g., `window_size < 2`, `reserved_slots < 0`, `reserved_slots >= window_size`, temperature outside [0, 2], etc.)
 
 ## Methods
 
