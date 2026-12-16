@@ -339,7 +339,7 @@ results = router.batch_run(tasks)
 
 ### `usage`
 
-Read-only property. Sums token usage over the agents you passed and everything a built swarm spends on its own: agents such as a `HierarchicalSwarm` director, model clients such as the `MultiAgentRouter` boss, and the per-run `PlannerWorkerSwarm` planner and judge. Each is counted once. Keys: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `total_tokens`. See [Token usage](/agents/token-usage).
+Read-only property. Sums token usage over the agents you passed and everything a built swarm spends on its own: agents such as a `HierarchicalSwarm` director, model clients such as the `MultiAgentRouter` boss and the `HeavySwarm` question generator, and the per-run `PlannerWorkerSwarm` planner and judge. Each is counted once. Keys: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `total_tokens`. See [Token usage](/agents/token-usage).
 
 ```python
 router.run("Analyze market trends")
