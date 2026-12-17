@@ -332,6 +332,7 @@ def batch_agent_execution(
     tasks: List[str],
     imgs: Optional[List[str]] = None,
     max_workers: Optional[int] = None,
+    verbose: bool = False,
 )
 ```
 
@@ -340,10 +341,11 @@ def batch_agent_execution(
 - `tasks` (List[str]): Required. One task per agent. Must have the same length as `agents`.
 - `imgs` (List[str], optional): One image input per agent. Must be the same length as `agents` when provided. When `None`, every call receives `img=None`.
 - `max_workers` (int, optional): Thread pool size. Defaults to `None`, which uses one thread per agent, so the whole batch runs at once. Pass a number to cap how many agents run at the same time.
+- `verbose` (bool): When `True`, print a panel before the run and log the traceback if the batch itself fails. Defaults to `False`, so a normal run stays quiet.
 
-**Returns:** List of results in agent order, so `results[i]` is `agents[i]`'s. A failed call is logged and leaves `None` in its slot.
+**Returns:** List of results in agent order, so `results[i]` is `agents[i]`'s. A failed call is logged and its exception is left in its slot.
 
-**Raises:** `ValueError` when `agents` and `tasks`, or `agents` and `imgs`, differ in length. The check runs before any agent starts. `BatchAgentExecutionError` wraps any other setup failure.
+**Raises:** `ValueError` when `agents` and `tasks`, or `agents` and `imgs`, differ in length. The check runs before any agent starts. Any other batch setup failure is raised as `Exception`.
 
 ```python
 from swarms import Agent, batch_agent_execution
