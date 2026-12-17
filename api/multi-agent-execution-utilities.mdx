@@ -329,7 +329,7 @@ Runs a list of agents on a parallel list of tasks, with an optional parallel lis
 ```python
 def batch_agent_execution(
     agents: List[Union[Agent, Callable]],
-    tasks: Optional[List[str]] = None,
+    tasks: List[str],
     imgs: Optional[List[str]] = None,
     max_workers: Optional[int] = None,
 )
@@ -337,13 +337,13 @@ def batch_agent_execution(
 
 **Parameters:**
 - `agents` (List[Agent | Callable]): Agents to run. An object with a `run` method is called as `agent.run(task, img)`; any other callable is called as `agent(task, img)`.
-- `tasks` (List[str]): One task per agent. Must have the same length as `agents`. Required in practice: passing `None` fails.
+- `tasks` (List[str]): Required. One task per agent. Must have the same length as `agents`.
 - `imgs` (List[str], optional): One image input per agent. Must be the same length as `agents` when provided. When `None`, every call receives `img=None`.
 - `max_workers` (int, optional): Thread pool size. Defaults to `None`, which uses one thread per agent, so the whole batch runs at once. Pass a number to cap how many agents run at the same time.
 
 **Returns:** List of results in agent order, so `results[i]` is `agents[i]`'s. A failed call is logged and leaves `None` in its slot.
 
-**Raises:** `BatchAgentExecutionError` wrapping any setup failure, including the `ValueError` for mismatched `agents`/`tasks` or `agents`/`imgs` lengths.
+**Raises:** `ValueError` when `agents` and `tasks`, or `agents` and `imgs`, differ in length. The check runs before any agent starts. `BatchAgentExecutionError` wraps any other setup failure.
 
 ```python
 from swarms import Agent, batch_agent_execution
