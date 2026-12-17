@@ -223,9 +223,7 @@ result = swarm.run(
 
 When the top-level planner produces a CRITICAL task (e.g., "Design the database schema and API endpoints"), it gets cancelled and replaced by the sub-planner's more granular subtasks.
 
-<Warning>
-Tasks that depended on the cancelled CRITICAL task are not moved onto its subtasks. A task only starts once every task it depends on is completed, and a cancelled task never completes, so those dependents stay pending and never run.
-</Warning>
+The subtasks take the CRITICAL task's place in the dependency chain: they wait for the tasks it depended on, and tasks that depended on it wait for all of its subtasks. If the sub-planner returns no subtasks, the CRITICAL task is kept and runs as a normal task.
 
 ### Timeouts
 
