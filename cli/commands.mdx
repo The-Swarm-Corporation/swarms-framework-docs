@@ -70,7 +70,7 @@ swarms onboarding --verbose
 - Swarms API key: shows whether `SWARMS_API_KEY` is set. The key is optional, so this row never fails
 - Dependencies: tries to import `torch`, `transformers`, `litellm`, and `rich`. `torch` and `transformers` are not Swarms dependencies, so this row warns unless you installed them yourself
 - Environment file: a non-empty `.env` in the current directory
-- Workspace directory: `WORKSPACE_DIR` is set and exists. Importing Swarms creates `./agent_workspace` and sets the variable when it is unset, so this check normally passes
+- Workspace directory: `WORKSPACE_DIR` is set and exists. Importing Swarms sets the variable to `./agent_workspace` when it is unset but creates nothing, so in a new folder this row warns until something writes there. When it fails, the recommendations tell you to set `WORKSPACE_DIR`
 
 All checks are local. Nothing is sent to a provider, so a key that is set but invalid still passes.
 
