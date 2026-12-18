@@ -102,7 +102,7 @@ openai gpt-5.4 1400
 This is a planning task that requires careful reasoning about migration strategy, ...
 ```
 
-`ModelOutput` has seven fields, all optional: `rationale`, `model`, `provider`, `task`, `max_tokens`, `temperature` and `system_prompt`.
+`ModelOutput` has seven fields: `rationale`, `model`, `provider`, `task`, `max_tokens`, `temperature` and `system_prompt`. `model`, `provider` and `task` must be strings, so a reply that leaves any of them null fails validation instead of routing to `None/None`; the other four may be null.
 
 ## 4. Route many tasks at once
 
