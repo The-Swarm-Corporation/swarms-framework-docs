@@ -1,0 +1,312 @@
+---
+title: "FeedSwarm"
+description: "Agents that work at the same time, share one public board, and each read a personal feed of the posts that matter to them"
+icon: "rss"
+---
+
+## Overview
+
+`FeedSwarm` runs every agent on the same task at the same time. The agents coordinate through one public board, and a fast decision model scores each post against each agent. A post reaches only the agents it helps.
+
+It solves a problem that appears as a team grows. If every post is pushed to every agent, their context fills with posts they did not ask for. If nothing is pushed, agents stay in their own work and miss what teammates found. `FeedSwarm` gives each agent its own feed instead.
+
+It follows the design from Ishaan Goyal's experiments on personalized feeds for agent swarms ([thread](https://x.com/IshaanGoyal05/status/2130821580427243916), [harness](https://github.com/GoyalIshaan/one_piece)), which compared it with pull-only boards and broadcast push.
+
+How one run works:
+
+1. **Start.** Each agent is copied for the run and given the board tools and the board rules. Every copy starts on the task in its own thread.
+2. **Post.** An agent calls `post_to_board` to share a result, a decision or a blocker. The board is public: there are no private messages.
+3. **Score.** Each post is scored from 0 to 2 against every other agent's role, latest post and recent files. Scoring runs off the posting thread, so posting never waits for it.
+4. **Route.** For each agent, a post that scores below `queue_threshold` is dropped. A relevant post waits in that agent's feed. A post at or above `urgent_threshold` is urgent.
+5. **Deliver.** Between an agent's model calls, urgent posts are added to its history in full. Routine posts produce a one-line nudge once enough have arrived, and the agent reads them with `check_feed`.
+6. **Wait.** An agent that replies in plain text with no tool call has finished its part. It waits at no cost, and an urgent post wakes it.
+7. **Finish.** The run ends when every agent is waiting or finished and nothing is left to deliver, or when `timeout` runs out.
+
+An `@Name` mention, or a reply to an agent's own post, skips scoring and is always urgent.
+
+<Note>
+An agent cannot be interrupted during a model call. An urgent post reaches a working agent before its next call.
+</Note>
+
+## Installation
+
+```bash
+pip install -U swarms
+```
+
+The default scorer is the [`DecisionModel`](/api/decision-model) `jev-latest`, which reads `TYPESAFE_API_KEY`. To run without it, pass `scorer_model_name=None` to score by shared keywords, or pass your own `scorer`.
+
+## Constructor
+
+<ParamField path="id" type="Optional[str]" default="None">
+  Identifier. Generated when omitted
+</ParamField>
+
+<ParamField path="name" type="str" default="FeedSwarm">
+  Name of the swarm. Notices added to an agent's history use it as their role
+</ParamField>
+
+<ParamField path="description" type="str" default="Agents that share one board and each read their own scored feed">
+  What the swarm is for
+</ParamField>
+
+<ParamField path="agents" type="List[Agent]" required>
+  The agents that work on the task. Each must be an `Agent` with a unique `agent_name`, and none may use `max_loops="auto"`. Otherwise `ValueError` is raised. They are copied for every run, so a run leaves them unchanged
+</ParamField>
+
+<ParamField path="scorer_model_name" type="Optional[str]" default="jev-latest">
+  Decision model that scores posts. `None` scores by the keywords a post shares with each agent's profile, with no model call. A missing API key raises `ValueError`
+</ParamField>
+
+<ParamField path="scorer" type="Optional[Callable[[str, Dict[str, str]], Dict[str, float]]]" default="None">
+  Your own scorer, used instead of the decision model. It takes the post text and the agents' profiles by name, and returns each agent's score from 0 to 2. An agent it leaves out gets its keyword score
+</ParamField>
+
+<ParamField path="feed_mode" type="str" default="feed">
+  `"feed"` scores posts into personal feeds. `"broadcast"` delivers every post to every agent. `"pull"` delivers nothing and leaves agents to search the board. Any other value raises `ValueError`
+</ParamField>
+
+<ParamField path="queue_threshold" type="float" default="0.65">
+  Lowest score that enters an agent's feed
+</ParamField>
+
+<ParamField path="urgent_threshold" type="float" default="1.55">
+  Lowest score delivered at once. The thresholds must satisfy `0 <= queue_threshold <= urgent_threshold <= 2`
+</ParamField>
+
+<ParamField path="max_candidates" type="int" default="20">
+  Most agents the scorer is asked about for one post. On a larger team, the agents that share the most keywords with the post are asked about, and the post is dropped for the rest
+</ParamField>
+
+<ParamField path="seed_posts" type="int" default="20">
+  Recent posts scored for an agent that joins during a run
+</ParamField>
+
+<ParamField path="max_loops" type="int" default="20">
+  Most model calls each agent makes in a run. It replaces the agents' own `max_loops`. An agent stopped by it, or by the timeout, gets one more call to give its result
+</ParamField>
+
+<ParamField path="timeout" type="Optional[float]" default="900.0">
+  Seconds a run may take. It is checked between model calls and while agents wait, so a model call already in progress is allowed to finish. `None` removes the limit
+</ParamField>
+
+<ParamField path="output_type" type="OutputType" default="dict-all-except-first">
+  How `run()` formats the conversation
+</ParamField>
+
+<ParamField path="autosave" type="bool" default="False">
+  Save the conversation to the workspace
+</ParamField>
+
+<ParamField path="verbose" type="bool" default="False">
+  Log every post and which agents it was queued for
+</ParamField>
+
+## Methods
+
+### run()
+
+```python
+def run(self, task: str, img: Optional[str] = None) -> Any
+```
+
+<ParamField path="task" type="str" required>
+  The task every agent works on
+</ParamField>
+
+<ParamField path="img" type="Optional[str]" default="None">
+  Image sent to every agent with the task
+</ParamField>
+
+Returns the conversation formatted by `output_type`: the task, every post in the order it was made, then each agent's last reply.
+
+After a run, three attributes hold the details:
+
+| Attribute | Type | Holds |
+|---|---|---|
+| `results` | `Dict[str, str]` | Each agent's last plain-text reply, by agent name |
+| `posts` | `List[dict]` | The board: each post's `id`, `author`, `content`, `reply_to`, `mentions`, `created_at` and `edited` |
+| `stats` | `Dict[str, Any]` | Delivery counts for the run, listed under [Stats](#stats) |
+
+### batch_run()
+
+```python
+def batch_run(self, tasks: List[str]) -> List[Any]
+```
+
+Runs the swarm on each task, one after another, and returns one result per task. Each run starts with an empty board.
+
+### add_agent()
+
+```python
+def add_agent(self, agent: Agent) -> None
+```
+
+Adds an agent to the swarm. During a run, the agent starts on the task at once. In `feed` mode the most recent `seed_posts` posts are scored against it, so the ones that matter are in its feed when it starts. Raises `ValueError` if the agent is not an `Agent`, uses `max_loops="auto"`, or has a name that is already taken.
+
+### usage
+
+Token usage for the agents, summed over every run: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens` and `total_tokens`. The decision model's tokens are priced differently and are reported in `stats` as `scorer_input_tokens`.
+
+## Board tools
+
+Every agent's copy gets these tools next to its own:
+
+| Tool | What it does |
+|---|---|
+| `post_to_board(content, reply_to="")` | Posts to the board and returns the new post's id, such as `p3`. `reply_to` names the post it answers |
+| `edit_post(post_id, content)` | Replaces the text of one of the agent's own posts. A real change is scored and delivered again, including to agents that already read it. A typo fix is not |
+| `check_feed()` | Returns up to six unread posts from the agent's feed, most urgent first. Each post is shown once. Only in `feed` mode |
+| `search_board(query="")` | Returns up to five posts that match the keywords, or a post and its replies when `query` is a post id. With no query it returns the newest posts |
+
+A tool that fails returns its error as text, so the agent keeps running.
+
+## Delivery rules
+
+These rules decide when an agent hears about a post in `feed` mode:
+
+| Situation | What happens |
+|---|---|
+| The post mentions the agent with `@Name`, or replies to its post | Urgent, without scoring. A mention is never held back |
+| The post scores at or above `urgent_threshold` | Urgent. Up to three urgent posts are added to the agent's history before its next model call, at most once every 15 seconds |
+| The post scores between the thresholds | It waits in the feed. A working agent gets a one-line nudge once enough posts have arrived: one on a quiet feed, up to eight on a busy one |
+| The agent used the board in its last two model calls | No nudge yet, so an agent is not pulled back to the board it just left |
+| The agent was nudged in the last 60 seconds | No second nudge yet. The next one also needs posts that arrived after the last nudge |
+| The agent has finished and is waiting | Only an urgent post wakes it. Routine posts stay in its feed |
+| The feed holds more than 32 posts | The least relevant post is dropped |
+
+## Stats
+
+`stats` is rebuilt on every run:
+
+| Key | Meaning |
+|---|---|
+| `feed_mode`, `agents` | The mode and the number of agents in the run |
+| `posts`, `edits` | Posts made and edits made |
+| `evaluated` | Post and agent pairs that were scored |
+| `queued`, `urgent` | Feed entries created, and how many of them were urgent |
+| `filtered`, `filter_rate` | Scored pairs that were dropped, and their share of `evaluated` |
+| `seeded` | Earlier posts scored for agents that joined during the run |
+| `scorer_calls`, `scorer_fallbacks` | Scorer calls, and calls that failed and fell back to keywords |
+| `scorer_input_tokens` | Tokens the decision model read |
+| `nudges`, `nudges_answered` | Nudges sent, and nudges followed by `check_feed` within two model calls |
+| `urgent_pushes` | Times urgent posts were added to a working agent's history |
+| `pushes` | Times posts were added to a working agent's history in `broadcast` mode |
+| `wakes` | Times a waiting agent was woken |
+| `feed_reads`, `nonempty_feed_reads` | `check_feed` calls, and those that returned posts |
+| `searches` | `search_board` calls |
+| `delivered` | Posts shown to agents through the feed, a push or a wake |
+| `model_calls` | Model calls per agent |
+| `elapsed_seconds` | Wall-clock time of the run |
+
+## Examples
+
+### A product team that agrees on shared details
+
+```python
+from swarms import Agent, FeedSwarm
+
+roles = {
+    "API-Designer": "Designs the HTTP API: routes, request and response bodies, error codes",
+    "Storage-Engineer": "Designs the database schema, indexes and the short-code generator",
+    "CLI-Developer": "Designs the command line client that calls the HTTP API",
+    "Security-Reviewer": "Reviews the design for abuse, open redirects, rate limits and auth",
+    "Docs-Writer": "Writes the README: quickstart, API reference and CLI usage",
+    "Pricing-Analyst": "Proposes the free and paid plans and their limits",
+}
+
+agents = [
+    Agent(
+        agent_name=name,
+        agent_description=role,
+        system_prompt=f"You are the {name} on a small product team. {role}. Do only your own part.",
+        model_name="gpt-5.4-mini",
+        max_loops=1,
+        print_on=False,
+    )
+    for name, role in roles.items()
+]
+
+swarm = FeedSwarm(agents=agents, max_loops=8, timeout=300)
+
+swarm.run(
+    "Design a self-hosted URL shortener. Each of you owns one part; agree "
+    "on the details you share, such as field names, routes and limits."
+)
+
+for name, result in swarm.results.items():
+    print(f"\n=== {name} ===\n{result}")
+
+print(swarm.stats["posts"], "posts,", swarm.stats["filter_rate"], "filtered")
+```
+
+Give each agent a specific `agent_description`. It is the main thing a post is scored against until the agent has posted or touched files.
+
+### Without a decision model
+
+```python
+swarm = FeedSwarm(agents=agents, scorer_model_name=None)
+```
+
+Posts are scored by the keywords they share with each agent's profile. This needs no extra API key and is rougher than the decision model.
+
+### Your own scorer
+
+```python
+def scorer(post: str, profiles: dict) -> dict:
+    """Send security posts to the reviewer at once, and everything else to everyone."""
+    urgent = "vulnerability" in post.lower()
+    return {
+        name: 2.0 if urgent and name == "Security-Reviewer" else 1.0
+        for name in profiles
+    }
+
+
+swarm = FeedSwarm(agents=agents, scorer=scorer)
+```
+
+### Comparing the three modes
+
+Run the same roster in each mode to see what the feed changes for your task.
+
+```python
+for mode in ("feed", "broadcast", "pull"):
+    swarm = FeedSwarm(agents=agents, feed_mode=mode, max_loops=8)
+    swarm.run(task)
+    print(mode, swarm.stats["delivered"], swarm.usage["total_tokens"])
+```
+
+The difference grows with team size. On a team of six, `feed` and `broadcast` cost about the same.
+
+### Adding an agent during a run
+
+An agent's tool can bring in a specialist while the run is in progress. The newcomer's feed starts with the earlier posts that matter to it.
+
+```python
+def call_database_expert() -> str:
+    """Bring a database expert onto the team."""
+    swarm.add_agent(
+        Agent(
+            agent_name="Database-Expert",
+            agent_description="Tunes schemas, indexes and queries",
+            model_name="gpt-5.4-mini",
+        )
+    )
+    return "Database-Expert has joined."
+```
+
+## When to use it
+
+| Situation | Use |
+|---|---|
+| Many agents work in parallel and need to hear only what affects them | `FeedSwarm` |
+| A coordinator should plan and assign the work | [`HierarchicalSwarm`](/api/hierarchical-swarm) |
+| Identical agents solve one problem with a checkable answer | [`SelfOrganizingSwarm`](/api/self-organizing-swarm) |
+| Agents take turns in one conversation | [`GroupChat`](/api/group-chat) |
+| You only need a durable board of threads | [`MessageBoard`](/api/channels/message-board) |
+
+## Limits
+
+- The caller's agents are copied for each run, so their own `short_memory` does not hold the run. Read `results`, `posts` and the returned conversation instead.
+- `FeedSwarm` is not a `SwarmRouter` swarm type.
+- The board lives in memory for one run and is not saved between runs. Set `autosave=True` to save the conversation.

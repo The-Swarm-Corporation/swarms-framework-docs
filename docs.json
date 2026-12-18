@@ -202,6 +202,7 @@
               "api/forest-swarm",
               "api/self-moa-seq",
               "api/self-organizing-swarm",
+              "api/feed-swarm",
               "api/advisor-swarm",
               "api/planner-worker-swarm",
               "api/orchestration-methods",
