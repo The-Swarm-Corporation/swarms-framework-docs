@@ -119,7 +119,7 @@ When `agent.tools` is set, the whole batch goes to the local executor, which onl
 
 ### Handoffs
 
-`handoff_task` calls run through `swarms.tools.handoffs_tool.handoff_task`. Each request names an agent, a task, and a reasoning string. One target runs directly; several run in parallel threads. Unknown agent names and missing fields are returned to the model as validation errors, not raised.
+`handoff_task` calls run through `swarms.tools.handoffs_tool.handoff_task`. Each request names an agent, a task, and a reasoning string. One request runs directly. Requests to different agents run in parallel threads, and several requests to the same agent run one after another on that agent, so each gets its own answer. Unknown agent names and missing fields are returned to the model as validation errors, not raised.
 
 ### Tool search
 
