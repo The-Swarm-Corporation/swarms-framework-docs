@@ -1,0 +1,144 @@
+---
+title: "E2RSwarm"
+description: "Explore-Execute-Review tree swarm that recursively decomposes a task, routes leaves to the best-fit agent, and retries deliverables a reviewer rejects"
+icon: "sitemap"
+---
+
+## Overview
+
+`E2RSwarm` (Explore-Execute-Review) organises a pool of specialist agents as a bounded recursive tree, following [From Skills to Talent: Organising Heterogeneous Agents as a Real-World Company](https://huggingface.co/papers/2604.22446).
+
+At every node a planner agent decides whether the task is atomic or should be decomposed. Atomic tasks are executed by the agent the planner picks from the pool. A reviewer agent checks each deliverable, and when it rejects one the agent runs again with its rejected draft and the reviewer's feedback. Leaf outputs are joined in subtask order and passed up to the parent.
+
+```mermaid
+graph TD
+    A[Task] --> B{Planner: atomic?}
+    B -->|No, depth < max_depth| C[Up to max_children subtasks]
+    C --> D[Recurse on each subtask in order]
+    D --> H[Join child outputs and pass up]
+    B -->|Yes, or depth = max_depth| E[Run the named agent]
+    E --> F{Reviewer approves?}
+    F -->|No, retries left| G[Rerun with the rejected draft and feedback]
+    G --> F
+    F -->|Yes, or out of retries| H
+```
+
+The run follows these steps:
+
+1. The planner gets the node's task and the pool's names and descriptions. Below `max_depth` it may reply with subtasks; at `max_depth` it is only asked to name an agent.
+2. A decomposed node keeps the first `max_children` subtasks and solves them one after another, one level deeper. Each subtask's `task` and `criteria` are passed down together.
+3. A leaf runs on the named agent and the reviewer checks the deliverable. On a rejection the agent's prompt grows by the rejected draft and the feedback, up to `max_retries` more attempts.
+4. Child outputs are joined with blank lines in subtask order and returned to the parent. The root result is recorded as `E2RSwarm`.
+
+The planner, the reviewer and the chosen agent are reset before every call, so each call starts from a fresh conversation and no state leaks between nodes or attempts.
+
+## Installation
+
+```bash
+pip install -U swarms
+```
+
+## Attributes
+
+<ParamField path="agents" type="List[Agent]" required>
+  Pool of specialist agents. The planner sees each agent's `agent_name` and `agent_description` and names the one to run. An unknown or missing name falls back to the first agent.
+</ParamField>
+
+<ParamField path="planner_agent" type="Agent" required>
+  Decides per node. It must reply with a JSON object: `{"agent": "<name>"}` for an atomic task, or `{"subtasks": [{"task": "...", "criteria": "..."}]}` to decompose. Markdown code fences around the JSON are stripped. A reply that is not a JSON object, or whose `subtasks` is not a non-empty list, is treated as atomic.
+</ParamField>
+
+<ParamField path="reviewer_agent" type="Agent" required>
+  Checks each leaf deliverable. It must reply with a JSON object: `{"approved": true|false, "feedback": "..."}`. Code fences are stripped. Only a JSON `true` approves; anything else, including a reply that is not a JSON object, counts as a rejection.
+</ParamField>
+
+<ParamField path="max_depth" type="int" default="3">
+  Hard recursion cap. A node at this depth executes directly, so the tree always terminates.
+</ParamField>
+
+<ParamField path="max_retries" type="int" default="2">
+  Extra attempts per leaf after a rejection. After the last attempt the latest output is used.
+</ParamField>
+
+<ParamField path="max_children" type="int" default="4">
+  Maximum number of subtasks kept per decomposition. Extra subtasks are dropped.
+</ParamField>
+
+<ParamField path="output_type" type="OutputType" default="str-all-except-first">
+  Format of the returned history, passed to `history_output_formatter`. The history holds the task (`User`) and the aggregated result (`E2RSwarm`).
+</ParamField>
+
+## Methods
+
+### run()
+
+```python
+def run(self, task: str) -> Any
+```
+
+**Parameters:**
+- `task` (str): The root task.
+
+**Returns:** The history formatted by `output_type`.
+
+Each call starts a fresh history, so reusing one swarm does not carry the previous task's result forward.
+
+## Usage Examples
+
+```python
+from swarms import Agent, E2RSwarm
+
+planner = Agent(
+    agent_name="Planner",
+    system_prompt=(
+        "Decide if a task is atomic or should be split into "
+        "subtasks. Reply with JSON only."
+    ),
+    model_name="gpt-5.4",
+    max_loops=1,
+)
+
+reviewer = Agent(
+    agent_name="Reviewer",
+    system_prompt=(
+        "Check a deliverable against its acceptance criteria. "
+        "Reply with JSON only."
+    ),
+    model_name="gpt-5.4",
+    max_loops=1,
+)
+
+researcher = Agent(
+    agent_name="Researcher",
+    agent_description="Finds and summarises facts and sources",
+    model_name="gpt-5.4-mini",
+    max_loops=1,
+)
+
+writer = Agent(
+    agent_name="Writer",
+    agent_description="Writes clear, structured prose",
+    model_name="gpt-5.4-mini",
+    max_loops=1,
+)
+
+swarm = E2RSwarm(
+    agents=[researcher, writer],
+    planner_agent=planner,
+    reviewer_agent=reviewer,
+    max_depth=2,
+    max_retries=1,
+    max_children=3,
+)
+
+print(swarm.run("Write a one-page brief on solid-state batteries."))
+```
+
+## Notes
+
+- Model calls per run: one planner call per node, plus up to `max_retries + 1` agent calls and as many reviewer calls per leaf. With full fan-out, a tree can have up to `max_children ** max_depth` leaves, and they run one at a time, so keep both small.
+- Only leaf deliverables are reviewed. A decomposed node returns its children's joined outputs without a review.
+
+## Source Code
+
+View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/e2r_swarm.py)
