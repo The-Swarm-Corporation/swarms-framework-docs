@@ -247,14 +247,15 @@ Load agents from markdown files with YAML frontmatter, and print a table of the 
 
 **Usage:**
 ```bash
-swarms load-markdown --markdown-path <path> [--concurrent]
+swarms load-markdown --markdown-path <path> [--concurrent | --no-concurrent]
 ```
 
 **Required Parameters:**
 - `--markdown-path` - Path to markdown file or directory
 
 **Optional Parameters:**
-- `--concurrent` - Concurrent processing defaults to `true` and there is no `--no-concurrent` flag, so this is currently always on whether or not the flag is passed
+- `--concurrent` - Load the markdown files concurrently. On by default
+- `--no-concurrent` - Load the markdown files one after another
 
 **Example:**
 
@@ -266,6 +267,11 @@ swarms load-markdown --markdown-path ./agent.md
 Load every `.md` file in a directory:
 ```bash
 swarms load-markdown --markdown-path ./agents/ --concurrent
+```
+
+Load them one at a time:
+```bash
+swarms load-markdown --markdown-path ./agents/ --no-concurrent
 ```
 
 **Markdown Format:**
