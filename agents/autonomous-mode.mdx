@@ -53,7 +53,7 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
     - its status changes to `completed` or `failed` some other way
     - it uses up `max_subtask_loops` iterations, in which case it is marked `failed` with the reason recorded
 
-    When a built-in tool raises, the run continues. The error goes back to the model as that tool's result (`ERROR: ... failed with ...`) so it can correct itself on the next turn. Calls to your own tools that fail are retried up to `tool_retry_attempts` times.
+    When a built-in tool raises, the run continues. The error goes back to the model as that tool's result (`ERROR: ... failed with ...`) so it can correct itself on the next turn. A tool call whose arguments are not valid JSON gets the same kind of result and is not run. Calls to your own tools that fail are retried up to `tool_retry_attempts` times. When the subtask loop catches any other error, the run continues, and the loop adds what failed (`ERROR: the previous step failed with ...`) to the transcript it sends the model. An `AgentLLMError` from the model call is the exception: it ends the run, or moves it to the next entry in `fallback_models`.
 
     The model can call `create_plan` again at any point to revise the plan. Steps are merged by `step_id`. Finished steps keep their status and summary, pending steps are updated, and pending steps left out of the new list are dropped.
 
