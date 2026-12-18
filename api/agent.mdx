@@ -247,7 +247,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="output_schema" type="Optional[Type[BaseModel]]" default="None">
-  A Pydantic model. It is sent as the request's `response_format`, and `run` and `arun` return a validated instance of it instead of output shaped by `output_type`. A reply that fails validation raises `AgentOutputSchemaError`. Not supported with `max_loops="auto"`: setting both raises `ValueError`. See [Structured Outputs](/agents/structured-outputs#validated-pydantic-output).
+  A Pydantic model. It is sent as the request's `response_format`, and `run` and `arun` return a validated instance of it instead of output shaped by `output_type`. A reply that fails validation raises `AgentOutputSchemaError`. Not supported with `max_loops="auto"`, which `dynamic_loops=True` also selects: setting both raises `ValueError`. See [Structured Outputs](/agents/structured-outputs#validated-pydantic-output).
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
@@ -291,7 +291,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="dynamic_loops" type="bool" default="False">
-  Sets `max_loops` to `"auto"` during construction, so `run()` enters the autonomous loop. Unlike passing `max_loops="auto"` directly, the autonomous-mode instructions are not appended to the system prompt.
+  Sets `max_loops` to `"auto"` during construction, so `run()` enters the autonomous loop. Equivalent to passing `max_loops="auto"`: the autonomous-mode instructions are appended to the system prompt, and combining it with `output_schema` raises `ValueError`.
 </ParamField>
 
 <ParamField path="loop_interval" type="int" default="0">
@@ -1116,7 +1116,7 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `list_output_types()` | Return the `OutputType` literal type | `typing.get_args(agent.list_output_types())` |
 | `pretty_print(response, loop_count)` | Print a response panel when `print_on` is set | `agent.pretty_print("Done", 1)` |
 | `print_dashboard()` | Display dashboard | `agent.print_dashboard()` |
-| `setup_config()` | Apply `dynamic_loops` and `preset_stopping_token` (called by `__init__`) | `agent.setup_config()` |
+| `setup_config()` | Apply `preset_stopping_token` (called by `__init__`) | `agent.setup_config()` |
 | `short_memory_init()` | Build the `Conversation` used as `short_memory` (called by `__init__`) | `agent.short_memory_init()` |
 | `reliability_check()` | Validate configuration; raises `AgentInitializationError` (called by `__init__`) | `agent.reliability_check()` |
 
@@ -1744,7 +1744,7 @@ response = agent.run("Solve this complex problem step by step: [problem descript
 
 ### Dynamic Loops
 
-`dynamic_loops=True` switches `max_loops` to `"auto"` during construction, so the run goes through the autonomous loop.
+`dynamic_loops=True` switches `max_loops` to `"auto"` during construction, so the run goes through the autonomous loop with the same system prompt and the same restrictions as passing `max_loops="auto"`.
 
 ```python
 from swarms import Agent

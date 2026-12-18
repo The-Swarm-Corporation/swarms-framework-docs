@@ -167,7 +167,7 @@ print(agent.usage)
 ```
 
 <Note>
-  `dynamic_loops=True` replaces `max_loops` with `"auto"`, so do not combine it with a fixed loop count. `stopping_token` is stored but the run loop never reads it; use `stopping_condition` (a function of the response) to stop early.
+  `dynamic_loops=True` replaces `max_loops` with `"auto"` before the rest of the constructor runs, so do not combine it with a fixed loop count or with `output_schema`. `stopping_token` is stored but the run loop never reads it; use `stopping_condition` (a function of the response) to stop early.
 </Note>
 
 ## Agent Features
