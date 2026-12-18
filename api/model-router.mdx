@@ -74,9 +74,9 @@ The schema the routing call must return. Import it from `swarms.structs.model_ro
 ```python
 class ModelOutput(BaseModel):
     rationale: Optional[str]
-    model: Optional[str]
-    provider: Optional[str]
-    task: Optional[str]
+    model: str
+    provider: str
+    task: str
     max_tokens: Optional[int]
     temperature: Optional[float]
     system_prompt: Optional[str]
@@ -97,7 +97,7 @@ def step(self, task: str) -> str
 
 **Returns:** `str` - The selected model's output
 
-**Raises:** `pydantic.ValidationError` if the routing reply does not parse as a `ModelOutput`. Errors from the execution call propagate unchanged.
+**Raises:** `pydantic.ValidationError` if the routing reply does not parse as a `ModelOutput`, including a reply that leaves `model`, `provider` or `task` null. Errors from the execution call propagate unchanged.
 
 ### run()
 
