@@ -64,8 +64,8 @@ from swarms import MixtureOfAgents
 </ParamField>
 
 <ParamField path="aggegrator_args" type="Dict[str, Any]" optional>
-  Extra keyword arguments forwarded to the aggregator `Agent` when one is built
-  for you.
+  Keyword arguments for the aggregator `Agent` when one is built for you. A key
+  that matches one of the aggregator's defaults overrides it.
 
   <Warning>
     The parameter is spelled `aggegrator_args` in the code — the letters are
