@@ -143,7 +143,7 @@ Call the model, selecting one of three modes from the agent's configuration. Eve
 
 <Tabs>
 <Tab title="Non-streaming">
-Direct `llm.run()` returning the complete string. Used when `stream` and `streaming_on` are off and no `streaming_callback` is given.
+Direct `llm.run()` returning the complete string. Used when `stream` and `streaming_on` are off and no `streaming_callback` is given. The reasoning panel prints only when the agent's `print_on` is set.
 </Tab>
 <Tab title="Panel streaming">
 `agent.streaming_on = True`, or a `streaming_callback` is given (even with `streaming_on` off). Three sub-behaviors:
