@@ -58,6 +58,10 @@ print(swarm_telemetry().ready)     # whether the tracer actually initialized
 
 `ready` can be `False` even when `telemetry_on()` is `True` — that means setup failed and telemetry silently disabled itself. Run with loguru at `DEBUG` level to see why.
 
+### LiteLLM telemetry
+
+When Swarms makes model calls through LiteLLM, it sets `litellm.telemetry = False` the first time it loads LiteLLM, so LiteLLM's own telemetry is off by default too. `SWARMS_TELEMETRY_ON` does not change this setting. To turn LiteLLM's telemetry back on, set `litellm.telemetry = True` after the first model call. RouteHub is not affected.
+
 ## Performance cost
 
 Measured overhead per decorated call:
