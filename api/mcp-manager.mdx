@@ -205,7 +205,7 @@ Run the tool calls contained in an LLM response. Each call is routed to the serv
   Result format: the list of envelopes, that list as a JSON string, or one `tool @ server -> result` line per call.
 </ParamField>
 
-Nothing raises per call. An unknown tool name or a failed session becomes an envelope with `is_error: True` and an `error` string, so one bad call cannot abort a batch. A response with no tool calls returns `[]` (`"[]"` for `json`). With no servers configured, it raises `AgentMCPConnectionError`.
+Nothing raises per call. An unknown tool name or a failed session becomes an envelope with `is_error: True` and an `error` string, so one bad call cannot abort a batch. A response with no tool calls returns `[]` (`"[]"` for `json`, `""` for `str`). With no servers configured, it raises `AgentMCPConnectionError`.
 
 Async form: `await manager.aexecute_tool_calls(...)`. To re-render results you already hold, use the static `MCPManager.format_results(results, output_type)`.
 
