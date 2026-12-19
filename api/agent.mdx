@@ -1107,7 +1107,7 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `llm_handling()` | Rebuild the LLM client from the current configuration; returns it and stores it on `agent.llm` | `agent.llm_handling()` |
 | `get_llm_parameters()` | Get LLM parameters (as a string) | `agent.get_llm_parameters()` |
 | `check_model_supports_utilities(img)` | Log an error for each capability the model lacks (vision, function calling, parallel calls) | `agent.check_model_supports_utilities()` |
-| `dynamic_temperature()` | Set the LLM client's temperature to a random value in 0.0 to 1.0 | `agent.dynamic_temperature()` |
+| `dynamic_temperature()` | Set the LLM client's temperature to a random value in 0.0 to 1.0, or to `None` when the client has no `temperature` attribute | `agent.dynamic_temperature()` |
 | `handle_skills(task)` | Select skills for a task; sent with every LLM call | `agent.handle_skills("Build a DCF")` |
 | `load_skills_metadata(skills_dir)` | Load Agent Skills metadata | `agent.load_skills_metadata("./skills")` |
 | `load_full_skill(skill_name)` | Load complete skill content | `agent.load_full_skill("my-skill")` |

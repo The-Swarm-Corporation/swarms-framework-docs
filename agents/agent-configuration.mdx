@@ -36,7 +36,7 @@ The `Agent` class provides extensive configuration options to customize behavior
   Controls randomness in model outputs (0.0 = deterministic, 1.0 = creative). When left as `None`, no `temperature` is sent and the provider's own default applies. This keeps models that reject any temperature value working without extra configuration. Set it only when you need it.
 
   <Note>
-    Two settings override this value. `dynamic_temperature_enabled=True` sets a random temperature between 0.0 and 1.0 on each loop. On Anthropic models, `reasoning_effort` or `reasoning_enabled=True` forces `temperature=1` and drops `top_p`, because extended thinking requires it.
+    Two settings override this value. `dynamic_temperature_enabled=True` sets a random temperature between 0.0 and 1.0 on each loop, or `None` for a custom `llm` object with no `temperature` attribute. On Anthropic models, `reasoning_effort` or `reasoning_enabled=True` forces `temperature=1` and drops `top_p`, because extended thinking requires it.
   </Note>
 
   ```python
