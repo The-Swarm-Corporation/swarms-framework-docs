@@ -1,0 +1,256 @@
+---
+title: "LongAgentSwarm"
+description: "A leader instructs one member agent per chunk of a long document and has members that disagree share their chunks and answer again"
+icon: "book-open"
+---
+
+## Overview
+
+`LongAgentSwarm` answers a question about a text too long for one agent's context window. It follows [LongAgent: Scaling Language Models to 128k Context through Multi-Agent Collaboration](https://arxiv.org/abs/2402.11550).
+
+It follows the paper's four steps. A **leader** agent first picks the expert its members are built from. The text is split into chunks, and each chunk goes to its own **member** agent. The leader then writes an instruction for every member, reads their answers, and picks one of three states:
+
+| State | What happens next |
+|-------|-------------------|
+| `NEW_STATE` | The leader's next instruction goes to every member |
+| `CONFLICT` | The members the leader names share their chunks in pairs and answer the instruction again |
+| `ANSWER` | The run stops with the leader's final answer |
+
+```mermaid
+graph TD
+    A[Task + long context] --> S[Leader picks the expert]
+    S --> B[Split context into chunks]
+    B --> C[One member per chunk]
+    C --> I[Leader writes the first instruction]
+    I --> D[Every member answers the instruction]
+    D --> E{Leader state}
+    E -->|NEW_STATE| F[Next instruction]
+    F --> D
+    E -->|CONFLICT| G[Named members share chunks in pairs and answer again]
+    G --> E
+    E -->|ANSWER| H[Final answer]
+```
+
+## Installation
+
+```bash
+pip install -U swarms
+```
+
+## Attributes
+
+<ParamField path="leader_agent" type="Agent" required>
+  The agent that picks the expert, writes the instructions and decides each round's state. The swarm changes this agent on its first run: it removes its callable `tools`, replaces its `tools_list_dictionary` with the one tool the current step needs, forces that tool call (`tool_choice` is `"auto"` for a leader with `reasoning_effort` or `reasoning_enabled` set), sets its `output_type` to `"final"` and sets its `max_loops` to 1.
+</ParamField>
+
+<ParamField path="id" type="str" default="None">
+  Unique identifier for this swarm instance. Generated with `generate_id("long-agent-swarm")` when not given.
+</ParamField>
+
+<ParamField path="name" type="str" default="LongAgentSwarm">
+  Human-readable name
+</ParamField>
+
+<ParamField path="description" type="str" default="A leader questions chunk-reading members...">
+  Description of the swarm's purpose
+</ParamField>
+
+<ParamField path="member_model_name" type="str" default="gpt-5.4-mini">
+  Model for the members the swarm builds. Not used when `member_agent_factory` is set.
+</ParamField>
+
+<ParamField path="member_agent_factory" type="Callable[[int, str], Agent]" default="None">
+  Builds a member from its number (starting at 1) and its document, in place of the built-in member. The factory must put the document in the agent's system prompt and name the agent from its number, because the leader names conflicting members by `agent_name`. On a conflict the factory is called again with the same number and two chunks joined by a blank line. With a factory the leader picks no expert.
+</ParamField>
+
+<ParamField path="member_experts" type="Dict[str, str]" default="None">
+  Expert name to the prompt that opens a built-in member's system prompt. With more than one, the leader picks the expert that fits the task at the start of each run, and every member is built from it. Defaults to `EXPERT_PROMPTS` from `swarms.prompts.long_agent_swarm_prompts`: a `QA`, a `Retrieval` and a `Math` expert. Pass a single entry to skip the leader's choice.
+</ParamField>
+
+<ParamField path="chunk_size" type="int" default="4000">
+  Characters of context in each chunk
+</ParamField>
+
+<ParamField path="chunk_overlap" type="int" default="0">
+  Characters each chunk shares with the one before it. The default follows the paper, where the chunks do not overlap. A small overlap makes it less likely that a boundary cuts a fact in two
+</ParamField>
+
+<ParamField path="max_rounds" type="int" default="5">
+  Most rounds of instructions before the run stops. The leader is told to answer on the last round.
+</ParamField>
+
+<ParamField path="max_conflict_rounds" type="int" default="2">
+  Most times per round that the members in a conflict share chunks
+</ParamField>
+
+<ParamField path="output_type" type="OutputType" default="str-all-except-first">
+  Format for the returned conversation history, such as `"dict"`, `"str"`, `"list"`, `"final"`, `"json"` or `"yaml"`. Use `"final"` to get only the last message.
+</ParamField>
+
+**Raises:**
+
+| Exception | Condition |
+|-----------|-----------|
+| `ValueError` | If `chunk_overlap` is negative or not smaller than `chunk_size`, or `max_rounds < 1` |
+
+## Methods
+
+### run()
+
+Answer the task from the context.
+
+```python
+def run(self, task: str, context: str) -> Any
+```
+
+**Parameters:**
+- `task` (str): The question to answer
+- `context` (str): The long text that holds the answer
+
+**Returns:** Formatted conversation history according to `output_type`
+
+**Raises:** `ValueError` if the task or the context is empty, or if the leader's reply holds no valid decision, which includes an `ANSWER` with no answer text. The message names the leader's model and the start of its reply.
+
+Each call builds new members for its context and starts a new conversation.
+
+### batch_run()
+
+Answer several tasks from one context, one after another.
+
+```python
+def batch_run(self, tasks: List[str], context: str) -> List[Any]
+```
+
+**Parameters:**
+- `tasks` (List[str]): The questions to answer
+- `context` (str): The long text that holds the answers
+
+**Returns:** One result per task, in task order
+
+### usage
+
+Provider token usage summed over the leader and every member, across every run.
+
+```python
+swarm.usage
+# {"input_tokens": ..., "output_tokens": ..., "cached_tokens": ...,
+#  "reasoning_tokens": ..., "total_tokens": ...}
+```
+
+## Usage Examples
+
+### Basic Usage
+
+```python
+from swarms import Agent, LongAgentSwarm
+
+filler = "The survey team logged weather, tides and traffic for the week. " * 40
+
+# The two facts sit in different chunks, so the leader needs a follow-up.
+document = (
+    filler
+    + "The Halden Bridge was built by Norvik Engineering in 1931. "
+    + filler
+    + "Norvik Engineering has its headquarters in Tromso. "
+    + filler
+)
+
+leader = Agent(agent_name="Leader", model_name="gpt-5.4", max_loops=1)
+
+swarm = LongAgentSwarm(
+    leader_agent=leader,
+    member_model_name="gpt-5.4-mini",
+    chunk_size=2000,
+    max_rounds=4,
+)
+
+result = swarm.run(
+    task="Which city is home to the company that built the Halden Bridge?",
+    context=document,
+)
+
+print(result)
+```
+
+### Custom Members
+
+Pass `member_agent_factory` to choose each member's model, prompt or settings:
+
+```python
+from swarms import Agent, LongAgentSwarm
+
+
+def make_member(index: int, document: str) -> Agent:
+    return Agent(
+        agent_name=f"Reader-{index}",
+        system_prompt=(
+            "Answer only from the text below and quote the words you rely on. "
+            "Reply NOT_FOUND if the answer is not there.\n\n" + document
+        ),
+        model_name="claude-haiku-4-5-20251001",
+        max_loops=1,
+    )
+
+
+swarm = LongAgentSwarm(
+    leader_agent=Agent(agent_name="Leader", model_name="gpt-5.4", max_loops=1),
+    member_agent_factory=make_member,
+    chunk_size=8000,
+    chunk_overlap=400,
+    output_type="final",
+)
+
+answer = swarm.run("Who signed the lease?", context=open("lease.txt").read())
+```
+
+### Choosing the Experts
+
+Pass `member_experts` to change what the leader can pick from. Each value opens the system prompt of the members built from that expert:
+
+```python
+from swarms import Agent, LongAgentSwarm
+
+swarm = LongAgentSwarm(
+    leader_agent=Agent(agent_name="Leader", model_name="gpt-5.4", max_loops=1),
+    member_experts={
+        "Contract": "You are an expert in contracts, adept at finding parties, dates and obligations in legal text.",
+        "Finance": "You are an expert in financial filings, adept at finding figures and the periods they cover.",
+    },
+)
+
+answer = swarm.run("Who signed the lease?", context=open("lease.txt").read())
+print(swarm.expert)  # the expert the leader picked, such as "Contract"
+```
+
+## Architecture Details
+
+### Chunks and Members
+
+The context is cut every `chunk_size - chunk_overlap` characters into pieces of `chunk_size` characters. A context shorter than `chunk_size` is one chunk. The built-in members are named `Member-1`, `Member-2` and so on, hold their chunk in their system prompt, and are told to quote the text they rely on or reply `NOT_FOUND`.
+
+Members answer at the same time, one thread per member. A member sees its document and the current instruction, and nothing from earlier rounds or from other members. Each round costs one model call per member plus one leader call.
+
+### The Leader's Decision
+
+With more than one expert and no `member_agent_factory`, the run starts with one leader call that picks the expert. The leader then writes the first instruction, so the members never see the task itself, only what the leader asks them to look for.
+
+After every round the leader gets the whole conversation as typed chat turns and must call a tool with four fields:
+
+| Field | Used when | Meaning |
+|-------|-----------|---------|
+| `state` | Always | `NEW_STATE`, `CONFLICT` or `ANSWER` |
+| `question` | `NEW_STATE` | The next instruction for every member. When empty, the task is asked |
+| `conflicting_members` | `CONFLICT` | One member's `agent_name` for each distinct answer |
+| `answer` | `ANSWER` | The final answer |
+
+### Sharing Chunks on a Conflict
+
+The paper's finding is that a member whose chunk lacks the answer tends to make one up, and corrects itself once it can read the chunk that holds it. So on `CONFLICT` the named members share chunks in pairs: the first with the second, the third with the fourth, and an odd one out with the first. Each of them answers the same instruction again from its own chunk joined with its partner's, and the new answers are recorded under the same member names. The leader then decides again. This repeats up to `max_conflict_rounds` times within the round. If the leader still reports a conflict after that, or fewer than two of the names match a member, the next round begins.
+
+### What the Conversation Holds
+
+The task is recorded under `User`, each member's answer under its `agent_name`, and each leader step under the leader's `agent_name`: `Selected member: QA` for the expert it picked, `Next question: ...` for the first instruction and for `NEW_STATE`, `Conflict between Member-1, Member-3` for `CONFLICT`, and the answer text for `ANSWER`. If the leader has not answered when `max_rounds` runs out, the last message is its last decision.
+
+## Source Code
+
+View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/long_agent_swarm.py)

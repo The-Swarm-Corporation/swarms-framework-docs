@@ -203,6 +203,7 @@
               "api/self-moa-seq",
               "api/self-organizing-swarm",
               "api/advisor-swarm",
+              "api/long-agent-swarm",
               "api/planner-worker-swarm",
               "api/orchestration-methods",
               "api/debate-with-judge",
