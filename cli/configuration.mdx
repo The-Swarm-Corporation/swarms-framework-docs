@@ -266,7 +266,7 @@ export WORKSPACE_DIR="/path/to/workspace"
 ```
 
 **Default behavior:**
-- If not set, importing Swarms sets it to `./agent_workspace` and creates the directory
+- If not set, importing Swarms sets it to `./agent_workspace`; the directory is created the first time something writes to it
 - Agent state files are saved under `agents/<agent-name>-<id>/`
 - Logs are written to `logs/`
 
