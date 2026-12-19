@@ -339,7 +339,7 @@ print(data["name"])  # "Agent"
 
 ### zip_workspace
 
-Zip an entire workspace directory. The archive is written to a new temporary directory, not the current one.
+Zip an entire workspace directory. The archive is written to `output_filename`; a bare name is resolved against the current working directory.
 
 ```python
 from swarms import zip_workspace
@@ -355,7 +355,7 @@ zip_path = zip_workspace(
 </ParamField>
 
 <ParamField path="output_filename" type="str" required>
-  Name for output zip file. A `.zip` extension in it is removed, then added back once
+  Path for the output zip file, with or without a `.zip` extension. A bare name is resolved against the current working directory
 </ParamField>
 
 <ResponseField name="return" type="str">
@@ -364,7 +364,7 @@ zip_path = zip_workspace(
 
 ### zip_folders
 
-Zip two folders into a single archive. Each folder appears under its own base name inside the archive. Returns `None`.
+Zip two folders into a single archive. Each folder appears under its own base name inside the archive, and a trailing separator on either path is ignored. Returns `None`.
 
 ```python
 from swarms import zip_folders
