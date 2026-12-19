@@ -404,14 +404,6 @@ asyncio.run(main())
   ```
 </ParamField>
 
-<ParamField path="dashboard" type="bool" default="False">
-  Display agent dashboard on initialization.
-  
-  ```python
-  agent = Agent(dashboard=True)
-  ```
-</ParamField>
-
 <ParamField path="dynamic_tools" type="bool" default="False">
   Hide tool schemas behind a single `tool_search` tool and load them on demand. Off by default. When `True`, it applies only if the agent has `tools`, an MCP server, or `max_loops="auto"`. See [Dynamic Tool Loading](/agents/dynamic-tools).
 

@@ -254,10 +254,6 @@ Each collaborator is independently documented. Reach for it directly when you wa
   Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
 </ParamField>
 
-<ParamField path="dashboard" type="bool" default="False">
-  Display agent dashboard on initialization
-</ParamField>
-
 <ParamField path="long_term_memory" type="Optional[Union[Callable, Any]]" default="None">
   A store that is written out with agent state. The agent never queries it — only `.save(path)` is ever called on it, so this does not provide RAG. For retrieval, expose the lookup as a tool instead.
 </ParamField>
@@ -944,14 +940,6 @@ Ask the LLM for a step-by-step plan for `task` (using `planning_prompt` when set
 def plan(task: str, *args, **kwargs) -> None
 ```
 
-### print_dashboard
-
-Display the agent's configuration dashboard.
-
-```python
-def print_dashboard() -> None
-```
-
 ### update_system_prompt / update_max_loops / update_loop_interval
 
 In-place setters for runtime reconfiguration. Each one only sets the attribute.
@@ -1115,7 +1103,6 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `check_if_no_prompt_then_autogenerate(task)` | Generate a system prompt when `auto_generate_prompt=True` | `agent.check_if_no_prompt_then_autogenerate("Task")` |
 | `list_output_types()` | Return the `OutputType` literal type | `typing.get_args(agent.list_output_types())` |
 | `pretty_print(response, loop_count)` | Print a response panel when `print_on` is set | `agent.pretty_print("Done", 1)` |
-| `print_dashboard()` | Display dashboard | `agent.print_dashboard()` |
 | `setup_config()` | Apply `dynamic_loops` and `preset_stopping_token` (called by `__init__`) | `agent.setup_config()` |
 | `short_memory_init()` | Build the `Conversation` used as `short_memory` (called by `__init__`) | `agent.short_memory_init()` |
 | `reliability_check()` | Validate configuration; raises `AgentInitializationError` (called by `__init__`) | `agent.reliability_check()` |
@@ -2191,7 +2178,6 @@ agent.receive_message(agent_name="OtherAgent", task="message")
 agent.send_agent_message(agent_name="agent_name", message="message")
 agent.add_memory("Add a memory to the agent")
 print(agent.input_tokens)
-agent.print_dashboard()
 ```
 
 ## Output Types
