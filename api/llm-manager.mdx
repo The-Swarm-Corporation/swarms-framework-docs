@@ -193,7 +193,7 @@ def run_side_call(
 ) -> Any
 ```
 
-Run a call on a model other than the agent's own, such as the tool-call summary model, and stream it the same way `call()` would when the agent streams. `streaming_callback` defaults to the callback of the run in progress, then to the agent's `streaming_callback`. Returns the model's reply.
+Run a call on a model other than the agent's own, such as the tool-call summary model, and stream it the same way `call()` would when the agent streams. `streaming_callback` defaults to the callback of the run in progress, then to the agent's `streaming_callback`. When the run in progress was given images (`img` or `imgs`), the call sends them too. Returns the model's reply.
 
 ## Stream plumbing
 
