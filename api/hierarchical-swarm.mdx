@@ -135,7 +135,7 @@ from swarms import HierarchicalSwarm
 </ParamField>
 
 <Note>
-  `HierarchicalSwarm` forces every configurable director and worker agent to use `output_type="final"`. The swarm-level `output_type` parameter still controls the format returned by `HierarchicalSwarm.run()`.
+  `HierarchicalSwarm` sets `output_type="final"` on the director, whose orders are read from what its `run()` returns, and on workers that keep no memory, such as a nested swarm. A worker `Agent` keeps the `output_type` you gave it, and the swarm records its final answer, its last message. The swarm-level `output_type` parameter still controls the format returned by `HierarchicalSwarm.run()`.
 </Note>
 
 ## Methods
