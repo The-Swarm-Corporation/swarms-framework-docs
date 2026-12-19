@@ -34,7 +34,6 @@ agents:
     autosave: true
     dashboard: false
     verbose: true
-    dynamic_temperature_enabled: true
     saved_state_path: "research_agent.json"
     user_name: "researcher"
     retry_attempts: 3
@@ -63,7 +62,6 @@ agents:
     autosave: true
     dashboard: false
     verbose: true
-    dynamic_temperature_enabled: true
     saved_state_path: "finance_agent.json"
     user_name: "swarms_corp"
     retry_attempts: 1
@@ -79,7 +77,6 @@ agents:
     autosave: true
     dashboard: false
     verbose: true
-    dynamic_temperature_enabled: false
     saved_state_path: "stock_agent.json"
     user_name: "stock_user"
     retry_attempts: 3
@@ -144,7 +141,6 @@ swarm_architecture:
 | `autosave` | boolean | No | true | Enable automatic state saving |
 | `dashboard` | boolean | No | false | Enable agent dashboard |
 | `verbose` | boolean | No | false | Enable verbose logging |
-| `dynamic_temperature_enabled` | boolean | No | false | Enable dynamic temperature adjustment |
 | `saved_state_path` | string | No | null | Path to save agent state |
 | `user_name` | string | No | "default_user" | Username associated with agent |
 | `retry_attempts` | integer | No | 3 | Number of retry attempts on failure |

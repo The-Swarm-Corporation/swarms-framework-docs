@@ -115,14 +115,6 @@ def check_model_supports_utilities(img: Optional[str] = None) -> None
 
 Log each capability the current model lacks: an error for vision when an image is supplied, an error for function calling when a tool schema is set, and a warning for parallel function calling when more than two tools are registered. The function-calling messages are logged once per process. **Logging only; never raises.**
 
-### randomize_temperature
-
-```python
-def randomize_temperature() -> None
-```
-
-Reset the LLM's temperature to a random value in `[0.0, 1.0]`. Used between loops when `dynamic_temperature_enabled` is set; falls back to `0.5` when the LLM exposes no temperature.
-
 ## Invocation
 
 ### call
@@ -244,7 +236,6 @@ Each of these delegates to the manager and remains the supported public API:
 | `llm_handling(*args, **kwargs)` | `build()` |
 | `call_llm(task, img, imgs, current_loop, streaming_callback)` | `call()`, after adding the selected skills to the request. Wraps any error in `AgentLLMError` |
 | `check_model_supports_utilities(img)` | `check_model_supports_utilities()` |
-| `dynamic_temperature()` | `randomize_temperature()` |
 | `get_llm_parameters()` | `get_parameters()` |
 
 ## Related
