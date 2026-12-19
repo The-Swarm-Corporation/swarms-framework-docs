@@ -422,7 +422,7 @@ print(out)
 
 ### Restricting What Can Be Found
 
-`selected_tools` filters the loop's built-in tools **before** deferral, so an excluded tool never enters the catalog and cannot be found by `tool_search` at all.
+`selected_tools` filters the loop's built-in tools **before** deferral, so an excluded tool never enters the catalog and cannot be found by `tool_search` at all. `tool_search` itself stays available, whether or not the list names it.
 
 ```python
 from swarms import Agent
