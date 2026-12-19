@@ -49,7 +49,7 @@ graph TD
 | `max_loops` | `int` | `1` | Number of evaluation iterations in `run()` |
 | `verbose` | `bool` | `False` | Stored on the instance |
 | `evaluation_criteria` | `Optional[Dict[str, float]]` | `None` | Criteria and weights, appended to the system prompt and to every evaluation request |
-| `return_score` | `bool` | `False` | Make `run()` return a 0 or 1 keyword reward instead of the conversation |
+| `return_score` | `bool` | `False` | Make `run()` return a 0 or 1 score from the judge's final PASS or FAIL line instead of the conversation |
 | `*args`, `**kwargs` | | | Extra `Agent` arguments applied to the internal agent |
 
 The constructor raises `ValueError` when `max_loops` is `0` or `None`, or when `model_name` is `None`.
@@ -74,7 +74,7 @@ result = judge.run(task: str, img: Optional[str] = None) -> Union[str, int]
 
 Returns `str` (the judge's conversation as text) if `return_score=False`, or `int` if `return_score=True`.
 
-With `return_score=True`, the `int` is `1` when the conversation text contains "correct", "good", "excellent" or "perfect" (case-insensitive), and `0` otherwise. The conversation includes the task you passed in, so a task that contains one of those words always scores `1`.
+With `return_score=True`, the judge is told to end its evaluation with a line that says only `PASS` or `FAIL`. The `int` is `1` when the last non-blank line of the judge's final verdict is `PASS` (case and markdown emphasis are ignored), and `0` otherwise, including when the judge leaves the line out. The task you passed in is not scored.
 
 ### run_batched()
 
