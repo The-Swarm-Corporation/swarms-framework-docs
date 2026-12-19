@@ -317,26 +317,6 @@ Backticks are removed and surrounding whitespace is stripped. Each of `<`, `>`, 
 The file helpers in this section log failures and return `None` instead of raising. Check the return value before you use it.
 </Note>
 
-### load_json
-
-Load and parse a JSON string.
-
-```python
-from swarms import load_json
-
-json_str = '{"name": "Agent", "status": "active"}'
-data = load_json(json_str)
-print(data["name"])  # "Agent"
-```
-
-<ParamField path="json_string" type="str" required>
-  JSON string to parse
-</ParamField>
-
-<ResponseField name="return" type="object">
-  Parsed Python object (dict, list, etc.), or `None` if the string is not valid JSON
-</ResponseField>
-
 ### zip_workspace
 
 Zip an entire workspace directory. The archive is written to a new temporary directory, not the current one.
