@@ -293,7 +293,7 @@ When the swarm has a `batch_run()` of its own, and neither `fallback_swarms` nor
 | `"MajorityVoting"` | Runs the tasks one after another. |
 | `"MultiAgentRouter"` | Routes the tasks one after another. A task that fails is logged and left out of the results. It takes no images. |
 
-Every other swarm type, any router with `fallback_swarms`, and any call that sets `max_workers` runs the tasks through `run()` in parallel on a thread pool. Each task gets its own copy of the router and its own swarm, so no two tasks share a conversation. The tracing context follows each task into its worker thread. A task's swarm is dropped when the task ends, so `usage` leaves out the tokens spent by agents that swarm built for itself, such as a `HierarchicalSwarm` director, and `active_swarm_type` and `fallback_attempts` keep the values the last `run()` gave them.
+Every other swarm type, any router with `fallback_swarms`, and any call that sets `max_workers` runs the tasks through `run()` in parallel on a thread pool. Each task gets its own copy of the router and its own swarm, so no two tasks share a conversation. The tracing context follows each task into its worker thread. A task's swarm is dropped when the task ends, so `usage` leaves out the tokens that swarm spent on its own, such as through a `HierarchicalSwarm` director or the `MultiAgentRouter` boss, and `active_swarm_type` and `fallback_attempts` keep the values the last `run()` gave them.
 
 <ParamField path="tasks" type="List[str]" required>
   Tasks to process.
@@ -431,7 +431,7 @@ Each swarm type is cached under its own key, so later runs reuse whichever swarm
 ## Attributes
 
 <ResponseField name="usage" type="dict">
-  Provider token usage summed over every distinct `Agent` the router has run: the agents you passed plus any agent a built swarm holds on its own, such as a `HierarchicalSwarm` director, a `MixtureOfAgents` aggregator, or a judge. Keys: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `total_tokens`. Agent totals are lifetime totals, so an agent shared with another router contributes what it spent there too. Read-only property. See [Token usage](/agents/token-usage).
+  Provider token usage summed over the agents you passed and everything a built swarm spends on its own: agents such as a `HierarchicalSwarm` director or a `MixtureOfAgents` aggregator, model clients such as the `MultiAgentRouter` boss and the `HeavySwarm` question generator, and the per-run `PlannerWorkerSwarm` planner and judge. Each is counted once. Keys: `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `total_tokens`. Agent totals are lifetime totals, so an agent shared with another router contributes what it spent there too. Read-only property. See [Token usage](/agents/token-usage).
 </ResponseField>
 
 <ResponseField name="active_swarm_type" type="str">
