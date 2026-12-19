@@ -143,7 +143,7 @@ for i, result in enumerate(results):
 3. **Aggregates Results**: Uses majority voting or consensus building
 4. **Produces Reliable Output**: Delivers a final answer reflecting the most reliable consensus
 
-The agent uses `ThreadPoolExecutor` to generate the responses concurrently. Each sample gets its own freshly built reasoning `Agent`, so no sample sees another sample's answer and the draws stay independent. Responses are collected in the order they finish.
+The agent uses `ContextThreadPoolExecutor` to generate the responses concurrently, so when telemetry is on and you call `run()` inside a span, each sample agent's run span nests under that span. Each sample gets its own freshly built reasoning `Agent`, so no sample sees another sample's answer and the draws stay independent. Responses are collected in the order they finish.
 
 When `eval=True` and you pass `answer`, `run()` checks whether `answer` appears in any response as a whole word or number. If none contains it, `run()` returns `None` and skips aggregation. Without `answer`, the check is skipped.
 
