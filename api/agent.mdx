@@ -286,10 +286,6 @@ Each collaborator is independently documented. Reach for it directly when you wa
   Alternative stopping function, checked after `stopping_condition` in the same way.
 </ParamField>
 
-<ParamField path="dynamic_temperature_enabled" type="bool" default="False">
-  At the start of each loop iteration, set the LLM client's temperature to a random value between 0.0 and 1.0.
-</ParamField>
-
 <ParamField path="dynamic_loops" type="bool" default="False">
   Sets `max_loops` to `"auto"` during construction, so `run()` enters the autonomous loop. Unlike passing `max_loops="auto"` directly, the autonomous-mode instructions are not appended to the system prompt.
 </ParamField>
@@ -1107,7 +1103,6 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `llm_handling()` | Rebuild the LLM client from the current configuration; returns it and stores it on `agent.llm` | `agent.llm_handling()` |
 | `get_llm_parameters()` | Get LLM parameters (as a string) | `agent.get_llm_parameters()` |
 | `check_model_supports_utilities(img)` | Log an error for each capability the model lacks (vision, function calling, parallel calls) | `agent.check_model_supports_utilities()` |
-| `dynamic_temperature()` | Set the LLM client's temperature to a random value in 0.0 to 1.0 | `agent.dynamic_temperature()` |
 | `handle_skills(task)` | Select skills for a task; sent with every LLM call | `agent.handle_skills("Build a DCF")` |
 | `load_skills_metadata(skills_dir)` | Load Agent Skills metadata | `agent.load_skills_metadata("./skills")` |
 | `load_full_skill(skill_name)` | Load complete skill content | `agent.load_full_skill("my-skill")` |
@@ -1548,7 +1543,6 @@ agent = Agent(
     agent_name="Quantitative-Trading-Agent",
     agent_description="Advanced quantitative trading and algorithmic analysis agent",
     model_name="gpt-5.4",
-    dynamic_temperature_enabled=True,
     max_loops="auto",
     dynamic_context_window=True,
     output_type="all",

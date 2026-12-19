@@ -36,7 +36,7 @@ The `Agent` class provides extensive configuration options to customize behavior
   Controls randomness in model outputs (0.0 = deterministic, 1.0 = creative). When left as `None`, no `temperature` is sent and the provider's own default applies. This keeps models that reject any temperature value working without extra configuration. Set it only when you need it.
 
   <Note>
-    Two settings override this value. `dynamic_temperature_enabled=True` sets a random temperature between 0.0 and 1.0 on each loop. On Anthropic models, `reasoning_effort` or `reasoning_enabled=True` forces `temperature=1` and drops `top_p`, because extended thinking requires it.
+    One setting overrides this value. On Anthropic models, `reasoning_effort` or `reasoning_enabled=True` forces `temperature=1` and drops `top_p`, because extended thinking requires it.
   </Note>
 
   ```python
@@ -379,14 +379,6 @@ asyncio.run(main())
 </ParamField>
 
 ### Advanced Features
-
-<ParamField path="dynamic_temperature_enabled" type="bool" default="False">
-  Randomly adjust temperature between loops for varied outputs.
-  
-  ```python
-  agent = Agent(dynamic_temperature_enabled=True)
-  ```
-</ParamField>
 
 <ParamField path="reasoning_prompt_on" type="bool" default="True">
   Append the loop prompt to the system prompt when `max_loops` is an integer of 2 or more. It has no effect with `max_loops=1` or `"auto"`, and `interactive=True` turns it off.
