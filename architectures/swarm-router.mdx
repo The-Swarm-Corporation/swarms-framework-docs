@@ -418,27 +418,28 @@ except SwarmRouterRunError as e:
 
 `fallback_swarms` is validated at construction like `swarm_type`. If it includes `"AgentRearrange"`, `rearrange_flow` must be set. With autosave on, `metadata.json` records which swarm served the run and every failed attempt.
 
-## Factory Pattern
+## Swarm Registry
 
-The router maintains a per-instance factory dispatch table and a swarm cache:
+Each swarm type is described once, in a module-level registry. An entry names the class, the router settings passed to its constructor, the model settings for any agents the swarm builds for itself, and whether it receives the collaboration prompt. One method builds every type from its entry, and the router caches the swarm it builds:
 
 ```python
 # Internal layout
-self._swarm_factory = {
-    "SequentialWorkflow": self._create_sequential_workflow,
-    "ConcurrentWorkflow": self._create_concurrent_workflow,
-    "AgentRearrange":     self._create_agent_rearrange,
-    "MixtureOfAgents":    self._create_mixture_of_agents,
-    "HierarchicalSwarm":  self._create_hierarchical_swarm,
-    "GroupChat":          self._create_group_chat,
-    "HeavySwarm":         self._create_heavy_swarm,
-    # ... one entry per factory-backed SwarmType ...
-    # Note: "auto" and "AutoSwarmBuilder" have no entry here — see the
+_SWARM_SPECS = {
+    "SequentialWorkflow": _SwarmSpec(
+        SequentialWorkflow, (*_BASE_SETTINGS, "channel"), collab=True
+    ),
+    "MajorityVoting": _SwarmSpec(
+        MajorityVoting,
+        (*_BASE_SETTINGS, "channel"),
+        models={"consensus_agent_model_name": None},
+    ),
+    # ... one entry per SwarmType ...
+    # Note: "auto" and "AutoSwarmBuilder" have no entry here. See the
     # warning under "Supported Swarm Types" above.
 }
 
 # First run() builds, subsequent runs reuse:
-swarm = self._swarm_cache.get(cache_key) or factory(*args, **kwargs)
+swarm = self._swarm_cache.get(cache_key) or self._build_swarm(swarm_type)
 self._swarm_cache[cache_key] = swarm
 ```
 
