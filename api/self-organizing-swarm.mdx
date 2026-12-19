@@ -13,7 +13,7 @@ It is an inference-only port of the harness from s³, "Simple Scaling of Swarms 
 How one run works:
 
 1. **Build.** Every member gets a fresh `Agent`, a random public name such as `agent_17`, and a shuffled list of teammates. Agents are rebuilt on every `run()`, so runs never share history.
-2. **Work.** Each member runs in its own thread and carries on as soon as its own tool call returns. No member waits for a slower one.
+2. **Work.** Each member runs in its own thread and carries on as soon as its own tool call returns. No member waits for a slower one. When [telemetry](/deployment/telemetry) is on and `run()` is called inside an active span, these threads and the final-answer threads in step 6 carry the caller's tracing context, so each member's `Agent.run` span nests under the span that called `run()`.
 3. **Notify.** When a message arrives, the recipient gets a notice between its model calls listing unread counts by sender. The notice never includes message contents. The member calls `read_messages` to read them.
 4. **Idle.** A member that ends a response without a tool call becomes idle and spends nothing. A new message wakes it.
 5. **Finish.** A member answers with a line that starts with `####`. The work phase ends when an answer passes the verifier, when a task tool calls `solve()`, when every member is idle or finished, or when the token allowance or `timeout` runs out.
