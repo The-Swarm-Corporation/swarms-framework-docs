@@ -32,7 +32,6 @@ agents:
     system_prompt: "You are an expert research analyst specializing in technology trends."
     max_loops: 1
     autosave: true
-    dashboard: false
     verbose: true
     dynamic_temperature_enabled: true
     saved_state_path: "research_agent.json"
@@ -61,7 +60,6 @@ agents:
     system_prompt: "You are a financial analyst expert."
     max_loops: 1
     autosave: true
-    dashboard: false
     verbose: true
     dynamic_temperature_enabled: true
     saved_state_path: "finance_agent.json"
@@ -77,7 +75,6 @@ agents:
     system_prompt: "You are a stock market analysis expert."
     max_loops: 2
     autosave: true
-    dashboard: false
     verbose: true
     dynamic_temperature_enabled: false
     saved_state_path: "stock_agent.json"
@@ -142,7 +139,6 @@ swarm_architecture:
 | `model_name` | string | No | "gpt-5.4" (the `Agent` class default) | LLM model to use |
 | `max_loops` | integer | No | 1 | Maximum number of execution loops |
 | `autosave` | boolean | No | true | Enable automatic state saving |
-| `dashboard` | boolean | No | false | Enable agent dashboard |
 | `verbose` | boolean | No | false | Enable verbose logging |
 | `dynamic_temperature_enabled` | boolean | No | false | Enable dynamic temperature adjustment |
 | `saved_state_path` | string | No | null | Path to save agent state |
@@ -412,7 +408,6 @@ agents:
     system_prompt: "You are a production-ready agent with error handling."
     max_loops: 3
     autosave: true
-    dashboard: true
     verbose: true
     retry_attempts: 5
     context_length: 8000
