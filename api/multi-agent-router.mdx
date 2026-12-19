@@ -92,11 +92,11 @@ def run(self, task: str) -> dict
 Batch route tasks to the appropriate agents sequentially.
 
 ```python
-def batch_run(self, tasks: List[str] = []) -> list
+def batch_run(self, tasks: Optional[List[str]] = None) -> list
 ```
 
 **Parameters:**
-- `tasks` (List[str]): List of tasks to route
+- `tasks` (Optional[List[str]]): List of tasks to route. Leaving it out routes nothing and returns an empty list
 
 **Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list; the batch keeps going. The router's conversation is created once and never reset, so with a history `output_type` such as `"dict"` or `"str"`, each result also contains every earlier task routed by this router. Use `output_type="final"`, or a new router, when each result must stand alone.
 
@@ -105,11 +105,11 @@ def batch_run(self, tasks: List[str] = []) -> list
 Concurrently route tasks to the appropriate agents.
 
 ```python
-def concurrent_batch_run(self, tasks: List[str] = []) -> list
+def concurrent_batch_run(self, tasks: Optional[List[str]] = None) -> list
 ```
 
 **Parameters:**
-- `tasks` (List[str]): List of tasks to route
+- `tasks` (Optional[List[str]]): List of tasks to route. Leaving it out routes nothing and returns an empty list
 
 **Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list.
 
