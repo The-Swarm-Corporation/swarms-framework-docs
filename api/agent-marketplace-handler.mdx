@@ -112,13 +112,9 @@ Fetch a prompt and fold it into the owning agent:
 
 - appends the prompt body to `agent.system_prompt`
 - sets `agent_name` / `name` **only if** `agent.agent_name` still equals the default sentinel `"swarm-worker-01"` (a value comparison, not a flag — an agent deliberately named `"swarm-worker-01"` is treated as unnamed and gets overwritten)
-- sets `agent_description` / `description` **only if** it is `None`
+- sets `agent_description` / `description` **only if** it is `None` or still the default description that `Agent.__init__` gives it (also a value comparison, so a description you pass that equals the default is overwritten too)
 
 Defaults to the agent's configured `marketplace_prompt_id`.
-
-<Note>
-`Agent.__init__` gives `agent_description` a generic default string rather than `None`, so the description back-fill only fires when you explicitly pass `agent_description=None`.
-</Note>
 
 ## Publishing
 
