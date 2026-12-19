@@ -43,7 +43,7 @@ agent.run("Research low-latency cloud data warehouses, then dive deep on GCP.")
 When the conversation approaches the limit, Swarms:
 
 1. Summarizes the conversation with an LLM call.
-2. With `persistent_memory=True`, copies `MEMORY.md` to `archive/history_<timestamp>.md`, then wipes it and re-seeds it with the summary as a single `System` message.
+2. With `persistent_memory=True`, copies `MEMORY.md` to `archive/history_<timestamp>.md`, then wipes it and re-seeds it with the summary as a single `user` message.
 3. Rebuilds `agent.short_memory` (system prompt + rules + summary).
 4. In an autonomous run, rebuilds the request as the summary plus the prompt for the subtask in progress.
 

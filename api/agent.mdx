@@ -1295,12 +1295,12 @@ The agent ships with two complementary memory controls that work together to man
 
 #### Persistent Memory
 
-With `persistent_memory=True` the agent reads and writes a `MEMORY.md` file under `$WORKSPACE_DIR/agents/{agent_name}/MEMORY.md`. Every message is appended to this file, and the next agent constructed with the same name loads it back into `agent.short_memory` as a `System` message.
+With `persistent_memory=True` the agent reads and writes a `MEMORY.md` file under `$WORKSPACE_DIR/agents/{agent_name}/MEMORY.md`. Every message is appended to this file, and the next agent constructed with the same name loads it back into `agent.short_memory` as a `user` message. With an integer `max_loops`, `run` sends it to the model with the rest of the history.
 
 The default is `persistent_memory=False` — no on-disk state at all, so the agent starts from a blank slate every run. If you opt in, use the same `agent_name` each time, since the memory file is keyed on it.
 
 <Warning>
-  Loading the file does not guarantee the model reads it. `run` builds its request from the non-`System` turns (or, with `max_loops="auto"`, from the task and `messages`), and the preload is a `System` message. To give the model prior context, pass it in `system_prompt`, the task, or `messages`. See [Agent memory](/agents/agent-memory).
+  The preload is not sent when you pass `messages`, which replace the earlier history in the request until a compaction replaces it with a summary, or with `max_loops="auto"`, where `run` builds its request from the task and `messages`. In those cases, pass prior context in `system_prompt`, the task, or `messages`. See [Agent memory](/agents/agent-memory).
 </Warning>
 
 ```python
