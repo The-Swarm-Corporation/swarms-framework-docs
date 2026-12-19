@@ -347,6 +347,8 @@ def batch_agent_execution(
 
 **Raises:** `ValueError` when `agents` and `tasks`, or `agents` and `imgs`, differ in length. The check runs before any agent starts. Any other batch setup failure is raised as `Exception`.
 
+The executor carries the caller's OpenTelemetry context into each worker thread, so agent spans nest under the span that called this function.
+
 ```python
 from swarms import Agent, batch_agent_execution
 
