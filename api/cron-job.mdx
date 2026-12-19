@@ -43,7 +43,7 @@ cron = CronJob(
 </ParamField>
 
 <ParamField path="interval" type="str" default="None">
-  The interval string (e.g., "5seconds", "10minutes", "1hour"). Must be greater than zero. A malformed or empty value raises `CronJobConfigError` at construction. Leaving it `None` is accepted at construction, but `run()` then raises `CronJobExecutionError`
+  The interval string (e.g., "5seconds", "10minutes", "1hour"). Must be greater than zero. Whitespace between the number and the unit is allowed ("5 seconds"); a malformed value, an unsupported unit, or trailing characters ("5seconds!!") raises `CronJobConfigError` at construction. Leaving it `None` is accepted at construction, but `run()` then raises `CronJobConfigError`
 </ParamField>
 
 <ParamField path="job_id" type="str" default="None">
@@ -120,7 +120,8 @@ cron.run(
 </ResponseField>
 
 **Raises:**
-- `CronJobExecutionError`: If scheduling failed (including when no `interval` was configured), or if the job gave up after exhausting `max_consecutive_errors`. The message names the failure count and the last error.
+- `CronJobConfigError`: If no `interval` was configured
+- `CronJobExecutionError`: If scheduling failed, or if the job gave up after exhausting `max_consecutive_errors`. The message names the failure count and the last error.
 
 **Behavior:**
 - Schedules the task according to the configured interval
