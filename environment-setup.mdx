@@ -65,7 +65,7 @@ The fastest way to get started is to create a `.env` file in your project root:
 </ParamField>
 
 <ParamField path="SWARMS_LLM_BACKEND" type="string" default="unset">
-  Which library makes model calls: `litellm` or `routehub`. When unset, Swarms uses RouteHub if it is installed (`pip install "swarms[fast]"`) and LiteLLM otherwise. Any other value raises `ValueError`, and naming a library that is not installed raises `ImportError`.
+  Which library makes model calls: `litellm` or `routehub`. When unset, Swarms uses RouteHub if it is installed (`pip install "swarms[fast]"`) and LiteLLM otherwise. Any other value raises `ValueError`, and naming a library that is not installed raises `ImportError`. Read once, when `swarms` is imported.
 
   ```bash
   SWARMS_LLM_BACKEND="litellm"
