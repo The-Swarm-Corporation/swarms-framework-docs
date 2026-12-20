@@ -263,6 +263,23 @@ def log_tree_execution(self, task: str, selected_agent: TreeAgent, result: Any) 
 
 ## ForestSwarm Methods
 
+### find_relevant_tree_and_agent()
+
+Returns the first tree, in `trees` order, that has a relevant agent for the task, together with that agent.
+
+```python
+def find_relevant_tree_and_agent(
+    self, task: str
+) -> Tuple[Optional[Tree], Optional[TreeAgent]]
+```
+
+**Parameters:**
+- `task` (str): The task to find a relevant agent for
+
+**Returns:** A `(Tree, TreeAgent)` pair, or `(None, None)` if no tree has a relevant agent
+
+This is what `run()` uses, so the agent is looked up once per run. Matching an agent can make an embedding call per agent, so prefer this over calling `find_relevant_tree()` and then `Tree.find_relevant_agent()` yourself.
+
 ### find_relevant_tree()
 
 Returns the first tree, in `trees` order, that has a relevant agent for the task.
@@ -288,10 +305,10 @@ def run(self, task: str, img: str = None, *args, **kwargs) -> Any
 - `task` (str): The task to execute
 - `img` (str, optional): Optional image input
 
-**Returns:** The result of the task execution. Returns the string `"No relevant agent found to handle this task."` when no tree matches
+**Returns:** The result of the task execution. Returns the string `"No relevant agent found to handle this task."` when no agent matches the task, whether because no tree matched or because the matched tree had no relevant agent.
 
 <Warning>
-`run()` does not raise. Any exception during routing or execution is swallowed and `run()` returns `None`; the error is logged only when `verbose=True`.
+`run()` propagates whatever the selected tree or agent raises, so a failed model call surfaces instead of coming back as `None`. Wrap the call if you need a run to fail softly.
 </Warning>
 
 ### batched_run()
