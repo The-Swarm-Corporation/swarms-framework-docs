@@ -36,6 +36,7 @@ description: A turn-based, self-selecting multi-agent conversation for debate, b
 - `respond(score, message)` decision via `RESPOND_TOOL`
 - Threshold-based speaker selection with a recency penalty to rotate the floor
 - Auto-equips the `respond` tool into agents (`auto_equip=True`)
+- `call_agent` tool: a speaker can name the participant who answers next (`agent_calls=True`)
 - Conversation history tracking and flexible output formats
 
 ## Basic Example
@@ -150,7 +151,7 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
 </ParamField>
 
 <ParamField path="auto_equip" type="bool" default="True">
-  Auto-inject the `respond` tool into agents that lack it.
+  Auto-inject the `respond` tool, and `call_agent` when `agent_calls=True`, into agents that lack them.
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="False">
@@ -163,6 +164,10 @@ quick = GroupChat(agents=[proponent, opponent], max_loops=6)
 
 <ParamField path="score_only_bids" type="bool" default="False">
   When `True`, agents bid with a score alone and only the winner is then asked for its reply. One extra call per turn, but the losing agents no longer write full replies.
+</ParamField>
+
+<ParamField path="agent_calls" type="bool" default="True">
+  Give each agent the `call_agent` tool, so a speaker can name the participant who answers next. See [Calling a specific agent](#calling-a-specific-agent).
 </ParamField>
 
 ## Methods
@@ -223,6 +228,45 @@ result = chat.run("Debate the tradeoffs of autonomous agents.")
 ```
 
 The tool asks for a call to `respond(score, message)`, sent with `tool_choice="auto"`; an agent that answers in prose instead stays silent that turn. In the call, `score` (`0..1`) is how much the agent wants to speak, and `message` is the reply (empty string to stay silent). Each turn, only the single agent with the highest recency-adjusted `score` above `threshold` gets its `message` published.
+
+## Calling a specific agent
+
+With `agent_calls=True` (the default), each agent also carries a `call_agent(agent_name, score, message)` tool. An agent uses it in place of `respond` when its message asks one participant to do something, such as check a result or supply a fact.
+
+- The call competes in the bidding round with its `score`, like any other bid.
+- If it wins, the message is posted to the whole group opening with `@agent_name`.
+- The named agent then takes the next turn without a bidding round, so that turn makes one model call instead of one per agent.
+- If the named agent gives no reply, the turn goes back to normal bidding.
+- A call to a name that is not another participant is posted as an ordinary message.
+
+```python
+from swarms import Agent, GroupChat
+
+agents = [
+    Agent(
+        agent_name="Planner",
+        system_prompt=(
+            "You compute nothing yourself. Give each step, one at a time, "
+            "to the specialist who should do it."
+        ),
+        model_name="gpt-5.4",
+        max_loops=1,
+    ),
+    Agent(
+        agent_name="Geometer",
+        system_prompt="You compute areas and volumes when asked by name.",
+        model_name="gpt-5.4",
+        max_loops=1,
+    ),
+]
+
+chat = GroupChat(agents=agents, max_loops=8)
+chat.run("A tank has radius 3 m and height 5 m. What is its volume?")
+```
+
+Agents use `call_agent` for a message that is a request to one participant. An agent that answers the whole group and adds a request at the end usually still calls `respond`, and the addressed agent then bids for the floor as usual.
+
+With `auto_equip=False`, add the tool yourself next to `RESPOND_TOOL`: `from swarms.structs.groupchat import CALL_AGENT_TOOL`. Pass `agent_calls=False` to leave the tool and its prompt note out.
 
 ## Use Cases
 
