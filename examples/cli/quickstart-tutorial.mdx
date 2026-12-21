@@ -269,22 +269,17 @@ swarms autoswarm \
 
 ## Step 8 — Deep Analysis with Heavy Swarm
 
-For research-grade depth, `heavy-swarm` decomposes the task into specialist questions and runs each through a worker for multiple loops:
+For research-grade depth, `heavy-swarm` decomposes the task into specialist questions and runs each through a worker:
 
 ```bash
 swarms heavy-swarm \
   --task "What are the second-order economic effects of AI coding assistants on the software labor market over the next five years?" \
-  --loops-per-agent 3 \
   --worker-model-name "claude-opus-4-7" \
   --question-agent-model-name "gpt-5.4" \
   --verbose
 ```
 
-This costs more (3 loops × N workers × 1 question-generator) but produces noticeably deeper output than a single LLM call. Use sparingly.
-
-<Warning>
-In swarms 15.0.3 this command fails before any agent runs (`Failed to run HeavySwarm: ... unexpected keyword argument 'loops_per_agent'`): the CLI still passes `loops_per_agent` and `random_loops_per_agent`, which `HeavySwarm` no longer accepts. Until the CLI is fixed, run the same analysis from Python with `HeavySwarm(question_agent_model_name="gpt-5.4", worker_model_name="claude-opus-4-7", max_loops=1).run(task)`. See the [HeavySwarm reference](/api/heavy-swarm).
-</Warning>
+This costs more than a single LLM call, since the question agent and every worker each make their own call, but produces noticeably deeper output. Use sparingly.
 
 ---
 

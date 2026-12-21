@@ -331,8 +331,8 @@ swarms autoswarm \
 
 Run HeavySwarm with specialized agents for complex task analysis. HeavySwarm breaks down tasks into questions and uses worker agents to process them.
 
-<Warning>
-  `swarms heavy-swarm` fails on every invocation in Swarms 15.0.3. The CLI always passes `loops_per_agent` and `random_loops_per_agent` to the `HeavySwarm` constructor, which no longer accepts them, so construction raises `TypeError` and the CLI prints a "HeavySwarm Error" panel. `--loops-per-agent` and `--random-loops-per-agent` have no counterpart in `HeavySwarm` any more. Until the CLI is fixed, use the Python API:
+<Note>
+  Swarms 18.0.1 and earlier fail on every run of this command with `HeavySwarm.__init__() got an unexpected keyword argument 'loops_per_agent'`. The fix for [kyegomez/swarms#4534](https://github.com/kyegomez/swarms/issues/4534) removes `--loops-per-agent` and `--random-loops-per-agent`, which have no counterpart in `HeavySwarm`. On a release without it, use the Python API:
 
   ```python
   from swarms import HeavySwarm
@@ -347,7 +347,7 @@ Run HeavySwarm with specialized agents for complex task analysis. HeavySwarm bre
   ```
 
   See [HeavySwarm](/api/heavy-swarm) for every parameter.
-</Warning>
+</Note>
 
 **Usage:**
 ```bash
@@ -358,10 +358,8 @@ swarms heavy-swarm --task <task> [OPTIONS]
 - `--task` - Task for HeavySwarm to process
 
 **Optional Parameters:**
-- `--loops-per-agent` - Number of execution loops per agent (default: 1). Not accepted by `HeavySwarm`; see the warning above
 - `--question-agent-model-name` - Model for question generation (default: "gpt-5.4")
 - `--worker-model-name` - Model for worker agents (default: "gpt-5.4")
-- `--random-loops-per-agent` - Enable random loops (1-10 range). Not accepted by `HeavySwarm`; see the warning above
 - `--verbose` - Enable verbose output
 
 **Examples:**
