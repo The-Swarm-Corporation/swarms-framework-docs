@@ -587,7 +587,7 @@ Commonly used constructor parameters:
 </ParamField>
 
 <ParamField path="max_tokens" type="int" default="4000">
-  Maximum output tokens per call
+  Maximum output tokens per call. OpenAI's o1, o3, o4, gpt-5 and gpt-6 families receive it as `max_completion_tokens`. A `max_tokens` you pass to `run` or `arun` is sent the same way, unless you also give `max_completion_tokens` a value
 </ParamField>
 
 <ParamField path="stream" type="bool" default="False">
