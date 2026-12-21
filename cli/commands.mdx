@@ -332,7 +332,7 @@ swarms autoswarm \
 Run HeavySwarm with specialized agents for complex task analysis. HeavySwarm breaks down tasks into questions and uses worker agents to process them.
 
 <Note>
-  Swarms 18.0.1 and earlier fail on every run of this command with `HeavySwarm.__init__() got an unexpected keyword argument 'loops_per_agent'`. The fix for [kyegomez/swarms#4534](https://github.com/kyegomez/swarms/issues/4534) removes `--loops-per-agent` and `--random-loops-per-agent`, which have no counterpart in `HeavySwarm`. On a release without it, use the Python API:
+  Swarms 12.0.4 through 18.0.1 fail on every run of this command with `HeavySwarm.__init__() got an unexpected keyword argument 'loops_per_agent'`. The fix for [kyegomez/swarms#4534](https://github.com/kyegomez/swarms/issues/4534) removes `--loops-per-agent` and `--random-loops-per-agent`, which have no counterpart in `HeavySwarm`. On a release without it, use the Python API:
 
   ```python
   from swarms import HeavySwarm
