@@ -32,7 +32,6 @@ agents:
     system_prompt: "You are an expert research analyst specializing in technology trends."
     max_loops: 1
     autosave: true
-    dashboard: false
     verbose: true
     saved_state_path: "research_agent.json"
     user_name: "researcher"
@@ -60,7 +59,6 @@ agents:
     system_prompt: "You are a financial analyst expert."
     max_loops: 1
     autosave: true
-    dashboard: false
     verbose: true
     saved_state_path: "finance_agent.json"
     user_name: "swarms_corp"
@@ -75,7 +73,6 @@ agents:
     system_prompt: "You are a stock market analysis expert."
     max_loops: 2
     autosave: true
-    dashboard: false
     verbose: true
     saved_state_path: "stock_agent.json"
     user_name: "stock_user"
@@ -139,7 +136,6 @@ swarm_architecture:
 | `model_name` | string | No | "gpt-5.4" (the `Agent` class default) | LLM model to use |
 | `max_loops` | integer | No | 1 | Maximum number of execution loops |
 | `autosave` | boolean | No | true | Enable automatic state saving |
-| `dashboard` | boolean | No | false | Enable agent dashboard |
 | `verbose` | boolean | No | false | Enable verbose logging |
 | `saved_state_path` | string | No | null | Path to save agent state |
 | `user_name` | string | No | "default_user" | Username associated with agent |
@@ -408,7 +404,6 @@ agents:
     system_prompt: "You are a production-ready agent with error handling."
     max_loops: 3
     autosave: true
-    dashboard: true
     verbose: true
     retry_attempts: 5
     context_length: 8000
