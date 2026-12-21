@@ -393,13 +393,9 @@ Read a file written by `save()`, `save_spec()` or `save_to_file()`, detecting wh
   The reconstructed workflow
 </ResponseField>
 
-#### `to_json(fast=True, include_conversation=False, include_runtime_state=False)`
+#### `to_json(*, include_conversation=False, include_runtime_state=False)`
 
 Serialize the workflow to a deep JSON export with agents embedded.
-
-<ParamField path="fast" type="bool" default="True">
-  Ignored; kept for backward compatibility
-</ParamField>
 
 <ParamField path="include_conversation" type="bool" default="False">
   Whether to include conversation history
