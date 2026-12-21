@@ -461,51 +461,6 @@ agent = Agent(
 )
 ```
 
-### Tool Registry
-
-`swarms.tools.tool_registry` provides `ToolStorage`, a named registry of tool callables. Tools are keyed by their function name — `add_tool` reads `func.__name__`, so there is no separate label to pass.
-
-```python
-from swarms import Agent
-from swarms.tools.tool_registry import ToolStorage
-
-# Create tool storage
-registry = ToolStorage(
-    name="Research Tools",
-    description="Search and analysis tools for the agent",
-)
-
-# Register tools (keyed by function name: "exa_search", "calculate_metrics")
-registry.add_many_tools([exa_search, calculate_metrics])
-
-# Pull a specific tool back out by name
-search = registry.get_tool("exa_search")
-
-# Hand the registered tools to an agent
-agent = Agent(
-    model_name="gpt-5.4",
-    tools=[registry.get_tool(name) for name in ("exa_search", "calculate_metrics")],
-)
-```
-
-The `tool_registry` decorator registers a function into a `ToolStorage` at definition time:
-
-```python
-from swarms.tools.tool_registry import ToolStorage, tool_registry
-
-storage = ToolStorage(name="Math Tools", description="Arithmetic helpers")
-
-@tool_registry(storage)
-def calculate_roi(investment: float, return_amount: float) -> str:
-    """Calculate return on investment as a percentage."""
-    roi = ((return_amount - investment) / investment) * 100
-    return f"ROI: {roi:.2f}%"
-```
-
-<Note>
-`ToolStorage.list_tools()` returns a JSON string of registry metadata, not a list of callables — build the agent's `tools` list with `get_tool(name)` as shown above.
-</Note>
-
 ## Output Examples
 
 When an agent uses tools, you'll see output like:
@@ -537,6 +492,5 @@ When an agent uses tools, you'll see output like:
 ## Learn More
 
 - [BaseTool API Reference](/api/tools)
-- [Tool Registry](/api/tools)
 - [Model Context Protocol (MCP)](/integrations/mcp)
 - [Swarms Tools Library](https://github.com/The-Swarm-Corporation/swarms-tools)
