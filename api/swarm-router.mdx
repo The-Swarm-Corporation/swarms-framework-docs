@@ -291,7 +291,7 @@ When the swarm has a `batch_run()` of its own, and neither `fallback_swarms` nor
 | `"AgentRearrange"` | Runs up to `batch_size` tasks at a time (10 by default), each on its own copy of the swarm. |
 | `"ConcurrentWorkflow"` | Runs the tasks one after another, each with its own conversation. |
 | `"MajorityVoting"` | Runs the tasks one after another. |
-| `"MultiAgentRouter"` | Routes the tasks one after another. A task that fails is logged and left out of the results. It takes no images. |
+| `"MultiAgentRouter"` | Routes the tasks one after another. A task that fails is logged and left out of the results. Its `batch_run()` takes no images, so the router calls it without `img` or `imgs`, logs a warning, and runs the tasks without the images. |
 
 Every other swarm type, any router with `fallback_swarms`, and any call that sets `max_workers` runs the tasks through `run()` in parallel on a thread pool. Each task gets its own copy of the router and its own swarm, so no two tasks share a conversation. The tracing context follows each task into its worker thread. A task's swarm is dropped when the task ends, so `usage` leaves out the tokens spent by agents that swarm built for itself, such as a `HierarchicalSwarm` director, and `active_swarm_type` and `fallback_attempts` keep the values the last `run()` gave them.
 
