@@ -63,7 +63,6 @@ from swarms.structs.agent_loader import AgentConfig
 | `autosave` | `Optional[bool]` | |
 | `dashboard` | `Optional[bool]` | |
 | `verbose` | `Optional[bool]` | |
-| `dynamic_temperature_enabled` | `Optional[bool]` | `dynamic_temperature` |
 | `saved_state_path` | `Optional[str]` | |
 | `user_name` | `Optional[str]` | |
 | `stopping_token` | `Optional[str]` | |
@@ -281,7 +280,7 @@ def load_agents_from_csv(
   `Agent` arguments applied to every loaded agent, overriding the file, for example `model_name="gpt-5.4"`.
 </ParamField>
 
-Each row is validated as an [`AgentConfig`](#agentconfig), so columns use its field names or aliases (`name`, `description`, `model`, `dynamic_temperature`, `streaming`). A blank CSV cell means unset, so the `Agent` default applies. Rows are built on `max_workers` threads and returned in file order. Rows that fail validation are printed and skipped.
+Each row is validated as an [`AgentConfig`](#agentconfig), so columns use its field names or aliases (`name`, `description`, `model`, `streaming`). A blank CSV cell means unset, so the `Agent` default applies. Rows are built on `max_workers` threads and returned in file order. Rows that fail validation are printed and skipped.
 
 ### create_agent_file()
 
