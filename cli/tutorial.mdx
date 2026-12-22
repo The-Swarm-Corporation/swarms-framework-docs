@@ -232,25 +232,7 @@ swarms heavy-swarm \
   --question-agent-model-name "gpt-5.4"
 ```
 
-<Warning>
-  In Swarms 15.0.3, `swarms heavy-swarm` fails on every invocation. The CLI always passes `loops_per_agent` and `random_loops_per_agent` to the `HeavySwarm` constructor, which no longer accepts them, so it raises `TypeError` and the CLI prints a "HeavySwarm Error" panel. `--loops-per-agent` and `--random-loops-per-agent` have no counterpart in `HeavySwarm` any more. Run it from Python instead:
-
-  ```python
-  from swarms import HeavySwarm
-
-  swarm = HeavySwarm(
-      question_agent_model_name="gpt-5.4",
-      worker_model_name="claude-sonnet-4-6",
-      variant="default",  # or "medium", "heavy"
-      max_loops=1,
-  )
-  result = swarm.run(
-      "What are the second-order consequences of widespread AI coding assistants on the software job market?"
-  )
-  ```
-
-  See [HeavySwarm](/api/heavy-swarm) for every parameter. Deep runs get expensive, so check costs first with `swarms models --info <name>`.
-</Warning>
+Deep runs get expensive, so check costs first with `swarms models --info <name>`.
 
 ---
 

@@ -110,7 +110,11 @@ Each `.md` file uses frontmatter for `name`, `description`, `model_name`, `tempe
 
 ## Deep analysis
 
-`swarms heavy-swarm` currently fails on every run with a `TypeError`, because the CLI passes `loops_per_agent` and `random_loops_per_agent` to a `HeavySwarm` constructor that no longer accepts them. Use the [Python API](/api/heavy-swarm) instead. `swarms llm-council --task "..."` works, and needs OpenAI, Google, Anthropic, and xAI keys for its default members.
+```bash
+swarms heavy-swarm --task "Analyze the current market trends in renewable energy"
+```
+
+See [heavy-swarm](/cli/commands#heavy-swarm) for its options. `swarms llm-council --task "..."` needs OpenAI, Google, Anthropic, and xAI keys for its default members.
 
 ## Configuration templates
 
