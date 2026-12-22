@@ -74,7 +74,7 @@ Run it:
 swarms init
 ```
 
-The wizard handles missing pieces gracefully — leave a key blank if you don't have one yet. It overwrites any existing `.env` in the project directory. When it finishes you'll have:
+The wizard handles missing pieces gracefully — leave a key blank if you don't have one yet. If the project directory already has a `.env`, it is updated in place and your other entries are kept. When it finishes you'll have:
 
 - `<project_dir>/.env`           — your API keys
 - `<project_dir>/workspace/`     — the workspace directory
