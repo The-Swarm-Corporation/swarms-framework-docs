@@ -233,7 +233,6 @@ The council uses `ThreadPoolExecutor` to evaluate all dimensions simultaneously:
 ```python
 evaluation = council.run(task_response)
 
-# Output structure (when output_type="dict"). Judge entries appear in dimension order.
 [
     {"role": "User", "content": "Task response..."},
     {"role": "accuracy_judge", "content": "Accuracy analysis..."},
