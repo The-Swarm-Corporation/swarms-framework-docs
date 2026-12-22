@@ -53,7 +53,7 @@ graph TD
 | `self_reflexion_preset_agents` | `bool` | `True` | Passed to `SelfConsistencyAgent` as `preset_agents`. `True` votes on the samples with the built-in majority voting agent. Set it to `False` to vote with `aggregator_agent` |
 | `aggregator_agent` | `Optional[Agent]` | `None` | Your own agent that votes on the self-consistency samples. Needs `self_reflexion_preset_agents=False` |
 
-The constructor raises `ReasoningAgentInitializationError` when `max_loops` is `0`, or when `model_name` or `swarm_type` is empty. An unknown `swarm_type` is not caught until `run()`, which then raises `ReasoningAgentExecutorError`. Both exceptions live in `swarms.agents.reasoning_agent_router`.
+The constructor raises `ReasoningAgentInitializationError` when `max_loops` is less than `1`, or when `model_name` or `swarm_type` is empty. An unknown `swarm_type` is not caught until `run()`, which then raises `ReasoningAgentExecutorError`. Both exceptions live in `swarms.agents.reasoning_agent_router`.
 
 ## Available Agent Types
 
