@@ -84,7 +84,7 @@ def run(self, task: str)
 
 **Process flow:**
 1. Clears the conversation and records the task as a `User` message, so each run starts fresh
-2. Runs the six judges in parallel. Each judge's analysis is recorded under its own name as it finishes
+2. Runs the six judges in parallel. Once every judge has finished, each analysis is recorded under its judge's name in dimension order
 3. Sends the aggregator the task and every judge's analysis as separate chat turns, each labelled with the judge's name
 4. Records the aggregator's report and returns the formatted conversation
 
@@ -230,10 +230,11 @@ The council uses `ThreadPoolExecutor` to evaluate all dimensions simultaneously:
 
 ## Example Output
 
+With `output_type="dict"`, `run` returns the whole conversation, with the judge entries in dimension order:
+
 ```python
 evaluation = council.run(task_response)
 
-# Output structure (when output_type="dict"). Judge entries appear in the order the judges finished.
 [
     {"role": "User", "content": "Task response..."},
     {"role": "accuracy_judge", "content": "Accuracy analysis..."},
