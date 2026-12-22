@@ -295,14 +295,14 @@ Generate and execute an autonomous swarm configuration based on a task. The comm
 
 **Usage:**
 ```bash
-swarms autoswarm --task <task> --model <model>
+swarms autoswarm --task <task> [options]
 ```
 
 **Required Parameters:**
 - `--task` - Task description for the swarm
-- `--model` - Model name for swarm generation (e.g., "gpt-5.4"). It has no default; omitting it fails with "Model name cannot be empty"
 
 **Optional Parameters:**
+- `--model` - Model that generates the swarm (default: "gpt-5.4")
 - `-o`, `--output` - Output file path for the generated Python script
 - `-d`, `--output-dir` - Directory to create the generated Python script in (created if missing; ignored when `-o` is given)
 - `--no-run` - Only write the generated Python file; do not execute the swarm
