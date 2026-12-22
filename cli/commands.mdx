@@ -154,7 +154,7 @@ swarms agent \
 - `--mcp-url` - MCP server URL to load tools from
 - `--marketplace-prompt-id` - Fetch the system prompt from the Swarms marketplace (requires `SWARMS_API_KEY`); replaces `--system-prompt`
 - `--auto-generate-prompt` - Build the system prompt from the agent's name, description, and existing prompt
-- `--dynamic-context-window` - Enable the dynamic context window. `Agent` turns this on by default, but `swarms agent` passes `False` unless you give the flag
+- `--dynamic-context-window` / `--no-dynamic-context-window` - Turn the dynamic context window on or off (default: on). When on, only the latest history that fits `--context-length` is sent to the model
 - `--output-type` - Output type (e.g., "str", "json")
 
 **Examples:**
