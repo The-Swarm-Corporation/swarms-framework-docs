@@ -425,11 +425,11 @@ swarms models [--provider <name>] [--search <pattern>] [--info <model>]
 ```
 
 **Parameters:**
-- `--provider <name>` — Restrict the list to one provider (e.g. `anthropic`, `openai`, `groq`). The provider is the prefix before `/` in the model name, or inferred from names such as `gpt-*`, `claude*`, and `gemini*`
+- `--provider <name>` — Restrict the list, or a `--search`, to one provider (e.g. `anthropic`, `openai`, `groq`). The provider is the prefix before `/` in the model name, or inferred from names such as `gpt-*`, `claude*`, and `gemini*`
 - `--search <pattern>` — Substring + fuzzy search by model name (up to 40 results)
 - `--info <model>` — Show context window, capabilities, and per-1M-token pricing
 
-The flags do not combine: `--info` takes precedence over `--search`, which takes precedence over `--provider`. The catalog is LiteLLM's model map, so it reflects the LiteLLM version you have installed.
+`--provider` and `--search` combine; `--info` takes precedence over both. The command exits with status `1` when the provider has no models, nothing matches the search, or the `--info` model is unknown, so scripts can detect the failure. The catalog is LiteLLM's model map, so it reflects the LiteLLM version you have installed.
 
 **Examples:**
 
@@ -446,6 +446,11 @@ swarms models --provider anthropic
 Fuzzy-search:
 ```bash
 swarms models --search opus
+```
+
+Fuzzy-search within one provider:
+```bash
+swarms models --provider anthropic --search opus
 ```
 
 Detailed info — useful before swapping a model in another command:
