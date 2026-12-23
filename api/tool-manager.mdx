@@ -115,7 +115,7 @@ When `agent.tools` is set, the whole batch goes to the local executor, which onl
 
 ### MCP servers
 
-`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead.
+`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. The call carries the run's images. If that summary call fails, a fixed sentence is recorded instead.
 
 ### Handoffs
 
@@ -407,7 +407,7 @@ Raises `AgentToolExecutionError` when the local batch fails every attempt.
 def execute_tools(response: Any, loop_count: int) -> None
 ```
 
-Run the local tool calls in a reply once and record their output. A `None` reply is logged and skipped. When the executor returns nothing (a text reply), the method returns without recording, printing, or summarizing. Otherwise it records the formatted output as a `"Tool Executor"` turn, prints it, and, when `tool_call_summary=True`, records a summary from `temp_llm_instance_for_tool_summary()`. Raises whatever the executor raises.
+Run the local tool calls in a reply once and record their output. A `None` reply is logged and skipped. When the executor returns nothing (a text reply), the method returns without recording, printing, or summarizing. Otherwise it records the formatted output as a `"Tool Executor"` turn, prints it, and, when `tool_call_summary=True`, records a summary from `temp_llm_instance_for_tool_summary()`. The summary prompt holds the run's task and the tool output, and the call carries the run's images. Raises whatever the executor raises.
 
 ### tool_execution_retry
 

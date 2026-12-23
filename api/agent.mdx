@@ -323,7 +323,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="tool_call_summary" type="bool" default="False">
-  After callable tools run, make a separate LLM call that summarises their output and add the summary to the conversation. Off by default, so a tool turn is one model call. MCP tool results are always summarised this way.
+  After callable tools run, make a separate LLM call that summarises their output and add the summary to the conversation. Off by default, so a tool turn is one model call. MCP tool results are always summarised this way. The summary call gets the run's task and the images passed as `img` or `imgs`, so the summary can use them.
 </ParamField>
 
 <ParamField path="tool_retry_attempts" type="int" default="3">
