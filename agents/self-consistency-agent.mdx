@@ -147,7 +147,7 @@ The agent uses `ContextThreadPoolExecutor` to generate the responses concurrentl
 
 When `eval=True` and you pass `answer`, `run()` checks whether `answer` appears in any response as a whole word or number. If none contains it, `run()` returns `None` and skips aggregation. Without `answer`, the check is skipped.
 
-`run()` records the task, the list of responses, and the aggregated answer (as `"Majority Voting Agent"`) in `agent.conversation`. That conversation is not cleared between calls, so a second `run()` or `batched_run()` returns the earlier tasks' messages too. Create a new `SelfConsistencyAgent`, or read only the last message, when you need one task's result on its own.
+Each `run()` starts a new conversation and records the task, the list of responses, and the aggregated answer (as `"Majority Voting Agent"`) in it. It returns only that task's messages, so a second `run()`, or each task in `batched_run()`, gets a result of its own. `agent.conversation` holds the conversation of the run that started last. When `batched_run()` runs tasks at once with `max_workers`, leave `eval` off and use the built-in aggregator, since eval notes and a custom `aggregator_agent` are still shared across the overlapping runs.
 
 ## Output Formats
 
@@ -164,4 +164,4 @@ When `eval=True` and you pass `answer`, `run()` checks whether `answer` appears 
 2. **Model Selection**: Choose models with strong reasoning capabilities
 3. **Evaluation Mode**: Enable for tasks with known correct answers
 4. **Final Answer Only**: Set `output_type="final"` to get just the aggregated answer
-5. **Batch Processing**: Use `batched_run` for multiple related tasks, and remember that results accumulate in one conversation
+5. **Batch Processing**: Use `batched_run` for multiple related tasks. Each task's result holds only that task, with the limits above when tasks run at once
