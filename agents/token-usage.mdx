@@ -176,11 +176,11 @@ It covers the system prompt, the whole conversation in `agent.short_memory`, and
 
 ## Usage across a swarm
 
-Every structure below returns a new dict with the same five keys. It adds up `Agent.usage` for its agents, plus any calls the structure makes outside them. Because agent totals are lifetime totals, the structure totals grow across runs too, and an agent shared with another workflow contributes what it spent there as well. Snapshot before and after a run to isolate it.
+Every structure below returns a new dict with the same five keys, built by adding up `Agent.usage`. Because agent totals are lifetime totals, the structure totals grow across runs too, and an agent shared with another workflow contributes what it spent there as well. Snapshot before and after a run to isolate it.
 
 ### SwarmRouter.usage
 
-`router.usage` adds up the `agents` you passed in and whatever each swarm the router built spends on its own. That covers agents a swarm creates for itself, such as a `HierarchicalSwarm` director or the `HeavySwarm` workers. It also covers the `MultiAgentRouter` boss and the `HeavySwarm` question generator, which are model clients rather than agents, and the planner and judge a `PlannerWorkerSwarm` builds for each run. An agent held in several places is counted once.
+`router.usage` sums `Agent.usage` over the `agents` you passed in, plus every `Agent` that a swarm the router has built holds as an attribute, directly or in a list or tuple. That covers agents the swarm creates for itself, such as a `HierarchicalSwarm` director. Each agent is counted once.
 
 ```python
 from swarms import Agent, SwarmRouter
@@ -204,9 +204,9 @@ print(router.usage)
 print("director:", router.usage["total_tokens"] - workers)
 ```
 
-<Note>
-  When `router.batch_run()` runs its tasks in parallel, each task builds its own swarm and drops it at the end, so `router.usage` leaves out what those swarms spent on their own. [`SwarmRouter`](/api/swarm-router) lists the swarm types that run a batch another way.
-</Note>
+<Warning>
+  `router.usage` only finds agents stored as attributes of the built swarm, alone or in a list or tuple. It misses agents a swarm keeps anywhere else. With `swarm_type="HeavySwarm"`, the workers live in a dict and the question generator is not an `Agent`, so `router.usage` reports only the agents you passed in. Read `router.swarm.usage` after the run instead. `router.swarm` is the swarm that ran last.
+</Warning>
 
 ### GraphWorkflow.usage
 
@@ -297,7 +297,7 @@ Like `agent.usage`, the totals grow across runs, and an agent shared with anothe
 | --- | --- | --- |
 | `agent.usage` | Every provider call by the agent's own model clients | Never; a new or loaded agent starts at zero |
 | `agent.input_tokens` | Estimated size of the next request | Recomputed on each access |
-| `router.usage` | The agents you passed in, plus what each swarm it built spends on its own | Never |
+| `router.usage` | `agents` plus `Agent` attributes of the swarms it built | Never; derived from agent totals |
 | `ReasoningAgentRouter.usage` | The reasoning agent the latest `run()` built | When a `run()` builds a new agent |
 | `workflow.usage` (`GraphWorkflow`) | Agent nodes, including nested subgraphs | Never; derived from agent totals |
 | `swarm.usage` (`HeavySwarm`) | Question generation plus every agent in `swarm.agents` | Never |
