@@ -25,7 +25,7 @@ $WORKSPACE_DIR/agents/{agent_name}/
     `-- history_<timestamp>.md
 ```
 
-On construction, Swarms reads `MEMORY.md` and adds it to `agent.short_memory` as a single `System` message. Every `conversation.add(...)` then writes through to disk so nothing is lost on exit.
+On construction, Swarms reads `MEMORY.md` and adds it to `agent.short_memory` as a single `user` message. Every `conversation.add(...)` then writes through to disk so nothing is lost on exit.
 
 ## Basic example
 
@@ -53,27 +53,16 @@ print(persistent_agent.short_memory.memory_md_path)
 
 ## Resume across restarts
 
-Re-instantiate an agent with the **same** `agent_name` and `persistent_memory=True`. The prior log is loaded into `agent.short_memory` as one `System` message, and new turns keep appending to the same file.
+Re-instantiate an agent with the **same** `agent_name` and `persistent_memory=True`. The prior log is loaded into `agent.short_memory` as one `user` message, `run()` sends it to the model with the rest of the history, and new turns keep appending to the same file.
 
 Changing the name starts a fresh memory folder; `id` changes between runs and is not used as the key.
 
 <Warning>
-  `agent.run()` does not currently send that `System` message to the model, so a resumed agent does not see its earlier sessions on its own. Until it does, put the log into `system_prompt` yourself. The system prompt is never written to `MEMORY.md`, so this does not make the log grow.
+  The loaded log is not sent when you pass `run(messages=...)`, which replaces the earlier history in the request until a compaction replaces it with a summary, or with `max_loops="auto"`, where requests start from the task and `messages`. In those cases, put the log into `system_prompt` yourself. The system prompt is never written to `MEMORY.md`, so this does not make the log grow.
 </Warning>
 
 ```python
-import os
-from pathlib import Path
-
 from swarms import Agent
-
-memory_file = Path(
-    os.getenv("WORKSPACE_DIR", "agent_workspace"),
-    "agents",
-    "ResearchAssistant",
-    "MEMORY.md",
-)
-earlier = memory_file.read_text() if memory_file.exists() else ""
 
 # Second process, hours later
 agent = Agent(
@@ -81,10 +70,6 @@ agent = Agent(
     model_name="gpt-5.4",
     max_loops=1,
     persistent_memory=True,
-    system_prompt=(
-        "You are a research assistant.\n\n"
-        f"Your notes from earlier sessions:\n{earlier}"
-    ),
 )
 
 agent.run("Compare BigQuery vs AlloyDB for our latency requirements.")
