@@ -155,7 +155,7 @@ print(results)  # ["Function 'add' result:\n5"]
 </ParamField>
 
 <ParamField path="sequential" type="bool" default="False">
-  Run the calls one after another instead of in a thread pool
+  Run the calls one after another instead of in a thread pool. In the thread pool, a tool function with `sequential = True` still runs alone: the calls before it finish first, and the calls after it start only once it is done
 </ParamField>
 
 <ParamField path="max_workers" type="int" default="4">
@@ -166,13 +166,37 @@ print(results)  # ["Function 'add' result:\n5"]
   Format each result as `"Function '<name>' result:\n<value>"`. With `False`, return the raw values
 </ParamField>
 
+<ParamField path="raise_on_error" type="bool" default="False">
+  Raise `ToolExecutionError` naming the first failed call, in call order, instead of returning each error in its slot. The agent passes `True`, so `tool_retry_attempts` still re-runs a batch with a failed call
+</ParamField>
+
 <ResponseField name="return" type="Union[List[Any], List[str]]">
-  One result per tool call, in call order. `[]` when the response is `None`, is not valid JSON, or contains no tool calls
+  One result per tool call, in call order. `[]` when the response is `None`, is not valid JSON, or contains no tool calls. A call that fails, including one naming an unknown tool, does not stop the others: its slot holds the exception (`ToolExecutionError` or `ToolNotFoundError`), or with `return_as_string=True` the text `"Function '<name>' result:\nTool call failed: <error>"`
 </ResponseField>
 
 **Raises:**
 - `ToolValidationError`: If neither `function_map` nor `tools` is set
-- `ToolExecutionError`: If a call names an unknown function or a function raises
+- `ToolExecutionError`: If the response cannot be processed, or, with `raise_on_error=True`, if any call fails
+
+To run a tool alone, set `sequential` on the function:
+
+```python
+def write_file(path: str, content: str) -> str:
+    """Write content to a file."""
+    ...
+
+write_file.sequential = True
+tool = BaseTool(tools=[read_file, write_file])
+```
+
+Check each slot when you call this method yourself:
+
+```python
+results = tool.execute_function_calls_from_api_response(
+    response, return_as_string=False
+)
+failed = [r for r in results if isinstance(r, Exception)]
+```
 
 #### convert_funcs_into_tools
 
