@@ -42,7 +42,7 @@ from swarms import HierarchicalSwarm
   Format for the final output of the swarm
 </ParamField>
 
-<ParamField path="feedback_director_model_name" type="str" default="gpt-5.4">
+<ParamField path="feedback_director_model_name" type="str" default="gpt-6.2-sol">
   Model for the separate agent that writes director feedback when `director_feedback_on=True`
 </ParamField>
 
@@ -50,7 +50,7 @@ from swarms import HierarchicalSwarm
   Name identifier for the director agent
 </ParamField>
 
-<ParamField path="director_model_name" type="str" default="gpt-5.4">
+<ParamField path="director_model_name" type="str" default="gpt-6.2-sol">
   Model name for the main director agent
 </ParamField>
 
@@ -106,7 +106,7 @@ from swarms import HierarchicalSwarm
   When `True`, a judge agent scores the worker outputs after each step and returns a `JudgeReport`. It replaces director feedback, and its report becomes the previous-loop result the next loop builds on.
 </ParamField>
 
-<ParamField path="judge_agent_model_name" type="str" default="gpt-5.4">
+<ParamField path="judge_agent_model_name" type="str" default="gpt-6.2-sol">
   Model used by the judge agent when `agent_as_judge=True`.
 </ParamField>
 
