@@ -8,7 +8,7 @@ icon: "wand-magic-sparkles"
 
 The `AutoSwarmBuilder` class automatically builds and manages swarms of AI agents by intelligently decomposing tasks and creating specialized agents as needed. It uses a sophisticated boss agent system to delegate work, design agent architectures, and orchestrate multi-agent collaboration.
 
-The boss agent's reply is parsed and validated against a Pydantic schema. Malformed JSON or a schema mismatch triggers a repair retry that feeds the error back to the model; if no valid reply arrives within the budget, a `ValueError` is raised.
+The boss agent's reply is parsed and validated against a Pydantic schema. Malformed JSON or a schema mismatch triggers a repair retry that sends the model its invalid reply, if there was one, and the error; if no valid reply arrives within the budget, a `ValueError` is raised.
 
 Each `run()` is recorded as an `AutoSwarmBuilder.run` trace span when telemetry is enabled. When the swarm is executed, the `SwarmRouter.run` span nests under it, so the build phase and the delegated run share one trace. See [Telemetry](/deployment/telemetry).
 
@@ -53,7 +53,7 @@ from swarms import AutoSwarmBuilder
 </ParamField>
 
 <ParamField path="additional_llm_args" type="dict" default="{}">
-  Additional arguments to pass to the LiteLLM wrapper
+  Additional arguments to pass to the LiteLLM wrapper. `response_format` is ignored, because the builder sets its own schema
 </ParamField>
 
 <ParamField path="auto_execute" type="bool" default="False">
@@ -147,7 +147,8 @@ Runs the swarm builder on a given task, creating agents based on execution type.
 </ResponseField>
 
 **Raises:**
-- `ValueError`: If swarm_type is invalid, or if the generated spec fails validation (see `create_agents()`)
+- `ValueError`: If swarm_type is invalid, if the generated spec fails validation (see `create_agents()`), or if `task` is blank and `run()` returns agents without executing them (`"return-agents"` and `"return-agents-objects"`)
+- `AgentLLMError`: If the call to the boss model fails. The original error is its `__cause__`
 - `Exception`: If there's an error during swarm execution
 
 ---
@@ -174,6 +175,9 @@ Designs a multi-agent team for `task` and executes it. Generates one validated `
 
 The router is built with `output_type="dict"` and the builder's `max_loops`. The spec's `rules` and `multi_agent_collab_prompt` fields are not applied to the agents.
 
+**Raises:**
+- `AgentLLMError`: If the call to the boss model fails. The original error is its `__cause__`
+
 ---
 
 ### `create_agents()`
@@ -197,7 +201,8 @@ Creates agent specifications for a given task using the boss agent.
 </ResponseField>
 
 **Raises:**
-- `ValueError`: If no valid reply arrives within the repair budget, if two agents share an `agent_name`, or if the roster exceeds `max_agents`
+- `ValueError`: If `task` is blank, if no valid reply arrives within the repair budget, if two agents share an `agent_name`, or if the roster exceeds `max_agents`
+- `AgentLLMError`: If the call to the boss model fails. The original error is its `__cause__`
 
 ---
 
@@ -252,6 +257,7 @@ Creates a SwarmRouter configuration for a given task.
 
 **Raises:**
 - `ValueError`: If the reply fails validation, names a `swarm_type` outside `SwarmType`, repeats an `agent_name`, or exceeds `max_agents`
+- `AgentLLMError`: If the call to the boss model fails. The original error is its `__cause__`
 
 ---
 
@@ -261,7 +267,7 @@ Creates a SwarmRouter configuration for a given task.
 def batch_run(self, tasks: List[str]) -> List[Any]
 ```
 
-Runs the swarm builder on a list of tasks sequentially. Each task goes through `run()`, so each gets its own trace span.
+Runs the swarm builder on a list of tasks sequentially. Each task goes through `run()`, so each gets its own trace span. An error raised by one task's run stops the batch.
 
 **Parameters:**
 
@@ -342,7 +348,8 @@ To design the agents and run them from one consistent spec, use `build_and_run_s
 
 **Raises:**
 - `ValueError`: If no valid reply arrives within the repair budget
-- `Exception`: If the call to the boss model fails, or building or running the `SwarmRouter` fails
+- `AgentLLMError`: If the call to the boss model fails. The original error is its `__cause__`
+- `Exception`: If building or running the `SwarmRouter` fails
 
 ---
 
