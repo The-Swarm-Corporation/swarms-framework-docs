@@ -547,8 +547,7 @@
               "community/contributing",
               "community/contributing-to-docs",
               "community/code-of-conduct",
-              "community/development-setup",
-              "community/bounty-program"
+              "community/development-setup"
             ]
           },
           {
@@ -574,6 +573,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/community/bounty-program",
+      "destination": "/community/contributing"
+    },
     {
       "source": "/api/swarm-rearrange",
       "destination": "/api/agent-rearrange"
