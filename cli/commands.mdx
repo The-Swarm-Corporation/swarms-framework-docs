@@ -36,6 +36,8 @@ swarms init [--dir <path>]
   Keys already exported in your shell are reported but are only written to `.env` if you type them again.
 </Note>
 
+**Without a terminal:** when stdin is not a terminal (CI, Docker builds, piped input), `init` skips every prompt and does not read the piped input. It uses `--dir` or the current directory, creates the default workspace, and collects no keys. If a `.env` already exists, its entries are kept, including `WORKSPACE_DIR`. Add keys to `.env` yourself or export them.
+
 **Example:**
 ```bash
 swarms init                    # fully interactive
