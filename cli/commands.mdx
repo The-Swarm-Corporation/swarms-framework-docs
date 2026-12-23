@@ -138,7 +138,7 @@ swarms agent \
 - `--task` - Task for the agent to run
 
 **Optional Parameters:**
-- `--model-name` - LLM model to use (default: "gpt-5.4", the `Agent` class default)
+- `--model-name` - LLM model to use (default: "gpt-6.2-sol", the `Agent` class default)
 - `--temperature` - Temperature setting (0.0-2.0)
 - `--max-loops` - Maximum loops (integer or "auto" for autonomous). Any other value exits with an error
 - `--interactive` - After the first response to `--task`, keep prompting you for follow-up input (default: off)
@@ -300,7 +300,7 @@ swarms autoswarm --task <task> --model <model>
 
 **Required Parameters:**
 - `--task` - Task description for the swarm
-- `--model` - Model name for swarm generation (e.g., "gpt-5.4"). It has no default; omitting it fails with "Model name cannot be empty"
+- `--model` - Model name for swarm generation (default: "gpt-6.2-sol", the `Agent` class default)
 
 **Optional Parameters:**
 - `-o`, `--output` - Output file path for the generated Python script
