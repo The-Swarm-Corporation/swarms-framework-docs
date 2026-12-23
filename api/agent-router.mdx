@@ -24,7 +24,7 @@ pip install -U swarms
 ## Class Definition
 
 ```python
-from swarms.structs.agent_router import AgentRouter
+from swarms import AgentRouter
 ```
 
 ## Attributes
@@ -130,8 +130,7 @@ This method updates the agent's embedding to include its conversation history, w
 ### Basic Medical Use Case
 
 ```python
-from swarms import Agent
-from swarms.structs.agent_router import AgentRouter
+from swarms import Agent, AgentRouter
 
 # Initialize the router
 agent_router = AgentRouter(
@@ -183,8 +182,7 @@ if result:
 ### Finance Analysis Use Case
 
 ```python
-from swarms import Agent
-from swarms.structs.agent_router import AgentRouter
+from swarms import Agent, AgentRouter
 
 # Define specialized finance agents
 finance_agents = [
@@ -224,7 +222,7 @@ if risk_task:
 ### Custom Embedding Model
 
 ```python
-from swarms.structs.agent_router import AgentRouter
+from swarms import AgentRouter
 
 # Use a different embedding model
 router = AgentRouter(
@@ -242,8 +240,7 @@ cohere_router = AgentRouter(
 ### Dynamic Agent Addition
 
 ```python
-from swarms import Agent
-from swarms.structs.agent_router import AgentRouter
+from swarms import Agent, AgentRouter
 
 # Initialize empty router
 router = AgentRouter(embedding_model="text-embedding-ada-002")
