@@ -41,7 +41,7 @@ The council evaluates responses across six key dimensions:
   Description of the council's purpose
 </ParamField>
 
-<ParamField path="model_name" type="str" default="gpt-5.4">
+<ParamField path="model_name" type="str" default="gpt-6.2-sol">
   Model for the six judge agents when `judge_agent_model_name` is not set. Setting it to `None` raises `ValueError`.
 </ParamField>
 
@@ -57,7 +57,7 @@ The council evaluates responses across six key dimensions:
   Stored on the instance but not used. Judges and the aggregator always run with `max_loops=1`.
 </ParamField>
 
-<ParamField path="aggregation_model_name" type="str" default="gpt-5.4">
+<ParamField path="aggregation_model_name" type="str" default="gpt-6.2-sol">
   Model name for the aggregator agent that writes the final report.
 </ParamField>
 

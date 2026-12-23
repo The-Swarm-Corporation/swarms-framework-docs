@@ -73,9 +73,9 @@ Three parameters set the models:
 
 | Parameter | Default | Used by |
 |---|---|---|
-| `model_name` | `"gpt-5.4"` | The six judges, unless `judge_agent_model_name` is set |
+| `model_name` | `"gpt-6.2-sol"` | The six judges, unless `judge_agent_model_name` is set |
 | `judge_agent_model_name` | `None` | The six judges. Takes precedence over `model_name` |
-| `aggregation_model_name` | `"gpt-5.4"` | The aggregator that writes the report |
+| `aggregation_model_name` | `"gpt-6.2-sol"` | The aggregator that writes the report |
 
 Set both the judge model and `aggregation_model_name`, or the aggregator still runs on `gpt-5.4`. A common choice is a fast model for the judges and a stronger one for the report.
 
