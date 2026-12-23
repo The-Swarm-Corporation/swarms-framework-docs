@@ -372,7 +372,7 @@ schema = base_model_to_openai_function(WeatherQuery)
   A dict of the form `{"function_call": {"name": ...}, "functions": [{"name", "description", "parameters"}]}`
 </ResponseField>
 
-The model's docstring `Args:` section fills in each property's `description` when the field does not already set one. Indented continuation lines belong to the parameter above them, so a wrapped description such as `city` above is kept whole.
+The model's docstring `Args:` or NumPy-style `Parameters` section fills in each property's `description` when the field does not already set one. Indented continuation lines belong to the parameter above them, so a wrapped description such as `city` above is kept whole.
 
 ## MCP Tools Integration
 
