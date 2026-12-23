@@ -87,7 +87,7 @@ The agent converts each callable to an OpenAI function schema when it is constru
 | Schema field | Comes from |
 | --- | --- |
 | `name` | The function's `__name__` |
-| `description` | The docstring text before its first section (`Args:`, `Returns:`, a NumPy-style `Parameters`, ...) |
+| `description` | The docstring text before its first section (`Args:`, `Returns:`, a NumPy-style `Parameters`, ...), or the whole docstring when no text comes before it |
 | Parameter types | The type annotations |
 | Parameter descriptions | `Annotated[type, "description"]` metadata, else the parameter's entry under `Args:` or a NumPy-style `Parameters`, else the parameter name |
 | `required` | Every parameter without a default |
