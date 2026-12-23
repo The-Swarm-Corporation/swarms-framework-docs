@@ -26,11 +26,11 @@ from swarms import HeavySwarm
   Description of the swarm's purpose and capabilities
 </ParamField>
 
-<ParamField path="question_agent_model_name" type="str" default="gpt-5.4">
+<ParamField path="question_agent_model_name" type="str" default="gpt-6.2-sol">
   Language model for question generation. The decomposer sends no temperature or top-p, so it runs on providers that reject the two together, such as Anthropic
 </ParamField>
 
-<ParamField path="worker_model_name" type="str" default="gpt-5.4">
+<ParamField path="worker_model_name" type="str" default="gpt-6.2-sol">
   Language model for every agent the variant builds: the specialist workers and the synthesis agent or captain
 </ParamField>
 
