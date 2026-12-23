@@ -71,8 +71,8 @@ Swarms supports multiple output formats through the `output_type` parameter. `ou
 - `"json"` — the full conversation history serialized as a JSON string (an array of message dicts, **not** a single schema-shaped object)
 - `"yaml"` — the conversation history as a YAML string
 - `"dict-all-except-first"` — every message after the system prompt and the first input, as a list of message dicts. This is the default `output_type` of several multi-agent harnesses (`HeavySwarm`, `HierarchicalSwarm`, `ConcurrentWorkflow`, `LLMCouncil`, `PlannerWorkerSwarm`, and others)
-- `"list-final"` — the content of the last message, wrapped in a single-item list
-- `"dict-final"`: the last message as a dict with its `role`, `content`, `timestamp` and `message_id`
+- `"list-final"` — the content of the last message, wrapped in a single-item list, or `[]` for an empty conversation
+- `"dict-final"`: the last message as a dict with its `role`, `content`, `timestamp` and `message_id`, or `{}` for an empty conversation
 
 <Warning>
   The `"xml"` and `"basemodel"` output types were removed. Neither is in `OutputType` any more, and a run with either one raises `ValueError: Invalid type: <type>` after the model has answered. Use [`output_schema`](#validated-pydantic-output) instead.
