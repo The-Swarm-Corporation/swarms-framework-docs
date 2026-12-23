@@ -1,0 +1,122 @@
+---
+title: "EvoAgentSwarm"
+description: "Grow a multi-agent team from one seed agent with LLM-driven mutation and selection"
+icon: "dna"
+---
+
+## Overview
+
+`EvoAgentSwarm` is based on [EvoAgent: Towards Automatic Multi-Agent Generation via Evolutionary Algorithms](https://arxiv.org/abs/2406.14228). You give it one seed `Agent`. It runs the seed on the task, then for each generation an evolution model mutates the current parents into new specialist agents, the children run concurrently, a judge keeps the best `population_size` of them as the next parents, and the final parents' outputs are synthesized into one answer. You never write the specialist roles yourself.
+
+```mermaid
+graph TD
+    A[Task] --> B[Seed agent runs]
+    B --> C[Mutate parents into mutation_count child specs]
+    C --> D[Children run concurrently]
+    D --> E[Judge keeps top population_size]
+    E --> F{More generations?}
+    F -->|Yes| C
+    F -->|No| G[Synthesize kept outputs]
+```
+
+The run follows these steps:
+
+1. The task is added to the conversation and the seed agent runs on it.
+2. For each of `num_generations` generations:
+   - The evolution model receives every parent's name, system prompt and output, and returns `mutation_count` new agent specs (name and system prompt).
+   - Each spec becomes an `Agent` with the spec's name and system prompt, the seed agent's `model_name` and `max_loops=1`. Specs past `mutation_count` are dropped. All children run the task concurrently through `run_agents_concurrently`.
+   - A child that raises is dropped from the generation. If every child fails, `run` raises `RuntimeError("No child agent succeeded")`.
+   - The evolution model ranks the surviving children's outputs; the top `population_size` become the next parents.
+3. The evolution model synthesizes the last parents' outputs into one answer, added as `Synthesizer`.
+
+The task, the seed output, every surviving child output and the synthesis are recorded in the swarm's `Conversation`, and `run` returns it formatted by `output_type`.
+
+## Installation
+
+```bash
+pip install -U swarms
+```
+
+## Attributes
+
+<ParamField path="seed_agent" type="Agent" required>
+  The agent the population evolves from. Its `model_name` is also used for every child agent. Children do not inherit its tools or other settings.
+</ParamField>
+
+<ParamField path="population_size" type="int" default="3">
+  Children kept as parents after each generation.
+</ParamField>
+
+<ParamField path="num_generations" type="int" default="2">
+  Number of mutate, run and select rounds.
+</ParamField>
+
+<ParamField path="mutation_count" type="int" default="4">
+  Child agents spawned per generation. Keep it larger than `population_size` so selection has something to drop.
+</ParamField>
+
+<ParamField path="evolution_model_name" type="str" default="gpt-5.4">
+  LiteLLM model used for mutation, selection and the final synthesis. Mutation uses structured output, so pick a model that supports `response_format`.
+</ParamField>
+
+<ParamField path="output_type" type="OutputType" default="str-all-except-first">
+  How the conversation history is returned (for example `str-all-except-first`, `dict`, `list`, `final`).
+</ParamField>
+
+<ParamField path="conversation" type="Conversation" default="Conversation()">
+  The conversation the run writes to. A fresh one is created per swarm, but `run` does not clear it, so a second `run` on the same swarm appends to the first run's history.
+</ParamField>
+
+## Methods
+
+### run()
+
+```python
+def run(self, task: str) -> Any
+```
+
+**Parameters:**
+- `task` (str): The task every agent works on.
+
+**Returns:** The conversation history formatted by `output_type`. It holds the task, the seed output, every surviving child output of every generation, then the synthesized answer under `Synthesizer`. The default `str-all-except-first` leaves out the task.
+
+**Raises:**
+- `RuntimeError`: If every child agent in a generation fails
+
+**Model calls per run:** 1 seed run, up to `num_generations * mutation_count` child runs, and `2 * num_generations + 1` evolution model calls.
+
+## Usage Examples
+
+```python
+from swarms import Agent, EvoAgentSwarm
+
+seed = Agent(
+    agent_name="Analyst",
+    system_prompt="You analyze business problems and give a concrete recommendation.",
+    model_name="gpt-5.4-mini",
+    max_loops=1,
+)
+
+swarm = EvoAgentSwarm(
+    seed_agent=seed,
+    population_size=2,
+    num_generations=2,
+    mutation_count=4,
+    evolution_model_name="gpt-5.4",
+    output_type="final",
+)
+
+print(swarm.run("Should a 20-person SaaS startup expand into the EU this year?"))
+```
+
+With `output_type="final"` only the synthesized answer is returned; use `str-all-except-first` to see every evolved agent's output.
+
+## Limitations
+
+- Crossover is not a separate step yet: the mutation prompt sees every parent's spec and output, so traits can carry over, but there is no explicit pairwise merge.
+- The judge is asked to reply with bracketed indices such as `[2] [0]`. They are read in order, out-of-range and repeated indices are skipped, and if none remain the first child is kept.
+- There is no custom `judge_agent` or `synthesizer_agent`; both use `evolution_model_name`.
+
+## Source Code
+
+View the [source code on GitHub](https://github.com/kyegomez/swarms/blob/master/swarms/structs/evo_agent_swarm.py)
