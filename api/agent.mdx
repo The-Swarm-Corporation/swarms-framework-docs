@@ -195,7 +195,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="dynamic_context_window" type="bool" default="True">
-  When `True`, the text rendering of the conversation history (`short_memory.return_history_as_string()`) drops its oldest characters until it fits within `context_length` tokens. It affects every path that sends or measures the history as text, such as `transforms`, `plan()`, and `input_tokens`.
+  When `True`, the text rendering of the conversation history (`short_memory.return_history_as_string()`) drops its oldest characters until it fits within `context_length` tokens. It affects every path that sends or measures the history as text, such as `plan()` and `input_tokens`.
 </ParamField>
 
 <ParamField path="context_compression" type="bool" default="True">
@@ -215,7 +215,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="transforms" type="Union[TransformConfig, dict, MessageTransforms]" default="None">
-  Message transforms (`TransformConfig` from `swarms.structs.transforms`, an equivalent dict, or a `MessageTransforms` you already built) applied to the history before each LLM call. Any other value except `None` raises `TypeError` when the agent is built. When set, the agent sends a flattened text rendering of the transformed history instead of its structured message transcript.
+  Message transforms (`TransformConfig` from `swarms.structs.transforms`, an equivalent dict, or a `MessageTransforms` you already built) applied to the history before each request in the agent's main loop. Any other value except `None` raises `TypeError` when the agent is built. When set, the agent applies them to the same message list it sends without transforms, keeping roles, tool calls and tool results, and sends the result as messages. When compression drops messages, it also drops any tool result whose tool call was dropped, and any tool call whose result was dropped.
 </ParamField>
 
 <ParamField path="streaming_on" type="bool" default="False">
