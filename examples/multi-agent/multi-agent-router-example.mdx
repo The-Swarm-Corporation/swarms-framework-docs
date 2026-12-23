@@ -13,7 +13,7 @@ Reference: [MultiAgentRouter](/api/multi-agent-router).
 1. The task is added to the router's conversation as `user`.
 2. The boss model replies with JSON: a list of handoffs, each with `reasoning`, `agent_name` and an optional rewritten `task`.
 3. The router runs the chosen agent on the rewritten task, or on the original task when the boss gave none.
-4. The agent's answer is added to the conversation under the agent's name, and the conversation is returned in the format set by `output_type`.
+4. Each chosen agent's answer is added to the conversation under that agent's name, and the conversation is returned in the format set by `output_type`.
 
 ## 1. Route a task
 
@@ -77,19 +77,19 @@ The workers use `output_type="final"` so that each run returns only the agent's 
 
 | `output_type` | Returns |
 |---|---|
-| `"dict"` (default) | The list of messages: the task as `user`, then the chosen agent's answer under its name |
-| `"final"` | Only the last message's content, which is the agent's answer |
+| `"dict"` (default) | The list of messages: the task as `user`, then each chosen agent's answer under its name |
+| `"final"` | Only the last message's content, which is the last chosen agent's answer |
 | `"str"` | The whole conversation as one string |
 
 The boss's reasoning is never added to the conversation. To see it, keep `print_on=True`.
 
 <Note>
-When the boss splits a task across several agents, the router runs them all at the same time but records only the first agent's answer. The other answers are dropped. Write descriptions that make one agent the clear choice, or use a [ConcurrentWorkflow](/examples/concurrent-workflow-example) when you want every agent's answer.
+When the boss splits a task across several agents, the router runs them all at the same time and records every answer, in the order the boss listed the agents. `"final"` returns only the last of them, so use `"dict"` or `"str"` to read them all.
 </Note>
 
 ## 3. Route several tasks
 
-`batch_run()` routes tasks one after another. With `output_type="final"`, each result is that task's answer.
+`batch_run()` routes tasks one after another. With `output_type="final"`, each result is that task's answer, or the last agent's answer when the boss picks several.
 
 ```python
 router = MultiAgentRouter(
