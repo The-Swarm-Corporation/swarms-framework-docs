@@ -45,7 +45,7 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
     Planning ends on the first response that contains a tool call. Only `create_plan` and, when `handoffs` is set, `handoff_task` run in this phase. If no attempt produces a tool call within `max_planning_attempts` requests, the run raises an error.
   </Step>
   <Step title="Subtask execution">
-    Your own `tools` are added to the tool list after planning. The loop then picks the first pending subtask whose dependencies have all completed, in plan order. `priority` is recorded but does not reorder the plan. A subtask whose dependency failed or was skipped is marked `skipped`.
+    Your own `tools` are added to the tool list after planning. Of the pending subtasks whose dependencies have all completed, the loop then picks the one with the highest `priority`: `critical` first, then `high`, `medium` and `low`. Plan order breaks ties, and a missing or unknown priority counts as `medium`. A subtask whose dependency failed or was skipped is marked `skipped`.
 
     For each subtask the agent sends one execution prompt, then iterates. Each iteration checks the context compressor, calls the model once, and runs every tool call in the reply. A subtask ends when:
 
