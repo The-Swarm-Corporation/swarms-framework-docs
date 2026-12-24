@@ -160,7 +160,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 </ParamField>
 
 <ParamField path="system_prompt" type="str | None" default="None">
-  The system prompt that defines agent behavior and expertise. Left as `None`, the agent sends no system message at all. With an integer `max_loops` of 2 or more the loop prompt is still added, and with `max_loops="auto"` the autonomous prompt is, after your text when you give one. For the framework's old general-purpose persona, pass `system_prompt=build_agent_system_prompt()` (from `swarms.prompts.agent_system_prompts`).
+  The system prompt that defines agent behavior and expertise. Left as `None`, the agent sends no system message at all. With `max_loops="auto"` the autonomous prompt is still added, after your text when you give one. For the framework's old general-purpose persona, pass `system_prompt=build_agent_system_prompt()` (from `swarms.prompts.agent_system_prompts`).
   
   ```python
   SYSTEM_PROMPT = """
@@ -380,14 +380,6 @@ asyncio.run(main())
 
 ### Advanced Features
 
-<ParamField path="reasoning_prompt_on" type="bool" default="True">
-  Append the loop prompt to the system prompt when `max_loops` is an integer of 2 or more. It has no effect with `max_loops=1` or `"auto"`, and `interactive=True` turns it off.
-  
-  ```python
-  agent = Agent(max_loops=5, reasoning_prompt_on=True)
-  ```
-</ParamField>
-
 <ParamField path="interactive" type="bool" default="False">
   Enable interactive mode for conversational agents. After each loop except the last, the agent prompts you for a follow-up and adds it to the conversation, so a session takes at most `max_loops - 1` follow-ups. There is no prompt after the final loop, and with `max_loops=1` there is none at all. Typing `custom_exit_command` or pressing Ctrl+C or Ctrl+D at the prompt ends the session early.
   
@@ -513,7 +505,6 @@ research_agent = Agent(
     model_name="claude-sonnet-4-6",
     max_loops=3,
     temperature=0.5,
-    reasoning_prompt_on=True,
     verbose=True,
 )
 ```

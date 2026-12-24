@@ -240,7 +240,7 @@ Members without an answer are then asked once for a final one. In that last step
 - **Pick a tool-calling model.** Messaging and task tools are function calls.
 - **Spell out the answer format in the task.** Members finish with `####`, and the verifier sees only the text after it.
 - **Use `seed`** to make the member names and teammate order repeatable.
-- **Pass agent settings through `agent_kwargs`.** Members are built with `print_on=False`, `reasoning_prompt_on=False`, `persistent_memory=False` and `tool_retry_attempts=1`; values you pass override these.
+- **Pass agent settings through `agent_kwargs`.** Members are built with `print_on=False`, `persistent_memory=False` and `tool_retry_attempts=1`; values you pass override these.
 - **Use `verbose=True`** to log every message as it is sent.
 
 ## Next steps
