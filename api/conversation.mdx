@@ -307,7 +307,7 @@ def export_and_count_categories(self) -> Dict[str, int]
 | `get_str()` | Alias for `return_history_as_string()` |
 | `dynamic_auto_chunking()` | The rendered history trimmed from the front to fit `context_length` tokens |
 | `get_cache_stats()` | Returns `{hits, misses, cached_tokens, hit_rate}` for the history-string cache (only meaningful when `cache_enabled=True`) |
-| `get_last_message_as_string()` / `get_final_message()` | The last message as a `"role: content"` string |
+| `get_last_message_as_string()` | The last message as a `"role: content"` string |
 | `get_final_message_content()` | The last message's content |
 | `return_messages_as_list()` / `return_messages_as_dictionary()` | The history as `{"role", "content"}` dicts |
 | `return_messages_as_strings()` | The history rendered as `"role: content"` strings |
@@ -339,6 +339,8 @@ Call the underlying methods directly:
 - Replace `add_tool_output_to_agent(role, output)` with `add(role, output)`.
 - Replace `search_keyword_in_conversation(keyword)` with `search(keyword)`.
   `search()` converts non-string contents to strings before matching.
+- Replace `get_final_message()` with `get_last_message_as_string()`. Both
+  returned the same string.
 
 `get_visible_messages(agent, turn)` has been removed. It expected top-level
 `turn` and `visible_to` keys that normal messages do not contain. If your
