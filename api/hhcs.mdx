@@ -131,7 +131,9 @@ def batched_run(self, tasks: List[str]) -> List[str]
 **Raises:** `ValueError` if `tasks` is empty
 
 <Note>
-Each task runs on its own shallow copy of the swarm, with its own conversation, and a task that fails returns `"Error processing task: ..."` in its slot. The copies still share the router agent and the member swarms, so tasks that run at the same time can mix their agents' memories. Loop over `run()` when results must stay separate.
+Each task runs on its own copy of the swarm, with its own conversation and router agent, and a task that fails returns `"Error processing task: ..."` in its slot. Each `SwarmRouter` in `swarms` is copied too, so every task gets its own swarm and conversation from it. The copies still share the agents inside each `SwarmRouter`, so tasks that run at the same time can still mix those agents' memories. A member that isn't a `SwarmRouter` is shared whole, so results that go through it can mix too. Loop over `run()` when results must stay separate.
+
+This swarm's `usage` counts every call the batch makes. A member router's own `usage` leaves out the tokens spent by agents its copies built for themselves, such as a `HierarchicalSwarm` director, and its `swarm`, `conversation`, `active_swarm_type` and `fallback_attempts` keep the values the last `run()` gave them.
 </Note>
 
 ### find_swarm_by_name()
