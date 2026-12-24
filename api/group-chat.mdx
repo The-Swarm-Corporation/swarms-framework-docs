@@ -15,6 +15,8 @@ The chat ends when either:
 - `max_loops` total messages have been posted (the initial user task counts as the first), or
 - no agent's bid clears `threshold` on a turn — a conversational lull.
 
+If that happens before any agent has replied, `run` raises `GroupChatNoReplyError` instead of returning an empty result.
+
 Every call to `run` starts from a new conversation, so you can reuse one `GroupChat` instance for unrelated tasks without the previous transcript leaking in. With a `channel`, that new conversation is seeded with what the channel already holds, so the bidders see the earlier discussion.
 
 <Note>
@@ -208,6 +210,8 @@ def run(
 
 **Returns:** the conversation formatted per `output_type`.
 
+**Raises:** `GroupChatNoReplyError` (a `RuntimeError`, in `swarms.structs.groupchat`) when the chat ends without a single reply. The message lists each agent's bid, so you can tell a high `threshold` from a failed model call. In a [`SwarmRouter`](/api/swarm-router) with `fallbacks`, the next swarm type then runs.
+
 ```python
 result = chat.run("Should we adopt AI for medical diagnosis?")
 ```
@@ -226,7 +230,7 @@ def run_batch(self, tasks: List[str]) -> List[Any]
   Tasks to run, each as its own fresh groupchat.
 </ParamField>
 
-**Returns:** a list of formatted outputs, one per task.
+**Returns:** a list of formatted outputs, one per task. A task that ends with no reply raises `GroupChatNoReplyError` and stops the batch.
 
 ## Usage Examples
 
@@ -329,7 +333,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 - Exactly one agent speaks per turn — the highest recency-adjusted bidder above `threshold` — not every agent that clears the bar. This is a turn-based design, not a free-for-all broadcast.
 - There is no human-in-the-loop REPL in this implementation — `run` is fully autonomous and returns when the chat concludes.
 - If an agent's bid raises (for example, a provider error), the failure is logged as a warning and treated as a silent bid for that turn.
-- If no agent produces any reply on the first turn, the chat ends immediately and logs a warning. This usually means an invalid `model_name`, a missing API key, or a model without function-calling support.
+- If no agent replies on the first turn, `run` raises `GroupChatNoReplyError`. When every bid failed, check the `model_name`, the API key and function-calling support; when the bids only scored low, lower `threshold` or give the agents more distinct roles.
 - `run` is traced as a `GroupChat.run` span when [telemetry](/deployment/telemetry) is on.
 
 ## Source Code
