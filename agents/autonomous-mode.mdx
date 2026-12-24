@@ -35,7 +35,7 @@ print(summary)
 Every call to `run()` starts a fresh loop. The plan, subtask statuses and think counter are reset, and the request transcript starts from the `messages` you pass to `run()` (if any) followed by the task.
 
 <Note>
-  Only the task and `run(messages=...)` seed the transcript. Turns from earlier runs, the constructor's `messages`, and a `MEMORY.md` preload are kept in `agent.short_memory`, but autonomous runs do not send them. Pass prior turns to `run(messages=...)` when the agent should continue from them.
+  Only the task and `run(messages=...)` seed the transcript. Turns from earlier runs, the constructor's `messages`, `rules`, and a `MEMORY.md` preload are kept in `agent.short_memory`, but autonomous runs do not send them. Pass prior turns to `run(messages=...)` when the agent should continue from them.
 </Note>
 
 <Steps>
@@ -60,7 +60,7 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
     Execution ends when every subtask is `completed`, `failed` or `skipped`, when no subtask can run, or once `max_subtask_iterations` subtasks have run. A successful `complete_task` call during execution ends it at once and moves to the summary.
   </Step>
   <Step title="Final summary">
-    The agent makes one more model call with a summary prompt that asks for `complete_task`. If the model calls it, a "Task Completion Summary" with a breakdown of every subtask is recorded. If not, the agent assembles a "Task Execution Summary" from the subtask statuses and the model's reply.
+    The agent makes one more model call with a summary prompt that asks for `complete_task`. The request is the run's transcript plus that prompt. `dynamic_context_window` doesn't trim it, so a very large tool result in the last turn can push the request over `context_length`. If the model calls `complete_task`, a "Task Completion Summary" with a breakdown of every subtask is recorded. If not, the agent assembles a "Task Execution Summary" from the subtask statuses and the model's reply.
 
     Both paths return the conversation shaped by `output_type`.
   </Step>

@@ -211,7 +211,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="messages" type="Optional[List[Dict[str, Any]]]" default="None">
-  Prior conversation turns in chat format, e.g. `[{"role": "user", "content": "..."}]`. They seed `short_memory` at construction and are re-sent as context on every run. Keys other than `role` and `content` (`name`, `tool_calls`, `tool_call_id`) are kept as message metadata. To supply turns for a single call instead, pass `messages` to [`run`](#run).
+  Prior conversation turns in chat format, e.g. `[{"role": "user", "content": "..."}]`. They seed `short_memory` at construction and are re-sent as context on every run. With `max_loops="auto"` they aren't sent directly, so pass them to `run` instead. Keys other than `role` and `content` (`name`, `tool_calls`, `tool_call_id`) are kept as message metadata. To supply turns for a single call instead, pass `messages` to [`run`](#run).
 </ParamField>
 
 <ParamField path="transforms" type="Union[TransformConfig, dict, MessageTransforms]" default="None">
