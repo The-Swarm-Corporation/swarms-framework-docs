@@ -121,12 +121,12 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="system_prompt" type="Optional[str]" default="None">
-  The system prompt that defines the agent's behavior and personality. When `None` (the default), the agent sends no system message at all, and no empty `System` row is added to its conversation. Some options append to it during construction: `max_loops="auto"` (autonomous-mode instructions), `reasoning_prompt_on` with integer `max_loops` of 2 or more, `safety_prompt_on`, `react_on`, `handoffs`, and `dynamic_tools`.
+  The system prompt that defines the agent's behavior and personality. When `None` (the default), the agent sends no system message at all, and no empty `System` row is added to its conversation. Some options append to it during construction: `max_loops="auto"` (autonomous-mode instructions), `safety_prompt_on`, `react_on`, `handoffs`, and `dynamic_tools`.
 
-  | `system_prompt` | `max_loops=1` | integer `max_loops >= 2` | `max_loops="auto"` |
-  |---|---|---|---|
-  | not passed | no system message | the loop prompt | the autonomous prompt |
-  | your text | your text | your text, then the loop prompt | your text, then the autonomous prompt |
+  | `system_prompt` | integer `max_loops` | `max_loops="auto"` |
+  |---|---|---|
+  | not passed | no system message | the autonomous prompt |
+  | your text | your text | your text, then the autonomous prompt |
 
   To get the framework's old general-purpose persona back, pass it explicitly: `system_prompt=build_agent_system_prompt()` (from `swarms.prompts.agent_system_prompts`).
 </ParamField>
@@ -231,7 +231,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="interactive" type="bool" default="False">
-  REPL-style mode. After every loop except the last, the agent prompts you for input, and your reply is sent to the model as the next user turn. Each reply uses one loop, so a session takes at most `max_loops - 1` replies, there is no prompt after the final answer, and `max_loops=1` never prompts. Typing `custom_exit_command`, or pressing Ctrl+C or Ctrl+D, ends the session. When `run()` gets no task, an interactive agent prompts for one instead of raising `ValueError`. Setting it turns `reasoning_prompt_on` off. It has no effect with `max_loops="auto"`, which always runs the autonomous loop.
+  REPL-style mode. After every loop except the last, the agent prompts you for input, and your reply is sent to the model as the next user turn. Each reply uses one loop, so a session takes at most `max_loops - 1` replies, there is no prompt after the final answer, and `max_loops=1` never prompts. Typing `custom_exit_command`, or pressing Ctrl+C or Ctrl+D, ends the session. When `run()` gets no task, an interactive agent prompts for one instead of raising `ValueError`. It has no effect with `max_loops="auto"`, which always runs the autonomous loop.
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="False">
@@ -454,10 +454,6 @@ Each collaborator is independently documented. Reach for it directly when you wa
 
 <ParamField path="react_on" type="bool" default="False">
   Append the framework's ReAct prompt to the system prompt.
-</ParamField>
-
-<ParamField path="reasoning_prompt_on" type="bool" default="True">
-  When `max_loops` is an integer of 2 or more, append the framework's loop prompt to the system prompt. It has no effect with `max_loops=1` or `"auto"`, and `interactive=True` turns it off. No per-iteration marker message is added to the conversation.
 </ParamField>
 
 <ParamField path="reasoning_enabled" type="bool" default="False">
@@ -1716,7 +1712,6 @@ agent = Agent(
     agent_name="Iterative-Reasoning-Agent",
     model_name="gpt-5.4",
     max_loops=3,
-    reasoning_prompt_on=True,
     system_prompt="You are an agent that reasons through problems step by step.",
 )
 
@@ -2127,7 +2122,6 @@ agent = Agent(
     plan_enabled=True,
     react_on=True,
     safety_prompt_on=True,
-    reasoning_prompt_on=True,
 
     tool_retry_attempts=5,
     tool_call_summary=True,
