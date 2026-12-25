@@ -54,7 +54,7 @@ from swarms import MixtureOfAgents
   Output format type. `"final"` returns the aggregator's answer; `"all"`, `"list"`, `"dict"` and the other `OutputType` values return the whole conversation in that format
 </ParamField>
 
-<ParamField path="aggregator_model_name" type="str" default="claude-sonnet-5-5">
+<ParamField path="aggregator_model_name" type="str" default="gpt-6.2-sol">
   The model name for the aggregator agent
 </ParamField>
 
@@ -273,6 +273,7 @@ mixture = MixtureOfAgents(
     name="Research-Analysis-Writing-Team",
     description="A team that researches, analyzes, and writes reports",
     agents=[research_agent, analysis_agent, writing_agent],
+    aggregator_model_name="claude-sonnet-4-6",
     layers=3,
     output_type="final"
 )
