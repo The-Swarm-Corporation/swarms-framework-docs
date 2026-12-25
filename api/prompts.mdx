@@ -324,7 +324,7 @@ Framework structures keep their prompts in dedicated modules under `swarms/promp
 | `swarms.prompts.agent_system_prompts` | `AGENT_SYSTEM_PROMPT_3`, `build_agent_system_prompt()` | Opt in with `Agent(system_prompt=build_agent_system_prompt())`. `Agent` sends no system prompt by default |
 | `swarms.prompts.autonomous_agent_prompt` | `autonomous_agent_system_prompt()`, `get_autonomous_agent_prompt()`, `get_autonomous_agent_prompt_with_context()` | `Agent` with `max_loops="auto"` |
 | `swarms.prompts.groupchat_prompt` | `GROUPCHAT_DECIDE_PROMPT` | [GroupChat](/api/group-chat), to ask each agent whether to speak |
-| `swarms.prompts.llm_council_prompts` | `get_gpt_councilor_prompt()`, `get_gemini_councilor_prompt()`, `get_claude_councilor_prompt()`, `get_grok_councilor_prompt()`, `get_chairman_prompt()`, `get_evaluation_prompt(query, responses, evaluator_name)`, `get_synthesis_prompt(query, original_responses, evaluations, id_to_member)` | [LLMCouncil](/api/llm-council) |
+| `swarms.prompts.llm_council_prompts` | `get_gpt_councilor_prompt()`, `get_gemini_councilor_prompt()`, `get_claude_councilor_prompt()`, `get_grok_councilor_prompt()`, `get_chairman_prompt()`, `get_evaluation_prompt(query, responses, evaluator_name)`, `get_synthesis_prompt(id_to_member)` | [LLMCouncil](/api/llm-council) |
 | `swarms.prompts.tree_of_thoughts_prompts` | `TREE_OF_THOUGHTS_SYSTEM_PROMPT` and the `TOT_*` templates | [Tree of Thoughts](/agents/tree-of-thoughts) |
 
 ### Default agent system prompt

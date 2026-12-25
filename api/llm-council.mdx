@@ -19,7 +19,7 @@ pip install -U swarms
 1. **Dispatch**: Task sent to all council members in parallel
 2. **Respond**: Each member independently answers the task
 3. **Evaluate**: Every member reviews and ranks all responses, which are relabelled `Response A`, `Response B`, and so on in a shuffled order. Evaluations run concurrently
-4. **Synthesize**: The Chairman receives every response under its member's name, every evaluation, and the mapping from anonymous IDs to members, and writes the final answer
+4. **Synthesize**: The Chairman receives the task, every response and every evaluation as separate conversation turns labelled with the member's name, then the mapping from anonymous IDs to members, and writes the final answer
 
 Each `run` starts from an empty conversation, so reusing a council for several tasks never mixes their transcripts.
 
@@ -263,7 +263,7 @@ All council prompts live in `swarms.prompts.llm_council_prompts`. Use them to gi
 | `get_grok_councilor_prompt()` | Grok councilor system prompt |
 | `get_chairman_prompt()` | Chairman system prompt |
 | `get_evaluation_prompt(query, responses, evaluator_name)` | Peer-ranking task sent to each member |
-| `get_synthesis_prompt(query, original_responses, evaluations, id_to_member)` | Synthesis task sent to the Chairman |
+| `get_synthesis_prompt(id_to_member)` | Synthesis task sent to the Chairman after the conversation turns |
 
 ```python
 from swarms import Agent, LLMCouncil
