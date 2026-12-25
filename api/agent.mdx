@@ -2221,7 +2221,7 @@ except AgentError as e:
 | `AgentRunError` | Nothing in the current source | No |
 | `AgentLLMInitializationError` | Nothing in the current source | No |
 
-When the primary model fails, `run` moves to the next model in `fallback_models` (see [Fallback models](#fallback-models)). Once the list is exhausted, the last model's `AgentLLMError` is raised; read the provider's own exception from `error.__cause__`. Provider errors such as an authentication failure are wrapped the same way, so they also move `run` to the next model. Errors raised outside the model call, such as a bug in your stopping function, raise at once without trying another model.
+When the primary model fails, `run` moves to the next model in `fallback_models` (see [Fallback models](#fallback-models)). Once the list is exhausted, the last model's `AgentLLMError` is raised; read the provider's own exception from `error.__cause__`. Provider errors such as an authentication failure are wrapped the same way, so they also move `run` to the next model. So does a refusal (a finish reason of `refusal` or `content_filter`): its `__cause__` is a `ModelRefusalError` from `swarms.utils.litellm_wrapper`. Errors raised outside the model call, such as a bug in your stopping function, raise at once without trying another model.
 
 <Warning>
   The classes are not all importable from the same place. `swarms.structs.agent` re-exports only `AgentInitializationError`, `AgentLLMError`, `AgentOutputSchemaError`, `AgentRunError`, and `AgentToolExecutionError`. `from swarms.structs.agent import AgentError` raises `ImportError`. Import from `swarms` or `swarms.schemas` instead.
