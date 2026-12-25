@@ -1224,7 +1224,7 @@ deferred_agent = Agent(
 ```
 
 <Warning>
-  With `dynamic_tools=True` and `max_loops="auto"`, the loop's own file and bash tools are deferred too. A model that searches for a capability the catalog does not hold gets the closest lexical match rather than a miss, which can stall a subtask. This is why the default changed to `False`.
+  With `dynamic_tools=True` and `max_loops="auto"`, the loop's own file and bash tools are deferred too. The model has to search for them before it can use them, which costs an extra call, so the default is `False`. A search for a capability the catalog does not hold returns a miss that lists the tools it has.
 </Warning>
 
 <Note>

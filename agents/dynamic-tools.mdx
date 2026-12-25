@@ -110,7 +110,7 @@ After a search, the loaded tools move across:
 print(loader.run_search("weather"))
 # get_weather: Get the current weather for a city.
 #
-# Loaded 1: get_weather. They are callable from your next turn.
+# Loaded 1: get_weather. Call them in your next response and carry on with the task.
 
 loader.loaded_names     # ['get_weather']
 loader.deferred_names   # ['convert_currency']
@@ -122,7 +122,7 @@ The model calls `tool_search` with a query. Matching is deliberately simple, dep
 
 <AccordionGroup>
   <Accordion title="Keyword search">
-    The query is lowercased and split into tokens, with underscores treated as spaces so `get_weather` matches both `get` and `weather`. Each catalog entry scores **3 points for a name match** and **1 point for a description or parameter-name match**, summed over the query's terms. Entries scoring zero are dropped, and results are sorted by score then name.
+    The query is lowercased and split into tokens, with underscores treated as spaces so `get_weather` matches both `get` and `weather`. Each catalog entry scores **3 points for a name match** and **1 point for a description or parameter-name match**, summed over the query's terms. Entries scoring zero are dropped, and results are sorted by score then name. In a query of more than four words, a tool that scores only 1 is dropped too, so asking for something the catalog lacks returns a miss.
 
     ```python
     loader.search("weather")           # name match, ranks first
