@@ -314,59 +314,8 @@ Backticks are removed and surrounding whitespace is stripped. Each of `<`, `>`, 
 </ResponseField>
 
 <Note>
-The file helpers in this section log failures and return `None` instead of raising. Check the return value before you use it.
+The file helpers in this section log failures and return `None` instead of raising, except that `create_file_in_folder` raises `ValueError` for a `file_name` outside `folder_path`. Check the return value before you use it.
 </Note>
-
-### zip_workspace
-
-Zip an entire workspace directory. The archive is written to a new temporary directory, not the current one.
-
-```python
-from swarms import zip_workspace
-
-zip_path = zip_workspace(
-    workspace_path="./my_workspace",
-    output_filename="workspace_backup"
-)
-```
-
-<ParamField path="workspace_path" type="str" required>
-  Path to workspace directory to zip
-</ParamField>
-
-<ParamField path="output_filename" type="str" required>
-  Name for output zip file. A `.zip` extension in it is removed, then added back once
-</ParamField>
-
-<ResponseField name="return" type="str">
-  Path to created zip file, or `None` on failure
-</ResponseField>
-
-### zip_folders
-
-Zip two folders into a single archive. Each folder appears under its own base name inside the archive. Returns `None`.
-
-```python
-from swarms import zip_folders
-
-zip_folders(
-    folder1_path="./data",
-    folder2_path="./logs",
-    zip_file_path="combined_backup"
-)
-```
-
-<ParamField path="folder1_path" type="str" required>
-  Path to first folder
-</ParamField>
-
-<ParamField path="folder2_path" type="str" required>
-  Path to second folder
-</ParamField>
-
-<ParamField path="zip_file_path" type="str" required>
-  Output archive path without the extension. `.zip` is appended
-</ParamField>
 
 ## Token Management
 
