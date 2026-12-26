@@ -292,27 +292,6 @@ file_path = create_file_in_folder(
   Path to the created file
 </ResponseField>
 
-### sanitize_file_path
-
-Clean and sanitize file paths for cross-platform compatibility.
-
-```python
-from swarms import sanitize_file_path
-
-safe_path = sanitize_file_path("`C:/Users/file<name>.txt`")
-# Returns: C__Users_file_name_.txt
-```
-
-Backticks are removed and surrounding whitespace is stripped. Each of `<`, `>`, `:`, `"`, `/`, `\`, `|`, `?` and `*` is replaced with `_`, so path separators are replaced too.
-
-<ParamField path="file_path" type="str" required>
-  File path to sanitize
-</ParamField>
-
-<ResponseField name="return" type="str">
-  Sanitized file path safe for all platforms
-</ResponseField>
-
 <Note>
 The file helpers in this section log failures and return `None` instead of raising, except that `create_file_in_folder` raises `ValueError` for a `file_name` outside `folder_path`. Check the return value before you use it.
 </Note>
@@ -686,7 +665,6 @@ from swarms import (
     initialize_logger,
     create_file_in_folder,
     count_tokens,
-    sanitize_file_path,
 )
 from swarms.utils.formatter import Formatter
 
@@ -713,7 +691,6 @@ formatter.print_panel(
 )
 
 # Save to file
-safe_path = sanitize_file_path("./reports/analysis_results.txt")
 file_path = create_file_in_folder(
     folder_path="./reports",
     file_name="analysis_results.txt",
@@ -733,7 +710,7 @@ formatter.print_markdown(
 ## Best Practices
 
 1. **Use logging extensively**: Initialize logger in all modules for debugging
-2. **Sanitize paths**: Always sanitize file paths before file operations
+2. **Keep files in their folder**: `create_file_in_folder` raises `ValueError` when `file_name` resolves outside `folder_path`
 3. **Count tokens**: Monitor token usage to stay within model limits
 4. **Format output**: Use Formatter for consistent, beautiful CLI output
 5. **Handle errors**: Wrap file operations in try-catch blocks
