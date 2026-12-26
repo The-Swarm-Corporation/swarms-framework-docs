@@ -343,11 +343,10 @@ agent.short_memory.compact(
         "The user prefers GCP for latency and operations reasons. "
         "Shortlist: BigQuery, AlloyDB, and ClickHouse Cloud."
     ),
-    summary_role="user",
 )
 ```
 
-Manual compaction follows the same archive, wipe, and re-seed flow as automatic compression. `summary_role` defaults to `"System"`, and requests skip `System` rows, so pass `summary_role="user"`, as the compressor does, for the summary to reach the model on the next run.
+Manual compaction follows the same archive, wipe, and re-seed flow as automatic compression. The summary is stored as a user turn, as the compressor does, so it reaches the model on the next run. Don't pass `summary_role="System"`: requests skip `System` rows.
 
 ### Export and load conversations
 
