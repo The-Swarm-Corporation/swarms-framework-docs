@@ -54,6 +54,12 @@ cron = CronJob(
   Stop the job after this many back-to-back failed executions. `None` (the default) never gives up and retries forever, which is what cron does. When the budget is exhausted the job stops and `run()` raises `CronJobExecutionError`.
 </ParamField>
 
+<ParamField path="keep_history" type="bool" default="False">
+  Whether a Swarms `Agent` keeps its conversation from one tick to the next. By default the job calls the agent's `reset()` before every tick, so each request holds only that tick's task. That also clears anything the agent was told before the job started. Set it to `True` for a job that builds on its earlier runs, such as "summarise anything new since the last check"; every request then carries all earlier tasks and answers, so it grows on each tick.
+
+  An agent with `persistent_memory=True` loads `MEMORY.md` again after each reset, so it still sees its earlier runs. A callable, or any other object with a `run` method, is never reset.
+</ParamField>
+
 <ParamField path="callback" type="Callable[[Any, str, dict], Any]" default="None">
   Optional callback function to customize output processing.
   
@@ -192,7 +198,7 @@ CronJob.run_many([
 
   **Required keys:** `agent`, `interval`, `task`
 
-  **Optional keys:** `job_id`, `callback`, `max_consecutive_errors`, and `kwargs` (a dict forwarded to that agent's `run`)
+  **Optional keys:** `job_id`, `callback`, `max_consecutive_errors`, `keep_history`, and `kwargs` (a dict forwarded to that agent's `run`)
 </ParamField>
 
 <ParamField path="block" type="bool" default="True">
