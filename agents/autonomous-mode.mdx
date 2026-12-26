@@ -191,7 +191,7 @@ Listing `"think"` is not enough to get the think tool. It also needs `think_tool
 ## The think tool
 
 <ParamField path="think_tool" type="bool" default="False">
-  Offers the `think` tool in autonomous runs. A `think` call costs a full model round-trip to produce reasoning most models can write inline next to their actions, so it is off by default. When it is off, the system prompt tells the model the tool is unavailable and to reason inline.
+  Offers the `think` tool in autonomous runs. A `think` call costs a full model round-trip to produce reasoning most models can write inline next to their actions, so it is off by default. When it is off, the system prompt tells the model the tool is unavailable and to call the tools that do the work directly.
 </ParamField>
 
 `thinking_tokens` does not remove the think tool. If you set `think_tool=True` while `thinking_tokens` is set (it defaults to `1024`), the agent logs a suggestion to turn `think_tool` off, because the model already reasons natively.
