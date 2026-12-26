@@ -38,8 +38,8 @@ pip install -U swarms
   Base model used when specific proposer/aggregator models are not provided
 </ParamField>
 
-<ParamField path="temperature" type="float" default="0.7">
-  Sampling temperature for the proposer; must be in [0, 2]. The aggregator always runs at temperature `0.0`
+<ParamField path="temperature" type="Optional[float]" default="None">
+  Sampling temperature for the proposer; must be in [0, 2]. When `None`, no temperature is sent and the provider's default applies. The aggregator never sends a temperature
 </ParamField>
 
 <ParamField path="window_size" type="int" default="6">

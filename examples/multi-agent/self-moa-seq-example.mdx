@@ -12,7 +12,7 @@ Reference: [SelfMoASeq](/api/self-moa-seq).
 
 1. **Sample.** The proposer answers the task `num_samples` times. Its history is cleared before each sample, so every sample is an independent draw. Samples are generated one after another.
 2. **Start.** The first sample becomes the best answer so far.
-3. **Merge.** Each step takes the next `window_size - reserved_slots` samples, adds the best answer so far, and asks the aggregator to combine them. The aggregator runs at temperature 0, and its reply becomes the new best answer.
+3. **Merge.** Each step takes the next `window_size - reserved_slots` samples, adds the best answer so far, and asks the aggregator to combine them. Its reply becomes the new best answer.
 4. **Stop.** The run ends when every sample is merged or after `max_loops` steps.
 
 `run()` never generates more samples than `max_loops` steps can merge: at most `1 + max_loops * (window_size - reserved_slots)`.
@@ -119,7 +119,7 @@ The defaults make 30 proposer calls and 10 aggregator calls on `gpt-5.4`. Start 
 
 ## 4. Use a different model for each role
 
-`proposer_model_name` and `aggregator_model_name` override `model_name` for one role each. A cheaper model can draft while a stronger one merges. `temperature` applies to the proposer only, and `max_tokens` caps each reply from both agents.
+`proposer_model_name` and `aggregator_model_name` override `model_name` for one role each. A cheaper model can draft while a stronger one merges. `temperature` applies to the proposer only. When you leave it unset, neither agent sends one and the provider's default applies. `max_tokens` caps each reply from both agents.
 
 ```python
 from swarms import SelfMoASeq
@@ -180,7 +180,7 @@ Output:
 ## Tips
 
 - **Use it for open-ended writing and answers**, where merging several drafts beats any one of them. For a single correct answer, [MajorityVoting](/api/majority-voting) is cheaper.
-- **Raise `temperature`** when the samples come back too alike. In step 1 the five samples differed by only a few words.
+- **Set a higher `temperature`**, on a model that accepts one, when the samples come back too alike. In step 1 the five samples differed by only a few words.
 - **Expect sequential calls.** Samples and merges run one after another, so time grows with `num_samples`.
 
 ## Next steps
