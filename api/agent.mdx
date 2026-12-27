@@ -334,6 +334,10 @@ Each collaborator is independently documented. Reach for it directly when you wa
   Display tool inputs/outputs in the agent's printed output.
 </ParamField>
 
+<ParamField path="max_tool_output_tokens" type="int" default="None">
+  The most tokens of one tool result that the model is sent. A longer result is cut and ends with a note that gives its full length in tokens. `None` allows 25% of `context_length`, which is 32,000 tokens by default. This covers the Python functions in `tools` when `max_loops` is a number; results from MCP servers are not cut. Zero or a negative number raises `AgentInitializationError`.
+</ParamField>
+
 <ParamField path="tools_list_dictionary" type="Optional[List[Dict[str, Any]]]" default="None">
   OpenAI function-calling schemas sent to the model as-is. Calls to a schema with no matching callable in `tools` are not executed: the tool call itself (name plus arguments) becomes the response, which is how you get structured output.
 </ParamField>
