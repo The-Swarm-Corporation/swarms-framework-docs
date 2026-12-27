@@ -164,7 +164,7 @@ def load_agents_from_markdown(
 
 A file that fails to parse or build is logged and skipped. Each file needs YAML frontmatter and a non-empty body, which becomes the system prompt. The frontmatter is validated as an [`AgentConfig`](#agentconfig), so any of its fields or aliases can be set there. `name` defaults to the file name without its extension and `description` to `"Agent loaded from markdown"`; every other unset field keeps the `Agent` default.
 
-Claude Code model aliases are resolved: `model: sonnet`, `opus`, `haiku` or `fable` become `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5` or `claude-fable-5-1`. `model: inherit` leaves the model unset, so the `Agent` default or a `model_name` keyword applies.
+Claude Code model aliases are resolved: `model: sonnet`, `opus`, `haiku` or `fable` become `claude-sonnet-5-6`, `claude-opus-5-6`, `claude-haiku-5-5` or `claude-fable-5-2`. `model: inherit` leaves the model unset, so the `Agent` default or a `model_name` keyword applies.
 
 ```markdown
 ---
