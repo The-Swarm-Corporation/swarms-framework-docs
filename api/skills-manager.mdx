@@ -113,7 +113,7 @@ skills = SkillsManager(skills_dir="./skills")
 section = skills.prompt_for_task("Build a DCF valuation model")
 # only financial-analysis is selected
 ```
-Uses `DynamicSkillsLoader`, which scores each skill's description against the task by cosine similarity and keeps those at or above `similarity_threshold`. The loader is built lazily on first use and reused afterwards, so it reads the skill directories once. Call `set_skills_dir()` to make it re-read them.
+Uses `DynamicSkillsLoader`, which scores each skill's description against the task by cosine similarity, or by the share of the description's words found in the task when that is higher, and keeps those at or above `similarity_threshold`. The loader is built lazily on first use and reused afterwards, so it reads the skill directories once. Call `set_skills_dir()` to make it re-read them.
 </Tab>
 <Tab title="Static">
 ```python
