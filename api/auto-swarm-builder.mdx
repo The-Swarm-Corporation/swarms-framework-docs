@@ -29,7 +29,7 @@ from swarms import AutoSwarmBuilder
 </ParamField>
 
 <ParamField path="verbose" type="bool" default="True">
-  Stored as `builder.verbose` but not read. The builder logs through loguru either way
+  Whether to emit loguru logs during initialization and execution. When `False`, logs from `AutoSwarmBuilder` are suppressed
 </ParamField>
 
 <ParamField path="max_loops" type="int" default="1">
@@ -368,6 +368,18 @@ Builds `Agent` objects from a raw `{"agents": [...]}` dictionary by delegating t
 </ParamField>
 
 **Returns:** `List[Agent]`
+
+---
+
+### `to_dict()`
+
+```python
+def to_dict(self) -> Dict[str, Any]
+```
+
+Serializes the builder's configuration attributes to a JSON-compatible dictionary (inherited from `SerializableMixin`). Internal runtime attributes (`_usage_sources` and `conversation`) are excluded.
+
+**Returns:** `Dict[str, Any]`
 
 ## Data Models
 
