@@ -41,7 +41,7 @@ SqliteChannel(path: str, name: str = "default")
 ```
 
 <ParamField path="path" type="str" required>
-  The database file, created if missing. Its directory must already exist: unlike `FileChannel`, `SqliteChannel` does not create parent directories, and a missing one raises `sqlite3.OperationalError: unable to open database file`. `":memory:"` keeps the conversation in this process only.
+  The database file, created with its parent directories if missing. `":memory:"` keeps the conversation in this process only.
 </ParamField>
 
 <ParamField path="name" type="str" default="default">
