@@ -266,7 +266,7 @@ print(f"Completed {len(results)} agent executions")
 
 ### batched_grid_agent_execution()
 
-Runs `agents[i]` on `tasks[i]` for every `i`, concurrently in a thread pool. It calls [`batch_agent_execution`](#batch_agent_execution) without images, so both functions accept the same agents.
+Runs `agents[i]` on `tasks[i]` for every `i`, concurrently in a thread pool. It calls [`batch_agent_execution`](#batch_agent_execution) without images. Called that way, both functions accept the same agents.
 
 ```python
 def batched_grid_agent_execution(
