@@ -266,7 +266,7 @@ print(f"Completed {len(results)} agent executions")
 
 ### batched_grid_agent_execution()
 
-Runs `agents[i]` on `tasks[i]` for every `i`, concurrently in a thread pool.
+Runs `agents[i]` on `tasks[i]` for every `i`, concurrently in a thread pool. It calls [`batch_agent_execution`](#batch_agent_execution) without images, so both functions accept the same agents.
 
 ```python
 def batched_grid_agent_execution(
@@ -277,13 +277,13 @@ def batched_grid_agent_execution(
 ```
 
 **Parameters:**
-- `agents` (List[AgentType]): List of agent instances
+- `agents` (List[AgentType]): Agents to run. An object with a `run` method is called as `agent.run(task)`; any other callable is called as `agent(task)`
 - `tasks` (List[str]): List of tasks, one for each agent
 - `max_workers` (int, optional): Maximum number of threads to use. Defaults to `None`, which uses one thread per agent
 
-**Returns:** List of results in input order, so `results[i]` is `agents[i]`'s. A failed agent's slot holds the exception it raised
+**Returns:** List of results in input order, so `results[i]` is `agents[i]`'s. A failed call is logged and its exception is left in its slot
 
-**Raises:** `ValueError` if the number of agents doesn't match the number of tasks
+**Raises:** `ValueError` if the number of agents doesn't match the number of tasks. Any other batch setup failure, such as `max_workers=0`, is raised as `Exception`
 
 ```python
 from swarms import Agent, batched_grid_agent_execution
@@ -324,7 +324,7 @@ for i, result in enumerate(results):
 
 ### batch_agent_execution()
 
-Runs a list of agents on a parallel list of tasks, with an optional parallel list of images. Each `agents[i]` runs `tasks[i]`. Unlike `batched_grid_agent_execution`, it accepts plain callables and returns `None` for a failed slot instead of the exception.
+Runs a list of agents on a parallel list of tasks, with an optional parallel list of images. Each `agents[i]` runs `tasks[i]`. Use it instead of `batched_grid_agent_execution` when agents need images.
 
 ```python
 def batch_agent_execution(
@@ -337,9 +337,9 @@ def batch_agent_execution(
 ```
 
 **Parameters:**
-- `agents` (List[Agent | Callable]): Agents to run. An object with a `run` method is called as `agent.run(task, img)`; any other callable is called as `agent(task, img)`.
+- `agents` (List[Agent | Callable]): Agents to run. An object with a `run` method is called as `agent.run(task)`; any other callable is called as `agent(task)`. When the agent has an image, it is passed as a second argument.
 - `tasks` (List[str]): Required. One task per agent. Must have the same length as `agents`.
-- `imgs` (List[str], optional): One image input per agent. Must be the same length as `agents` when provided. When `None`, every call receives `img=None`.
+- `imgs` (List[str], optional): One image input per agent. Must be the same length as `agents` when provided. An agent whose image is `None` is called with the task only, and so is every agent when `imgs` is `None`.
 - `max_workers` (int, optional): Thread pool size. Defaults to `None`, which uses one thread per agent, so the whole batch runs at once. Pass a number to cap how many agents run at the same time.
 - `verbose` (bool): When `True`, print a panel before the run and log the traceback if the batch itself fails. Defaults to `False`, so a normal run stays quiet.
 
@@ -634,7 +634,7 @@ except Exception as e:
 | **Async/Await** | Use async functions for better concurrency control and platform optimizations |
 | **Image Support** | Pass image data to agents that support multimodal processing for enhanced capabilities |
 | **Dictionary Output** | Use `return_agent_output_dict=True` for structured results with agent name mapping |
-| **Error Handling** | The thread-pool functions return a failed agent's exception (or `None` for `batch_agent_execution`) in its slot. `run_single_agent`, `run_agent_async`, `run_agents_concurrently_async` and `run_agents_concurrently_multiprocess` propagate the exception |
+| **Error Handling** | The thread-pool functions return a failed agent's exception in its slot. `run_single_agent`, `run_agent_async`, `run_agents_concurrently_async` and `run_agents_concurrently_multiprocess` propagate the exception |
 | **Concurrency Cap** | `run_agents_concurrently_async(..., max_concurrency=N)` bounds in-flight agents; `run_agents_concurrently` and the grid functions are bounded by `max_workers` |
 
 ## Best Practices
