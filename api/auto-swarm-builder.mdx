@@ -8,7 +8,7 @@ icon: "wand-magic-sparkles"
 
 The `AutoSwarmBuilder` class automatically builds and manages swarms of AI agents by intelligently decomposing tasks and creating specialized agents as needed. It uses a sophisticated boss agent system to delegate work, design agent architectures, and orchestrate multi-agent collaboration.
 
-The boss agent's reply is parsed and validated against a Pydantic schema. Malformed JSON or a schema mismatch triggers a repair retry that sends the model its invalid reply, if there was one, and the error; if no valid reply arrives within the budget, a `ValueError` is raised.
+The boss agent's reply is parsed and validated against a Pydantic schema. Malformed JSON or a schema mismatch triggers a repair retry that sends the model its invalid reply, if there was one, and the error; if no valid reply arrives within the budget, a `ValueError` is raised. JSON in a code fence, or with a short sentence before it or on the line after it, is usually read without a retry. It still has to match the schema.
 
 Each `run()` is recorded as an `AutoSwarmBuilder.run` trace span when telemetry is enabled. When the swarm is executed, the `SwarmRouter.run` span nests under it, so the build phase and the delegated run share one trace. See [Telemetry](/deployment/telemetry).
 
