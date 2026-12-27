@@ -8,7 +8,7 @@ icon: "gears"
 
 The `multi_agent_exec` module provides a comprehensive set of utility functions for running multiple agents using various execution strategies. It includes synchronous and asynchronous execution methods, concurrent batch processing, and utility functions for information retrieval.
 
-Every function on this page is exported from the top-level `swarms` package, so `from swarms import run_agents_concurrently` works. They also remain importable from `swarms.structs.multi_agent_exec` and `swarms.structs.batch_agent_execution`.
+Every function on this page except `copy_for_task` is exported from the top-level `swarms` package, so `from swarms import run_agents_concurrently` works. They also remain importable from `swarms.structs.multi_agent_exec` and `swarms.structs.batch_agent_execution`.
 
 <Note>
 These helpers call `agent.run()` (or `agent.arun()` for the async helpers) on the agents you pass and do not reset their conversations. Running the same `Agent` instance twice, or in two threads at once, carries one task's history into the next. Pass distinct agent instances when tasks must not share context.
@@ -32,6 +32,7 @@ pip install -U swarms
 | `batched_grid_agent_execution` | Batched & Grid | Runs `agents[i]` on `tasks[i]` concurrently |
 | `batch_agent_execution` | Batched & Grid | Runs `agents[i]` on `tasks[i]` (and optional `imgs[i]`) concurrently (from `swarms.structs.batch_agent_execution`) |
 | `run_agents_with_different_tasks` | Batched & Grid | Runs agents with different tasks concurrently in batches |
+| `copy_for_task` | Utility | Copies a swarm for one concurrent task, with an empty conversation (from `swarms.structs.multi_agent_exec`) |
 | `get_swarms_info` | Utility | Fetches and formats information about available swarms |
 | `get_agents_info` | Utility | Fetches and formats information about available agents |
 
@@ -430,6 +431,26 @@ for i, result in enumerate(results):
 ```
 
 ## Utility Functions
+
+### copy_for_task()
+
+Copies a swarm so that one concurrent task gets its own conversation. `ModelRouter`, `SwarmRouter`, `AgentRearrange`, `HierarchicalSwarm` and `HybridHierarchicalClusterSwarm` use it when they run several tasks at once.
+
+```python
+def copy_for_task(swarm: Any, /, **overrides: Any) -> Any
+```
+
+**Parameters:**
+- `swarm` (Any): The swarm to copy. It must have a `conversation` attribute
+- `**overrides` (Any): Attributes to replace on the copy
+
+**Returns:** The copy. Its conversation keeps the original's `time_enabled`, `message_id_on` and `channel` settings and starts empty, except for messages already on a shared channel. Every attribute you don't override, including the agents, is shared with the original
+
+```python
+from swarms.structs.multi_agent_exec import copy_for_task
+
+result = copy_for_task(swarm).run("Summarize the first report.")
+```
 
 ### get_swarms_info()
 
