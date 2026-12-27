@@ -117,6 +117,8 @@ When `agent.tools` is set, the whole batch goes to the local executor, which onl
 
 `mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead.
 
+The model can't read an image, audio clip or embedded binary file from an MCP tool. Its base64 data is replaced with a note such as `[300,000 bytes, not shown]`, next to the type and MIME type. The results that `mcp_tool_handling` returns still hold the data.
+
 ### Handoffs
 
 `handoff_task` calls run through `swarms.tools.handoffs_tool.handoff_task`. Each request names an agent, a task, and a reasoning string. One target runs directly; several run in parallel threads. When telemetry is on, those threads carry the caller's OpenTelemetry context, so each agent's run span nests under the span that handed off. Unknown agent names and missing fields are returned to the model as validation errors, not raised.
