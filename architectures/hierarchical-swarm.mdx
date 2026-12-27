@@ -343,7 +343,7 @@ swarm = HierarchicalSwarm(
 
 With `planning_enabled=True`:
 
-1. A planning agent, using `DIRECTOR_PLANNING_PROMPT` or `director_settings["planning_system_prompt"]`, writes a text plan without orders
+1. A planning agent, using `DIRECTOR_PLANNING_PROMPT` or `director_settings["planning_system_prompt"]`, writes a text plan without orders. The default prompt asks the plan to cover the goal, the phases, the types of tasks, which agents fit them, task dependencies and execution order, the risks and the priorities
 2. The plan is added to the conversation under the role `Planner`
 3. Director then emits concrete orders
 4. Workers whose `run()` declares a `messages` parameter see the plan in their message history
