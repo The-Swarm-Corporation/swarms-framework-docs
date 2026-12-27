@@ -117,7 +117,7 @@ print(len(router.conversation.conversation_history), "messages after clear()")
 
 This prints `4 messages so far`, then `0 messages after clear()`. The router never resets its conversation, so with `output_type="dict"` or `"str"` each result also holds every earlier task. Call `router.conversation.clear()` between tasks, or use a new router, when each result must stand alone.
 
-A task that fails in `batch_run()` is logged and left out of the results, so the list can be shorter than `tasks`. `concurrent_batch_run()` routes the tasks in threads; all of them write to the one shared conversation.
+A task that fails in `batch_run()` is logged and left out of the results, so the list can be shorter than `tasks`. `concurrent_batch_run()` routes the tasks in threads, each with its own conversation, and leaves the router's conversation unchanged.
 
 ## 4. Steer the boss
 

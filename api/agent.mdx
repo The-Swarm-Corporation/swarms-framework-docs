@@ -777,7 +777,7 @@ def run_concurrent_tasks(
 ```
 
 <Note>
-  Every task runs on the same agent and shares its `short_memory`. For isolated runs, give each task its own agent.
+  Each task runs on its own copy of the agent with a fresh conversation, as in `run_batched`, so no task sees another task or its answer. The tasks are not added to the agent's own `short_memory`. Their token usage is added to `agent.usage`. A custom `llm` object that is not a `LiteLLM` is shared by the copies, so its `run` method must be safe to call from several threads.
 </Note>
 
 ### save
