@@ -161,6 +161,8 @@ Every `conversation.add(role, content)` call:
 1. Appends the message to `conversation_history`
 2. Appends a timestamped block to `MEMORY.md`, unless the content is `None` or blank
 
+`conversation.delete(index)` removes that block again. When a run fails, the agent deletes the run's turns this way, so they aren't loaded in the next session.
+
 The on-disk format looks like this:
 
 ```markdown
