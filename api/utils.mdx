@@ -31,15 +31,14 @@ logger.debug("Debug information")
 </ParamField>
 
 <ResponseField name="return" type="Logger">
-  The shared Loguru logger. Handlers are configured on the first call and reused afterwards
+  The shared Loguru logger. Handlers are configured on the first call and reused afterwards. Handlers your application added are kept, and no console handler is added if it already removed Loguru's default one
 </ResponseField>
 
 **Features:**
 - Colored console output at `INFO` level
 - Timestamp formatting
 - Function and line number tracking
-- Backtrace and diagnostics enabled
-- Thread-safe enqueuing
+- Backtraces enabled, with local variables only when `SWARMS_VERBOSE_GLOBAL=True`
 
 **Log files:** logs go to `{WORKSPACE_DIR}/logs`, or `agent_workspace/logs` when `WORKSPACE_DIR` is unset. That directory holds a combined `swarms_{YYYY-MM-DD}.log`, rotated daily and kept for 10 days, plus one `{module}.log` per `swarms` module that logs, rolled to `{module}.log.1` past 10 MB. If the directory cannot be created, the logger falls back to console output only.
 
