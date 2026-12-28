@@ -203,12 +203,14 @@ One target instance answers every request, from every caller. An `Agent` keeps i
 | Code | When |
 |---|---|
 | HTTP `401` | No credentials, or wrong ones |
+| `-32700` | Python's JSON parser rejects the body as invalid, for example because it is empty or cut off. Message: `Parse error` |
+| `-32600` | The body is JSON but not an object, such as a batch array. Message: `Invalid Request` |
 | `-32009` | The `A2A-Version` header is missing or isn't `protocol_version`. Message: `A2A-Version must be 1.0` |
 | `-32601` | A method other than `SendMessage`, including the A2A 0.3 name `message/send`. Message: `Method not found` |
 | `-32602` | The message has no text part. Message: `Message needs a text part` |
 | `-32603` | The target raised, or ran longer than the deployer's `timeout`. The message is the exception's repr, for example `TimeoutError()` |
 
-JSON-RPC errors are sent with HTTP status `200`, as `{"jsonrpc": "2.0", "id": ..., "error": {"code": ..., "message": ...}}`.
+JSON-RPC errors are sent with HTTP status `200`, as `{"jsonrpc": "2.0", "id": ..., "error": {"code": ..., "message": ...}}`. For `-32700` and `-32600` the `id` is `null`, and both are checked before the `A2A-Version` header.
 
 ### Running it
 
