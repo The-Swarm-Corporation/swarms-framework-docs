@@ -294,6 +294,32 @@ file_path = create_file_in_folder(
 The file helpers in this section log failures and return `None` instead of raising, except that `create_file_in_folder` raises `ValueError` for a `file_name` outside `folder_path`. Check the return value before you use it.
 </Note>
 
+### dump_yaml
+
+Render a value as a YAML string with PyYAML's fast libyaml emitter. It falls back to the pure-Python emitter when PyYAML was built without libyaml.
+
+```python
+from swarms.utils.file_processing import dump_yaml
+
+text = dump_yaml({"role": "user", "content": "Hi"}, safe=True, sort_keys=False)
+```
+
+<ParamField path="data" type="Any" required>
+  The value to render
+</ParamField>
+
+<ParamField path="safe" type="bool" default="False">
+  Raise `yaml.representer.RepresenterError` on Python objects instead of writing them as `!!python` tags
+</ParamField>
+
+<ParamField path="**options" type="Any">
+  Formatting options passed to `yaml.dump`, such as `indent` or `sort_keys`
+</ParamField>
+
+<ResponseField name="return" type="str">
+  The YAML text
+</ResponseField>
+
 ## Token Management
 
 ### count_tokens
