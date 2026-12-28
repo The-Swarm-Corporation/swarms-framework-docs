@@ -61,7 +61,7 @@ for message in result:
     print(message["content"][:300])
 ```
 
-The planner and judge default to `gpt-5.4`. A smaller model keeps this example quick; use a stronger one for real work, since planning and judging are the harder jobs. `worker_timeout` caps the time the workers get in each cycle.
+The planner and judge default to `gpt-6.2-sol`. A smaller model keeps this example quick; use a stronger one for real work, since planning and judging are the harder jobs. `worker_timeout` caps the time the workers get in each cycle.
 
 The default `output_type="dict-all-except-first"` returns every message after your task, in order:
 
