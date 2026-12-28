@@ -6,7 +6,7 @@ icon: "code-branch"
 
 ## Overview
 
-`SubagentRegistry` runs agent tasks in the background on a `ThreadPoolExecutor`, tracking each as a `SubagentTask` with status, retries, depth, and parent linkage. Use it when one agent needs to fan out work to other agents — recursively if needed — and gather results later.
+`SubagentRegistry` runs agent tasks in the background on a `ThreadPoolExecutor`, tracking each as a `SubagentTask` with status, retries, depth, and parent linkage. When [telemetry](/deployment/telemetry) is on, the pool carries the caller's OpenTelemetry context into each task, so when a span is active at `spawn()`, the sub-agent's run span nests under it. Use it when one agent needs to fan out work to other agents — recursively if needed — and gather results later.
 
 The module exports three symbols:
 
