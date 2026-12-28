@@ -18,7 +18,7 @@ The underlying swarm is built lazily on the first `run()` call and cached on the
 ## Key Features
 
 - 14 concrete swarm types (see the note below on `"auto"`)
-- Factory pattern with O(1) lookup and per-instance swarm cache
+- One registry of swarm types and a per-instance swarm cache
 - Pre-flight reliability checks
 - Ordered fallback to other swarm types when one fails (`fallback_swarms`)
 - Token usage summed across the whole swarm (`router.usage`)
@@ -418,29 +418,17 @@ except SwarmRouterRunError as e:
 
 `fallback_swarms` is validated at construction like `swarm_type`. If it includes `"AgentRearrange"`, `rearrange_flow` must be set. With autosave on, `metadata.json` records which swarm served the run and every failed attempt.
 
-## Factory Pattern
+## Swarm Registry
 
-The router maintains a per-instance factory dispatch table and a swarm cache:
+One module-level table describes how to build each swarm type: its class, the router settings it takes, and the models for any agents it creates itself. The router builds a swarm from its entry on the first `run()`, then reuses it:
 
 ```python
 # Internal layout
-self._swarm_factory = {
-    "SequentialWorkflow": self._create_sequential_workflow,
-    "ConcurrentWorkflow": self._create_concurrent_workflow,
-    "AgentRearrange":     self._create_agent_rearrange,
-    "MixtureOfAgents":    self._create_mixture_of_agents,
-    "HierarchicalSwarm":  self._create_hierarchical_swarm,
-    "GroupChat":          self._create_group_chat,
-    "HeavySwarm":         self._create_heavy_swarm,
-    # ... one entry per factory-backed SwarmType ...
-    # Note: "auto" and "AutoSwarmBuilder" have no entry here — see the
-    # warning under "Supported Swarm Types" above.
-}
-
-# First run() builds, subsequent runs reuse:
-swarm = self._swarm_cache.get(cache_key) or factory(*args, **kwargs)
+swarm = self._swarm_cache.get(cache_key) or self._build_swarm(swarm_type)
 self._swarm_cache[cache_key] = swarm
 ```
+
+The swarm is rebuilt when the agents or a setting change.
 
 ## Reliability Checks
 
