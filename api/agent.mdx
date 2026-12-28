@@ -832,12 +832,11 @@ def to_json(
 
 ### to_yaml
 
-Convert agent configuration to YAML string. Extra arguments go to `yaml.dump`.
+Convert agent configuration to YAML string. Extra keyword arguments go to `yaml.dump`, except `Dumper`, which is chosen for you.
 
 ```python
 def to_yaml(
     indent: int = 4,
-    *args,
     **kwargs
 ) -> str
 ```
