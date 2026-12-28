@@ -113,9 +113,9 @@ def concurrent_batch_run(self, tasks: List[str] = []) -> list
 
 **Returns:** Routing results for the tasks that succeeded, in input order. A task that raises is logged and left out of the list.
 
-<Warning>
-  Every task shares the router's single `Conversation`, so their histories interleave. Run the tasks one at a time, with `output_type="final"` or a new router per task, when each result's history matters.
-</Warning>
+<Note>
+  Each task runs on its own copy of the router and its agents with an empty conversation, so each result holds only its own task. The tasks are not added to the router's own `conversation`. Token usage is added to `router.usage`. An item in `agents` that is not an `Agent`, such as a nested swarm, is shared by all the tasks.
+</Note>
 
 ## Usage Examples
 
