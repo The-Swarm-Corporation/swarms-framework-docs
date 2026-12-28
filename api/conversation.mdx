@@ -364,7 +364,7 @@ Agents and swarms turn a `Conversation` into their return value with `history_ou
 | `"string"`, `"str"`, `"all"` | The rendering behind `return_history_as_string()` | The whole rendered history, never trimmed to `context_length` |
 | `"final"`, `"last"` | `get_final_message_content()` | The last message's content |
 | `"json"` | `to_json()` | JSON string |
-| `"yaml"` | `to_dict()`, then `yaml.safe_dump` | YAML string |
+| `"yaml"` | `to_dict()`, then [`dump_yaml(safe=True)`](/api/utils#dump_yaml) | YAML string |
 | `"dict-all-except-first"` | `return_all_except_first()` | Messages after the system prompt and first input |
 | `"str-all-except-first"` | `return_all_except_first_string()` | Their contents as one string |
 | `"list-final"` | `return_list_final()` | `[content]`, or `[]` when empty |
