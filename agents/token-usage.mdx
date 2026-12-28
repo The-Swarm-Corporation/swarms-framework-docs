@@ -180,7 +180,7 @@ Every structure below returns a new dict with the same five keys, built by addin
 
 ### SwarmRouter.usage
 
-`router.usage` sums `Agent.usage` over the `agents` you passed in, plus every `Agent` that a swarm the router has built holds as an attribute, directly or in a list or tuple. That covers agents the swarm creates for itself, such as a `HierarchicalSwarm` director. Each agent is counted once.
+`router.usage` sums the usage of the `agents` you passed in and of every swarm the router has built. That includes what a swarm spends on its own: a `HierarchicalSwarm` director, a `MixtureOfAgents` aggregator, the `MultiAgentRouter` call that picks the agent, the `HeavySwarm` call that writes the questions, and the planner and judge `PlannerWorkerSwarm` builds for each run. A structure you pass in `agents`, such as a `SequentialWorkflow`, counts too. Each agent is counted once.
 
 ```python
 from swarms import Agent, SwarmRouter
@@ -203,10 +203,6 @@ workers = sum(agent.usage["total_tokens"] for agent in agents)
 print(router.usage)
 print("director:", router.usage["total_tokens"] - workers)
 ```
-
-<Warning>
-  `router.usage` only finds agents stored as attributes of the built swarm, alone or in a list or tuple. It misses agents a swarm keeps anywhere else. With `swarm_type="HeavySwarm"`, the workers live in a dict and the question generator is not an `Agent`, so `router.usage` reports only the agents you passed in. Read `router.swarm.usage` after the run instead. `router.swarm` is the swarm that ran last.
-</Warning>
 
 ### GraphWorkflow.usage
 
@@ -274,7 +270,7 @@ The other structures also expose `usage`, with the same keys:
 
 `SequentialWorkflow`, `ConcurrentWorkflow`, `AgentRearrange`, `MixtureOfAgents`, `HierarchicalSwarm`, `GroupChat`, `MajorityVoting`, `CouncilAsAJudge`, `DebateWithJudge`, `RoundRobinSwarm`, `PlannerWorkerSwarm`, `WorkerPool`, `MultiAgentRouter`, `AdvisorSwarm`, `SelfMoASeq`, `PlannerGeneratorEvaluator`, `HybridHierarchicalClusterSwarm`, `SpreadSheetSwarm`, `SocialAlgorithms`, `BatchedGridWorkflow`, `ForestSwarm`, `AuctionSwarm`, `OneOnOneDebate` and `ExpertPanelDiscussion`.
 
-Each one adds up every agent the structure holds: the agents you passed in, plus the directors, judges and aggregators it builds, alone or inside lists, dicts and nested structures. An agent held in several places is counted once. A bare model client the structure calls directly, such as the router model in `MultiAgentRouter`, counts too. `PlannerWorkerSwarm` builds a new planner and judge for every call and keeps their usage after it drops them.
+Each one adds up every agent the structure holds: the agents you passed in, plus the directors, judges and aggregators it builds, alone or inside lists, dicts and nested structures. An agent held in several places is counted once. A bare model client the structure calls directly, such as the router model in `MultiAgentRouter`, counts too. If you pass your own `LiteLLM` client as a director's `llm`, its calls count once: through the director, or from the client's own total if you set its `usage_hook` yourself. `PlannerWorkerSwarm` builds a new planner and judge for every call and keeps their usage after it drops them.
 
 ```python
 from swarms import Agent, SequentialWorkflow
@@ -297,7 +293,7 @@ Like `agent.usage`, the totals grow across runs, and an agent shared with anothe
 | --- | --- | --- |
 | `agent.usage` | Every provider call by the agent's own model clients | Never; a new or loaded agent starts at zero |
 | `agent.input_tokens` | Estimated size of the next request | Recomputed on each access |
-| `router.usage` | `agents` plus `Agent` attributes of the swarms it built | Never; derived from agent totals |
+| `router.usage` | `agents` plus every agent, model client and usage counter in the swarms it built | Never; derived from their totals |
 | `ReasoningAgentRouter.usage` | The reasoning agent the latest `run()` built | When a `run()` builds a new agent |
 | `workflow.usage` (`GraphWorkflow`) | Agent nodes, including nested subgraphs | Never; derived from agent totals |
 | `swarm.usage` (`HeavySwarm`) | Question generation plus every agent in `swarm.agents` | Never |
@@ -309,7 +305,7 @@ Like `agent.usage`, the totals grow across runs, and an agent shared with anothe
 
 - `Agent.usage`, `Agent.input_tokens`: `swarms/structs/agent.py`
 - Usage normalization and stream accounting: `empty_usage`, `usage_from_response` and `LiteLLM._track_streaming_usage` in `swarms/utils/litellm_wrapper.py`
-- `SwarmRouter.usage`: `swarms/structs/swarm_router.py`
+- `SwarmRouter.usage`: `swarms/structs/swarm_router.py`, through `total_usage`
 - `ReasoningAgentRouter.usage`: `swarms/agents/reasoning_agent_router.py`
 - `GraphWorkflow.usage`: `swarms/structs/graph_workflow.py`
 - `HeavySwarm.usage`: `swarms/structs/heavy_swarm.py`
