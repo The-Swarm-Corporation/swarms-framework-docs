@@ -53,7 +53,10 @@ Because it is a strict prefix match, a single changed byte anywhere before a bre
 
 ### Which providers use `cache_control`
 
-Swarms only injects `cache_control` breakpoints for the **Anthropic model family** — any model whose name contains `claude` or `anthropic`. This covers Claude on the Anthropic API, on AWS Bedrock, and on Google Vertex AI.
+Swarms injects `cache_control` breakpoints for two groups of models:
+
+- **The Anthropic model family**: any model whose name contains `claude` or `anthropic`. This covers Claude on the Anthropic API, on AWS Bedrock, and on Google Vertex AI.
+- **Every model on OpenRouter**: any model whose name starts with `openrouter/`. Gemini and Qwen need the breakpoints there to cache reliably, and OpenRouter ignores them for models that cache on their own.
 
 <CardGroup cols={2}>
   <Card title="Anthropic (Claude)" icon="anchor">
@@ -62,8 +65,11 @@ Swarms only injects `cache_control` breakpoints for the **Anthropic model family
   <Card title="OpenAI & xAI" icon="bolt">
     Cache **automatically** — no markers needed. Swarms leaves their messages untouched. OpenAI-only routing/retention hints are passed through.
   </Card>
-  <Card title="Gemini / Google AI Studio" icon="google">
+  <Card title="Gemini / Google AI Studio (direct)" icon="google">
     Uses a separate context-cache API, not `cache_control`. Injecting markers breaks the request, so Swarms leaves it untouched unless you force `override`.
+  </Card>
+  <Card title="OpenRouter" icon="route">
+    Swarms injects markers for every `openrouter/` model. For Gemini it marks the system prompt but not the messages, because a marked message makes Gemini count the prompt twice.
   </Card>
   <Card title="Others" icon="server">
     Left untouched by default. Use `cache_config={"override": True}` to force marker injection at your own risk.
@@ -79,7 +85,7 @@ Swarms only injects `cache_control` breakpoints for the **Anthropic model family
 Prompt caching is controlled by two `Agent` constructor parameters.
 
 <ParamField path="prompt_caching" type="bool" default="False">
-  Master on-switch. When `True`, Swarms adds ephemeral `cache_control` breakpoints to the stable prefix of each request (for Anthropic models) so the prefix is cached and re-billed at a discount. When `False`, no caching behavior is added and `cache_config` is ignored.
+  Master on-switch. When `True`, Swarms adds ephemeral `cache_control` breakpoints to the stable prefix of each request (for Anthropic and OpenRouter models) so the prefix is cached and re-billed at a discount. When `False`, no caching behavior is added and `cache_config` is ignored.
 </ParamField>
 
 `cache_config` is a dictionary of fine-grained options. It is **only consulted when `prompt_caching=True`**. Every key is optional and falls back to the defaults below.
@@ -93,7 +99,7 @@ Prompt caching is controlled by two `Agent` constructor parameters.
 </ParamField>
 
 <ParamField path="cache_config.cache_messages" type="bool" default="True">
-  Cache through the last message, enabling incremental multi-turn caching where each new turn extends the cached prefix. When the request carries images, the last image block also gets a breakpoint, so later requests with new text after the images reuse them.
+  Cache through the last message, enabling incremental multi-turn caching where each new turn extends the cached prefix. When the request carries images, the last image block also gets a breakpoint, so later requests with new text after the images reuse them. Ignored for Gemini on OpenRouter.
 </ParamField>
 
 <ParamField path="cache_config.cache_tools" type="bool" default="True">
@@ -247,7 +253,7 @@ agent.run("Pull Tesla's last 5 years of financials and assess margin trends.")
 
 ### `override` — forcing injection on Gemini
 
-By default Swarms skips `cache_control` for Gemini because it uses a different caching API. Set `override=True` to force marker injection anyway if you want to experiment.
+By default Swarms skips `cache_control` for Gemini called directly because it uses a different caching API. Set `override=True` to force marker injection anyway if you want to experiment.
 
 ```python
 from swarms import Agent
@@ -347,12 +353,13 @@ Caching is **silently skipped** below the provider's minimum cacheable prefix �
 **`cache_control` vs. automatic caching:**
 
 - **Anthropic (Claude / Bedrock / Vertex)** — requires explicit `cache_control` breakpoints. Swarms injects them automatically when the model name contains `claude` or `anthropic`. Up to 4 breakpoints per request.
+- **OpenRouter** — Swarms injects breakpoints for every `openrouter/` model. For Gemini it marks only the system prompt.
 - **OpenAI and xAI** — cache automatically with no markers. Swarms leaves messages untouched and passes through OpenAI's `prompt_cache_key` / `prompt_cache_retention`.
-- **Gemini / Google AI Studio** — uses a separate context-cache API. Markers would break the request, so Swarms leaves it untouched unless you set `cache_config={"override": True}`.
+- **Gemini / Google AI Studio (direct)** — uses a separate context-cache API. Markers would break the request, so Swarms leaves it untouched unless you set `cache_config={"override": True}`.
 
 ## Verifying cache hits
 
-`agent.usage` sums the provider's token counts over every call the agent has made. Its `cached_tokens` key is the part of `input_tokens` the provider served from its cache, so a cache hit shows up as a rise in `cached_tokens` between runs:
+`agent.usage` sums the provider's token counts over every call the agent has made. Its `input_tokens` key includes tokens written to the cache. Its `cached_tokens` key is the part of `input_tokens` the provider served from its cache, so a cache hit shows up as a rise in `cached_tokens` between runs:
 
 ```python
 # After building `agent` with prompt_caching=True

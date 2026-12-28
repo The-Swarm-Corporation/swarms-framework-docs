@@ -73,7 +73,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 </ParamField>
 
 <ParamField path="prompt_caching" type="bool" default="False">
-  Enable provider-side prompt caching. When `True`, the stable prefix of each request (system prompt, tools, and last message) is cached and re-billed at a large discount. Applies to the Anthropic model family (Claude on Anthropic / Bedrock / Vertex); OpenAI and other auto-caching providers are left untouched. See the full [Prompt Caching guide](/agents/prompt-caching).
+  Enable provider-side prompt caching. When `True`, the stable prefix of each request (system prompt, tools, and last message) is cached and re-billed at a large discount. Applies to the Anthropic model family (Claude on Anthropic / Bedrock / Vertex) and to every OpenRouter model; other providers are left untouched. See the full [Prompt Caching guide](/agents/prompt-caching).
 
   ```python
   agent = Agent(model_name="claude-sonnet-4-6", prompt_caching=True)
