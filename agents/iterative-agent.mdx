@@ -46,7 +46,7 @@ graph TD
 | `agent` | `Agent` | `None` | The agent that runs every step. When you pass one, `agent_name`, `system_prompt` and `model_name` are not used. Build it with `output_type="final"`, since each step reads the agent's return value as that step's reply. Each `run()` resets its memory. When `None`, the constructor builds an internal `Agent` from `agent_name`, `system_prompt` and `model_name` |
 | `max_loops` | `int` | `5` | Number of simulate, reflect and select iterations in `run()` |
 | `system_prompt` | `str` | `GENERAL_REASONING_AGENT_SYS_PROMPT` | The system prompt for the internal agent. The default tells the model not to include finance-related content, so pass your own prompt for finance tasks |
-| `model_name` | `str` | `"gpt-5.4"` | The underlying language model used by the internal agent |
+| `model_name` | `str` | `"gpt-6.2-sol"` | The underlying language model used by the internal agent |
 | `output_type` | `OutputType` | `"dict"` | Format of the value returned by `run()` |
 
 ### Methods
