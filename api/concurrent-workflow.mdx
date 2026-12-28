@@ -452,6 +452,7 @@ When `show_dashboard=True`, you'll see real-time updates like:
 
 - **Concurrency**: Every agent runs at once by default, with no upper cap, so a 100-agent workflow runs all 100 together. Agent calls are network-bound, so this does not derive from CPU core count. Pass `max_workers` to throttle.
 - **Concurrent Execution**: `run()` awaits every agent on one event loop, so a call through the built-in LiteLLM client holds no thread while it waits. Blocking steps still get a worker thread: callable tools, handoffs, the `max_loops="auto"` loop, and a custom `llm` with no `arun`.
+- **Connection reuse**: the event loop is kept after a run, so the next run in the same process reuses its open provider connections. Runs in different threads at the same time each get their own loop.
 - **Thread fallback**: `run()` runs the agents on a thread pool instead when `show_dashboard=True`, when it is called from code already running inside an event loop (a notebook cell or an `async` function), or when an agent is not a plain `Agent`: a custom class, a subclass that overrides `run` or `arun`, or an agent whose `run` or `arun` was replaced. The pool has one worker per agent unless `max_workers` is set. Results and their order are the same on both paths.
 - **Memory Usage**: Each agent maintains its own context, consider memory for many agents
 - **API Rate Limits**: Be aware of rate limits when using cloud-based LLMs
