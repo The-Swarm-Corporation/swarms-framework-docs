@@ -393,7 +393,7 @@ class AgentSpec(BaseModel):
     model_name: Optional[str] = "gpt-5.4" # LLM model name
     auto_generate_prompt: Optional[bool] = False
     max_tokens: Optional[int] = 8192
-    temperature: Optional[float] = 0.5
+    temperature: Optional[float] = None
     role: Optional[str] = "worker"
     max_loops: Optional[int] = 1
     goal: Optional[str]                    # Agent's primary objective
