@@ -126,6 +126,8 @@ agent = Agent(
 
 A bid only wins the floor when its (recency-adjusted) `score` clears `threshold` **and** `message` is non-empty (unless `score_only_bids=True`, where bids carry no message) — and only the single highest such bid each turn is posted; every other agent's bid for that turn is discarded.
 
+Agents in a chat can keep their own `tools`. A `respond` or `call_agent` call is taken as the agent's answer and ends its run, so give an agent `max_loops=2` or more if it should use one of its tools before it answers.
+
 ## Calling a specific agent
 
 With `agent_calls=True` (the default), each agent also carries a `call_agent(agent_name, score, message)` tool. An agent uses it in place of `respond` when its message asks one participant to do something, such as check a result or supply a fact.
@@ -321,7 +323,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 - **`threshold`** — higher means fewer turns get a winning bid (more lulls, shorter chats); lower means livelier back-and-forth.
 - **`recency_penalty`** / **`recency_window`** — control how strongly a recent speaker's next bid is discounted so the floor rotates instead of one agent dominating every turn. Set `recency_penalty=0.0` to disable.
 - **`max_loops`** — the hard ceiling on total messages; the primary cost control.
-- **`max_loops=1` per agent** — give each participating `Agent` `max_loops=1` and `persistent_memory=False` so each speaking decision is a clean, single-shot call.
+- **`max_loops=1` per agent** — give each participating `Agent` `max_loops=1` and `persistent_memory=False` so each speaking decision is a clean, single-shot call. An agent that uses its own tools needs `max_loops=2` or more.
 
 ## Notes
 
