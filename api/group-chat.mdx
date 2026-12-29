@@ -126,7 +126,7 @@ agent = Agent(
 
 A bid only wins the floor when its (recency-adjusted) `score` clears `threshold` **and** `message` is non-empty (unless `score_only_bids=True`, where bids carry no message) — and only the single highest such bid each turn is posted; every other agent's bid for that turn is discarded.
 
-Agents in a chat can keep their own `tools`. A `respond` or `call_agent` call is taken as the agent's answer and ends its run, so give an agent `max_loops=2` or more if it should use one of its tools before it answers.
+Agents in a chat can keep their own `tools`. The last `respond` or `call_agent` call of an agent's run is its answer. Give an agent `max_loops=2` or more if it should use one of its tools before it answers.
 
 ## Calling a specific agent
 
