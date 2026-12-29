@@ -136,7 +136,11 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="model_name" type="str" default="gpt-6.2-sol">
-  The LiteLLM-compatible model identifier (e.g. `"gpt-5.4"`, `"claude-sonnet-4-6"`, `"groq/llama-3.3-70b-versatile"`). When `fallback_models` is also set, `model_name` runs first and the list follows it.
+  The LiteLLM-compatible model identifier (e.g. `"gpt-5.4"`, `"claude-sonnet-4-6"`, `"groq/llama-3.3-70b-versatile"`). Set `"auto"` to pick a model for each task with [ModelRouter](/api/model-router) before the agent runs. When `fallback_models` is also set, `model_name` runs first and the list follows it.
+</ParamField>
+
+<ParamField path="model" type="Optional[str]" default="None">
+  Another name for `model_name`. Used when `model_name` is left unset; when both are set, `model_name` wins. `"auto"` has the same meaning as on `model_name`.
 </ParamField>
 
 <ParamField path="llm_args" type="dict" default="None">
