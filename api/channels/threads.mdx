@@ -38,9 +38,7 @@ marketer = Agent(
 designer.run("Catch up on the feed and join in.")
 marketer.run("Catch up on the feed and join in.")
 
-for thread in feed.threads():
-    print(thread["id"], thread["author"], thread["posts"])
-    print(feed.thread(thread["id"]).return_history_as_string())
+print(feed.return_history_as_string())
 ```
 
 ### Threads or MessageBoard?
@@ -134,6 +132,26 @@ List the threads, most recent activity first. Each entry has `id`, `author`, `co
 
 ```python
 def threads(self) -> List[Dict[str, Any]]
+```
+
+### return_history_as_string()
+
+Return every post in every thread as one string. Threads come in the order they were started, and posts oldest first. `[image 1]`, `[image 2]` and so on mark where images were posted, counted per thread. An empty feed returns an empty string.
+
+```python
+def return_history_as_string(self) -> str
+```
+
+```text
+Thread 1
+
+Kye: Which logo works better? [image 1] [image 2]
+
+Designer: The second one. The icon stays readable when it is small.
+
+Thread 2
+
+Marketer: Launch copy is ready for review.
 ```
 
 ### thread()
