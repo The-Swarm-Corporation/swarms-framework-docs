@@ -38,7 +38,7 @@ graph TD
 |-----------|------|---------|-------------|
 | `agent_name` | `str` | `"reasoning_agent"` | Name identifier for the agent |
 | `description` | `str` | `"A reasoning agent..."` | Description of the agent's capabilities |
-| `model_name` | `str` | `"gpt-5.4"` | The underlying language model to use |
+| `model_name` | `str` | `"claude-sonnet-5-6"` | The underlying language model to use. The default needs `ANTHROPIC_API_KEY`; pass `"gpt-5.4"` to keep the previous one |
 | `system_prompt` | `str` | `"You are a helpful..."` | System prompt for the agent |
 | `max_loops` | `int` | `1` | Maximum number of reasoning loops |
 | `swarm_type` | `agent_types` | `"reasoning-duo"` | Type of reasoning swarm to use |
@@ -61,7 +61,7 @@ The constructor raises `ReasoningAgentInitializationError` when `max_loops` is l
 
 | `swarm_type` | Builds | Router parameters it receives | Return value of `run()` |
 |--------------|--------|-------------------------------|-------------------------|
-| `"reasoning-duo"`, `"reasoning-agent"` | [`ReasoningDuo`](/agents/reasoning-duo) | `agent_name`, `description`, `system_prompt`, `output_type`, `reasoning_model_name`, `max_loops` | Formatted by `output_type` |
+| `"reasoning-duo"`, `"reasoning-agent"` | [`ReasoningDuo`](/agents/reasoning-duo) | `agent_name`, `description`, `model_name`, `system_prompt`, `output_type`, `reasoning_model_name`, `max_loops` | Formatted by `output_type` |
 | `"self-consistency"`, `"consistency-agent"` | [`SelfConsistencyAgent`](/agents/self-consistency-agent) | `agent_name`, `description`, `model_name`, `system_prompt`, `num_samples`, `output_type`, `eval`, `majority_voting_prompt`, `self_reflexion_preset_agents` (as `preset_agents`), `aggregator_agent` | Formatted by `output_type` |
 | `"ire"`, `"ire-agent"` | [`IterativeReflectiveExpansion`](/agents/iterative-agent) | `agent_name`, `description`, `model_name`, `system_prompt`, `output_type`, and `num_samples` as its `max_loops` | Formatted by `output_type` |
 | `"ReflexionAgent"` | [`ReflexionAgent`](/agents/reflexion-agent) | `agent_name`, `system_prompt`, `model_name`, `max_loops`, `memory_capacity` | A one-item `list` holding the best response |
@@ -70,9 +70,9 @@ The constructor raises `ReasoningAgentInitializationError` when `max_loops` is l
 
 `output_type` has no effect on `"ReflexionAgent"`, `"GKPAgent"` or `"AgentJudge"`.
 
-<Warning>
-With `"reasoning-duo"`, `model_name` reaches neither internal agent. The reasoning agent runs on `reasoning_model_name`, and the main agent always runs on `ReasoningDuo`'s default model, `"gpt-5.4"`. To choose the main agent's model, create [`ReasoningDuo`](/agents/reasoning-duo) directly and set `model_names`.
-</Warning>
+<Note>
+With `"reasoning-duo"`, both agents run on `model_name`. Set `reasoning_model_name` to run the reasoning agent on a different model.
+</Note>
 
 <Note>
 With `"ire"`, the router passes `num_samples`, not `max_loops`, as the number of IRE iterations. With `"AgentJudge"`, the router's `system_prompt` replaces the judge's built-in evaluation prompt, so pass a judging prompt.
@@ -143,7 +143,7 @@ result = router.run(
 )
 ```
 
-The reasoning agent runs on `reasoning_model_name` and the main agent on `"gpt-5.4"`. Both must accept images.
+The reasoning agent runs on `reasoning_model_name` and the main agent on `model_name`. Both must accept images.
 
 ### GKP Agent
 
@@ -208,4 +208,4 @@ result = router.run("Design a caching strategy for a read-heavy API.")
 2. **Performance**: Adjust `max_loops` and `num_samples` based on task complexity
 3. **Self-Consistency**: Use 3-5 samples for most tasks, 7+ for critical decisions
 4. **Multi-modal**: Use vision-capable models when processing images
-5. **ReasoningDuo**: Set the reasoning agent's model with `reasoning_model_name`. To choose the main agent's model too, use `ReasoningDuo` directly
+5. **ReasoningDuo**: Set the main agent's model with `model_name`, and the reasoning agent's with `reasoning_model_name`
