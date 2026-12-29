@@ -42,7 +42,7 @@ Each `run` starts from an empty conversation, so reusing a council for several t
   Each member needs its own `agent_name`, because answers are stored by name. Two members that share one, including the same `Agent` passed twice, raise `ValueError` at construction. An `Agent` built without `agent_name` is named `swarm-worker-01`, so two unnamed members collide.
 </ParamField>
 
-<ParamField path="chairman_model" type="str" default="gpt-5.1">
+<ParamField path="chairman_model" type="str" default="claude-sonnet-5-6">
   Model name for the Chairman agent that synthesizes responses.
 </ParamField>
 
