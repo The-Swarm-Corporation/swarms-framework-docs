@@ -70,6 +70,12 @@ The fastest way to get started is to create a `.env` file in your project root:
   ```bash
   SWARMS_LLM_BACKEND="litellm"
   ```
+
+  With RouteHub, tool calls to `gpt-*-sol` and `gpt-*-astra` models, including the default `gpt-6.2-sol`, go through OpenAI's Responses API, because Chat Completions refuses tools on these models. For these calls:
+
+  - OpenAI doesn't store the reply unless you pass `llm_args={"store": True}` to the agent.
+  - An agent's `stopping_token` has no effect.
+  - Streaming isn't supported yet. A streamed call that has tools fails with OpenAI's 400 error.
 </ParamField>
 
 <ParamField path="SWARMS_LOG_FILES" type="bool" default="False">
