@@ -525,7 +525,7 @@ Parallel execution within layers using ThreadPoolExecutor.
 
 ### Cycle Detection
 
-`compile()` never raises on a cycle by itself. It runs the same structural checks as `validate()` and only logs a warning; the cyclic nodes are placed in a final layer. To turn cycle detection into an exception, call `validate(raise_on_error=True)` explicitly: a detected cycle counts as a "serious warning" that marks the workflow invalid (unless `auto_fix=True`), so `raise_on_error=True` will raise `ValueError` for it.
+`compile()` never raises on a cycle by itself. It runs the same structural checks as `validate()` and logs a warning that names the nodes the cycle leaves without an order. Those nodes run in parallel in a final layer, so none of them receives another's output. To turn cycle detection into an exception, call `validate(raise_on_error=True)` explicitly: a cycle is an error that marks the workflow invalid, also with `auto_fix=True`, so `raise_on_error=True` raises `ValueError` for it.
 
 ```python
 workflow.add_edge("A", "B")
@@ -549,7 +549,7 @@ except ValueError as e:
 `validate()` checks for (each reported as a warning or error in the returned dict):
 - Referenced nodes existing / valid agent instances on every node (error)
 - Isolated nodes (no incoming or outgoing edges)
-- Cyclic dependencies (detected via `simple_cycles()`, returned under `result["cycles"]`)
+- Cyclic dependencies (error; the cycles are returned under `result["cycles"]`)
 - Unreachable nodes (not reachable from any entry point)
 - Dead-end nodes (cannot reach any end point)
 - Missing entry points / end points
