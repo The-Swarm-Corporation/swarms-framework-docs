@@ -65,12 +65,12 @@ pip install -U swarms
   Description of the swarm's purpose
 </ParamField>
 
-<ParamField path="executor_model_name" type="str" default="claude-sonnet-4-6">
+<ParamField path="executor_model_name" type="str" default="claude-sonnet-5-6">
   Model for the executor agent
 </ParamField>
 
-<ParamField path="advisor_model_name" type="str" default="claude-opus-4-6">
-  Model for the advisor agent
+<ParamField path="advisor_model_name" type="str" default="claude-opus-5-6">
+  Model for the advisor agent. Anthropic requires 30-day data retention for Claude Opus 5.6, unless your organization is eligible to use it with zero data retention. Pass `advisor_model_name="claude-opus-4-6"` to keep the previous default.
 </ParamField>
 
 <ParamField path="executor_system_prompt" type="str" default="Built-in">
@@ -170,8 +170,8 @@ result = swarm("Write a Python function to merge two sorted lists")
 from swarms import AdvisorSwarm
 
 swarm = AdvisorSwarm(
-    executor_model_name="claude-sonnet-4-6",
-    advisor_model_name="claude-opus-4-6",
+    executor_model_name="claude-sonnet-5-6",
+    advisor_model_name="claude-opus-5-6",
     max_advisor_uses=3,
     max_loops=1,
     verbose=True,
@@ -193,8 +193,8 @@ Run the executor for multiple turns, with the advisor providing guidance before 
 from swarms import AdvisorSwarm
 
 swarm = AdvisorSwarm(
-    executor_model_name="claude-sonnet-4-6",
-    advisor_model_name="claude-opus-4-6",
+    executor_model_name="claude-sonnet-5-6",
+    advisor_model_name="claude-opus-5-6",
     max_advisor_uses=3,
     max_loops=3,
 )
@@ -219,14 +219,14 @@ def write_file(filename: str, content: str) -> str:
 
 executor = Agent(
     agent_name="Executor",
-    model_name="claude-sonnet-4-6",
+    model_name="claude-sonnet-5-6",
     max_loops=1,
     tools=[write_file],
 )
 
 swarm = AdvisorSwarm(
     executor_agent=executor,
-    advisor_model_name="claude-opus-4-6",
+    advisor_model_name="claude-opus-5-6",
 )
 
 result = swarm.run("Create a Python module for string manipulation utilities")
@@ -240,8 +240,8 @@ Set `max_advisor_uses=0` to run the executor alone:
 from swarms import AdvisorSwarm
 
 swarm = AdvisorSwarm(
-    executor_model_name="claude-sonnet-4-6",
-    advisor_model_name="claude-opus-4-6",
+    executor_model_name="claude-sonnet-5-6",
+    advisor_model_name="claude-opus-5-6",
     max_advisor_uses=0,
     max_loops=1,
 )
@@ -265,7 +265,7 @@ swarm = AdvisorSwarm(
 # Mix providers
 swarm = AdvisorSwarm(
     executor_model_name="gpt-5.4-mini",
-    advisor_model_name="claude-opus-4-6",
+    advisor_model_name="claude-opus-5-6",
 )
 ```
 
