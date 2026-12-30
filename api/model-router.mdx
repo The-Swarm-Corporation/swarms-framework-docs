@@ -262,20 +262,20 @@ The default routing prompt embeds these recommendations:
 | `claude-opus-5-6` | `anthropic` | Research, complex analysis, technical writing, code generation |
 | `claude-sonnet-5-6` | `anthropic` | Everyday coding, detailed analysis, agentic tool use |
 | `claude-haiku-5-5` | `anthropic` | Classification, summarization, simple queries |
-| `gemini-4-carbon` | `gemini` | Deep reasoning, complex research, long asynchronous tasks |
-| `gemini-4-neon` | `gemini` | Interactive software engineering, dense knowledge work, multimodal analysis |
-| `gemini-helium` | `gemini` | Multimodal tasks, parallel subagents and computer use, very long documents |
-| `gemini-3.5-flash-lite` | `gemini` | High-volume classification, fast extraction and summarization, ultra-low-cost workloads |
-| `grok-4.7` | `xai` | Complex analysis and reasoning, coding, research and synthesis |
-| `deepseek-v4-pro` | `deepseek` | Complex problem solving, logical reasoning, mathematical analysis |
-| `deepseek-flash` | `deepseek` | Coding agents and terminal tasks, parallel tool use, ultra-low-cost high-volume work |
-| `openai/gpt-oss-120b` | `groq` | Low-latency responses, simple classification, cost-sensitive workloads |
-| `minimax/minimax-m4` | `openrouter` | Long-horizon agentic tasks, complex software engineering, very long documents |
-| `z-ai/glm-5.4` | `openrouter` | Complex software engineering, long-horizon agent tasks, multimodal step-by-step reasoning |
-| `moonshotai/kimi-k3.2-flash` | `openrouter` | High-volume coding assistance, multimodal research and browser automation, latency-sensitive agentic tasks |
-| `qwen/qwen4-max` | `openrouter` | Multilingual reasoning and writing, multimodal understanding, general coding and analysis |
+| `gemini/gemini-4-carbon` | `gemini` | Deep reasoning, complex research, long asynchronous tasks |
+| `gemini/gemini-4-neon` | `gemini` | Interactive software engineering, dense knowledge work, multimodal analysis |
+| `gemini/gemini-helium` | `gemini` | Multimodal tasks, parallel subagents and computer use, very long documents |
+| `gemini/gemini-3.5-flash-lite` | `gemini` | High-volume classification, fast extraction and summarization, ultra-low-cost workloads |
+| `xai/grok-4.7` | `xai` | Complex analysis and reasoning, coding, research and synthesis |
+| `deepseek/deepseek-v4-pro` | `deepseek` | Complex problem solving, logical reasoning, mathematical analysis |
+| `deepseek/deepseek-flash` | `deepseek` | Coding agents and terminal tasks, parallel tool use, ultra-low-cost high-volume work |
+| `groq/openai/gpt-oss-120b` | `groq` | Low-latency responses, simple classification, cost-sensitive workloads |
+| `openrouter/minimax/minimax-m4` | `openrouter` | Long-horizon agentic tasks, complex software engineering, very long documents |
+| `openrouter/z-ai/glm-5.4` | `openrouter` | Complex software engineering, long-horizon agent tasks, multimodal step-by-step reasoning |
+| `openrouter/moonshotai/kimi-k3.2-flash` | `openrouter` | High-volume coding assistance, multimodal research and browser automation, latency-sensitive agentic tasks |
+| `openrouter/qwen/qwen4-max` | `openrouter` | Multilingual reasoning and writing, multimodal understanding, general coding and analysis |
 
-The prompt instructs the routing model to pick one of these keys exactly. To route among a different set of models, pass a custom `system_prompt`.
+The prompt tells the routing model to name one of these exactly. With the default `return_model_name=True`, `run()` returns that name, and you can pass it to `Agent(model_name=...)` as it is. To route among other models, pass a `system_prompt` that lists them.
 
 ## Performance tips
 
