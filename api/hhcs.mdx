@@ -109,7 +109,7 @@ def run(self, task: str, *args, **kwargs)
 
 **Returns:** The conversation history formatted according to `output_type` (a list by default). It holds the user's task followed by the selected swarm's output, stored under the swarm's `name`. The router's reasoning is not recorded
 
-**Raises:** `ValueError` if `task` is empty, if the router's reply is not a string or lacks `swarm_name` or `task_description`, or if no swarm has the selected name
+**Raises:** `ValueError` if `task` is empty, if the router's reply lacks `swarm_name` or `task_description`, or if no swarm has the selected name
 
 <Note>
 Each `run()` starts a new conversation, so a second `run()` on the same instance returns only its own task and output.
