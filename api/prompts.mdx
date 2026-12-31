@@ -269,6 +269,10 @@ from swarms import autonomous_agent_system_prompt
 prompt = autonomous_agent_system_prompt()
 ```
 
+<ParamField path="selected_tools" type="Union[str, List[str], None]" default="None">
+  The built-in tools the agent has. Only these are described in the prompt. `None` or `"all"` describes every one
+</ParamField>
+
 <Warning>
 The `AUTONOMOUS_AGENT_SYSTEM_PROMPT` constant has been removed. As a module-level string, it froze the time at import, so long-running processes told every agent the process start time. Call `autonomous_agent_system_prompt()` instead.
 </Warning>
@@ -285,6 +289,10 @@ prompt = get_autonomous_agent_prompt(include_think_tool=True)
 
 <ParamField path="include_think_tool" type="bool" default="False">
   Whether the agent has the `think` tool. When `False`, a section is appended telling the model the tool is unavailable and to call the tools that do the work directly
+</ParamField>
+
+<ParamField path="selected_tools" type="Union[str, List[str], None]" default="None">
+  The built-in tools the agent has. Only these are described in the prompt. `None` or `"all"` describes every one
 </ParamField>
 
 #### get_autonomous_agent_prompt_with_context
@@ -313,7 +321,7 @@ prompt = get_autonomous_agent_prompt_with_context(
   List of tool names available to the agent. The first 20 are listed, followed by a count of the rest
 </ParamField>
 
-The agent name replaces the opening "You are an elite autonomous agent" line, and the description and tools are appended as `## AGENT ROLE` and `## AVAILABLE TOOLS` sections. This function always keeps the `think` tool instructions.
+The agent name replaces "Swarms Code" in the opening line, and the description and tools are appended as `## AGENT ROLE` and `## AVAILABLE TOOLS` sections. This function always keeps the `think` tool instructions.
 
 ## Prompts used by framework structures
 
