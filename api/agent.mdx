@@ -251,7 +251,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
+  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace before the first loop, after each loop, at the end and when a loop fails. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
 </ParamField>
 
 <ParamField path="long_term_memory" type="Optional[Union[Callable, Any]]" default="None">
@@ -2052,7 +2052,7 @@ restored.run("Continue with the task")
 
 ### Autosave
 
-When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
+When `autosave=True`, the agent saves its configuration to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. It writes the file before the first loop, after each loop, at the end and when a loop fails, so a run that finishes 3 loops writes it 5 times. A `max_loops="auto"` run autosaves only when it fails or you interrupt it. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
 
 ```python
 from swarms import Agent
