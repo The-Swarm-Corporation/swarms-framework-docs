@@ -157,7 +157,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 **Parameters:**
 
 <ParamField path="task" type="str" optional>
-  The initial task to be processed by the swarm. If None and interactive mode is enabled, will prompt for input
+  The initial task to be processed by the swarm. If `None` and interactive mode is enabled, `run()` prompts for it. Otherwise `None` raises `ValueError` before any model call, and so does a blank task or a blank answer to the prompt
 </ParamField>
 
 <ParamField path="img" type="str" optional>
@@ -186,7 +186,7 @@ Executes the hierarchical swarm for the specified number of feedback loops.
 9. Returns final output formatted per swarm-level `output_type`, and saves the conversation when `autosave=True`
 
 <Warning>
-  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation under the swarm's own `name`, as `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. Recovery notices such as `[RECOVERY INCOMPLETE]` use the same role. The next loop's director, the judge and the workers see them, and so does the default `output_type` when `run()` is given a task. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
+  A loop that raises, for example because the director is unreachable or its output cannot be parsed, is recorded in the conversation under the swarm's own `name`, as `[LOOP FAILED] Loop 2 of 3 did not finish. Error: ...`, and the next loop still runs. Recovery notices such as `[RECOVERY INCOMPLETE]` use the same role. The next loop's director, the judge and the workers see them, and so does the default `output_type`. If every loop fails, `run()` re-raises the last error instead of returning a transcript.
 </Warning>
 
 ---

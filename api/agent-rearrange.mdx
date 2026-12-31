@@ -157,7 +157,7 @@ Each call starts a fresh shared conversation, so a reused instance does not carr
 A failing agent raises, in a sequential step and in a parallel step alike: the exception propagates out of `run()` instead of being written into the conversation as that agent's answer.
 
 <ParamField path="task" type="str" required>
-  The task to execute through the agent workflow
+  The task to execute through the agent workflow. `None` or a blank string raises `ValueError` before any agent runs
 </ParamField>
 
 <ParamField path="img" type="Optional[str]" default="None">
@@ -293,7 +293,7 @@ Get a string describing the complete sequential flow structure (step-by-step bre
 Sync generator that streams tokens from each agent in flow order as they are generated. Sequential segments stream one agent at a time; parallel (comma) segments interleave tokens fairly across concurrent agents.
 
 <ParamField path="task" type="str" default="None">
-  Initial task fed into the first agent in the flow
+  Initial task fed into the first agent in the flow. `None` or a blank string raises `ValueError` on the first iteration, before any agent runs
 </ParamField>
 
 <ParamField path="img" type="Optional[str]" default="None">
@@ -310,7 +310,7 @@ Sync generator that streams tokens from each agent in flow order as they are gen
 
 ### `arun_stream(task=None, img=None, with_events=False, **kwargs)`
 
-Async generator version of `run_stream`, with the same parameters and yield semantics.
+Async generator version of `run_stream`, with the same parameters and yield semantics, and the same `ValueError` for a missing task.
 
 ### `validate_flow()`
 
