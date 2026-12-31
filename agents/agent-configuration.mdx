@@ -239,7 +239,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 </ParamField>
 
 <ParamField path="streaming_on" type="bool" default="False">
-  Stream each LLM call. With `print_on=True` tokens render in a live panel (reasoning dimmed, tool calls in cyan); with `print_on=False` the stream is collected silently. Not required for `streaming_callback`: a callback streams on its own.
+  Stream each LLM call. With `print_on=True` tokens render in a live panel (reasoning dimmed, tool calls in cyan), or without a panel when `max_loops="auto"`; with `print_on=False` the stream is collected silently. Not required for `streaming_callback`: a callback streams on its own.
 
   ```python
   agent = Agent(streaming_on=True)
