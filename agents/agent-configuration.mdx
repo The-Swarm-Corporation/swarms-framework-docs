@@ -267,7 +267,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 
 ### Streaming Methods
 
-In addition to the streaming flags above, the `Agent` exposes two streaming methods that yield tokens as a generator. They are real LLM streaming — tokens are forwarded the moment LiteLLM emits them, across **every loop** of the agent (tool-call turns, synthesis turns, autonomous plan/execute/summary phases).
+In addition to the streaming flags above, the `Agent` exposes two streaming methods that yield tokens as a generator. They are real LLM streaming — tokens are forwarded the moment LiteLLM emits them, across **every loop** of the agent (tool-call turns, synthesis turns, autonomous turns).
 
 #### `agent.run_stream(task) -> Iterator[str]`
 
@@ -308,7 +308,7 @@ asyncio.run(main())
 ```
 
 <Note>
-  Both methods stream tokens through every internal loop, including tool calls, synthesis turns after a tool returns, and the autonomous plan/execute/summary cycle when `max_loops="auto"`. Tool calls and reasoning come through as text behind `[tool call]` and `[thinking]` headers. Streamed calls are counted in `agent.usage` once the stream has been consumed.
+  Both methods stream tokens through every internal loop, including tool calls, synthesis turns after a tool returns, and every turn of a `max_loops="auto"` run. Tool calls and reasoning come through as text behind `[tool call]` and `[thinking]` headers. Streamed calls are counted in `agent.usage` once the stream has been consumed.
 </Note>
 
 <ParamField path="verbose" type="bool" default="False">
