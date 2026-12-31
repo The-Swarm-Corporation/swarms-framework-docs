@@ -425,27 +425,31 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="selected_tools" type="Optional[Union[str, List[str]]]" default="None">
-  Tools to enable for the autonomous looper when `max_loops="auto"`. `None` enables every built-in tool except `run_bash`, which executes shell commands and so is enabled only when you ask for it. Use `"all"` to enable every tool, `run_bash` included, or a list of tool names — the list filters the **entire** loop tool set, control-flow tools included, so include `create_plan` and `complete_task` unless you intend to remove them. `get_autonomous_loop_tool_names()` from `swarms.structs.autonomous_loop_utils` returns every valid name.
-</ParamField>
-
-<ParamField path="think_tool" type="bool" default="False">
-  Give the autonomous looper (`max_loops="auto"`) a `think` tool for an explicit reasoning turn. Off by default: it costs a full round-trip to produce reasoning most models can emit inline alongside their actions. When `False` the system prompt is adjusted to match, so the model is never told to call a tool it does not have.
-</ParamField>
-
-<ParamField path="max_planning_attempts" type="int" default="5">
-  Autonomous mode only. How many times to ask the model for a plan before the run fails.
+  Tools to enable for the autonomous looper when `max_loops="auto"`. `None` enables every built-in tool except `bash`, which executes shell commands and is enabled only when you ask for it. Use `"all"` to enable every tool, `bash` included, or pass a list of tool names. `get_autonomous_loop_tool_names()` from `swarms.tools.autonomous_loop_tools` returns every valid name.
 </ParamField>
 
 <ParamField path="max_subtask_iterations" type="int" default="100">
-  Autonomous mode only. Ceiling on passes of the execution phase across the whole run. Each pass picks the next runnable subtask and works it for up to `max_subtask_loops` iterations. When the ceiling is reached, execution stops and the agent moves to the final summary.
+  Autonomous mode only. Ceiling on iterations (model calls) across the run. Must be at least 1.
 </ParamField>
 
-<ParamField path="max_subtask_loops" type="int" default="20">
-  Autonomous mode only. Ceiling on iterations spent inside any one subtask. A subtask that exhausts it is marked failed and the loop moves on.
+<ParamField path="working_dir" type="Optional[str]" default="None">
+  Unified root directory shared by file, search, LSP, patch, and `bash` tools in autonomous mode.
+</ParamField>
 
-  <Note>
-    All three budgets must be at least 1. A smaller value raises `ValueError` during construction.
-  </Note>
+<ParamField path="permission_handler" type="Optional[Callable[[str, Dict[str, Any]], str]]" default="None">
+  Permission policy callback `(tool_name, args) -> "allow" | "deny" | reason` evaluated before each built-in tool call in autonomous mode.
+</ParamField>
+
+<ParamField path="hooks" type="Optional[Dict[str, Callable]]" default="None">
+  Optional `pre_tool_use` and `post_tool_use` lifecycle hooks for autonomous-mode tool calls.
+</ParamField>
+
+<ParamField path="event_callback" type="Optional[Callable[[AgentEvent], None]]" default="None">
+  Callback receiving structured `AgentEvent(kind, data)` notifications during autonomous runs.
+</ParamField>
+
+<ParamField path="session_path" type="Optional[str]" default="None">
+  Path to an append-only JSONL file for persisting and resuming autonomous-loop transcripts across runs.
 </ParamField>
 
 <ParamField path="dynamic_tools" type="bool" default="False">
@@ -1464,76 +1468,60 @@ See the [A2A quickstart](/examples/a2a-quickstart#6-hand-tasks-off-to-a-remote-a
 
 ### Autonomous Mode
 
-When `max_loops="auto"` is set, `run()` hands the task to the autonomous loop (`agent.autonomous_loop`). The agent creates a structured plan with subtasks, executes them in dependency order, and generates a comprehensive summary. `run_stream` and `arun_stream` take the same path, and `interactive` has no effect here. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
+When `max_loops="auto"` is set, `run()` hands the task to the direct tool-use autonomous loop (`agent.autonomous_loop`). The model calls tools iteratively until it responds with plain text (no tool calls) or reaches `max_subtask_iterations` (default `100`). `run_stream` and `arun_stream` take the same path. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
 
-Three constructor parameters bound the cost of a run:
-
-| Parameter | Default | Bounds |
-|---|---|---|
-| `max_planning_attempts` | `5` | Requests for a plan before the run fails |
-| `max_subtask_iterations` | `100` | Passes of the execution phase across the whole run; when reached, the loop skips to the summary |
-| `max_subtask_loops` | `20` | Iterations inside one subtask; a subtask that runs out is marked failed |
-
-When every subtask is done, the agent asks the model for a final summary through `complete_task`. If the model does not call it, the agent writes a summary itself from the subtask results. Either way the result is shaped by `output_type`, so `output_type="final"` returns that summary message rather than a different type depending on the path.
-
-When `context_compression` is on, the `ContextCompressor` also runs between subtask iterations. After a compression, the request sent to the model is rebuilt from the summary plus the current subtask prompt.
+When `context_compression` is on, `ContextCompressor` runs two-tier compaction between turns: Tier 1 prunes oversized older tool outputs in place, and Tier 2 summarizes history when usage still crosses 90% of `context_length`.
 
 #### Available Tools in Autonomous Mode
 
-When `max_loops="auto"`, the agent has access to specialized tools:
+When `max_loops="auto"`, the agent has access to the 15 OpenCode tools plus Swarms' 4 sub-agent tools (`swarms.tools.autonomous_loop_tools`):
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `create_plan` | Create or revise the plan. Steps merge by `step_id`, and finished steps keep their results | `task_description` (str), `steps` (list of dicts) |
-| `think` *(only when `think_tool=True`)* | Pause and reason about the current state before acting | `current_state` (str), `analysis` (str), `next_actions` (list), `confidence` (float) |
-| `subtask_done` | Mark the current subtask complete and advance to the next | `task_id` (str), `summary` (str), `success` (bool) |
-| `complete_task` | Mark the whole task complete and produce a final summary | `task_id` (str), `summary` (str), `success` (bool), `results` (str, optional), `lessons_learned` (str, optional) |
-| `respond_to_user` | Send messages to the user | `message` (str), `message_type` (str) |
-| `create_file` | Create a new file (fails if it already exists) | `file_path` (str), `content` (str) |
-| `update_file` | Update an existing file | `file_path` (str), `content` (str), `mode` (str) |
-| `read_file` | Read file contents | `file_path` (str) |
-| `list_directory` | List files and directories | `directory_path` (str) |
-| `delete_file` | Delete a file (directories are refused) | `file_path` (str) |
-| `run_bash` | Execute a shell command in the process working directory | `command` (str), `timeout_seconds` (int, default 60) |
-| `grep` | Search files for a pattern, returning matching lines. Preferred over `run_bash` for searches | `pattern` (str), `path` (str), `recursive` (bool), `case_insensitive` (bool), `include_line_numbers` (bool), `file_pattern` (str), `context_lines` (int) |
-| `glob` | Find files by name pattern, recursively, newest first. Returns each match joined onto `path` (relative to the workspace when `path` is relative, absolute when it is absolute), ready for `read_file`. Preferred over `run_bash` `find` | `pattern` (str), `path` (str) |
-| `create_sub_agent` | Create specialized sub-agents | `agents` (array of agent specs) |
+| `read` | Read a file with optional 1-indexed `offset` / `limit` pagination and line numbers | `file_path` (str), `offset` (int, optional), `limit` (int, optional) |
+| `write` | Create a new file or overwrite an existing file | `file_path` (str), `content` (str) |
+| `edit` | Targeted exact-string replacement returning a unified diff | `file_path` (str), `old_string` (str), `new_string` (str), `replace_all` (bool, optional) |
+| `patch` | Apply a unified diff patch | `patch_text` (str) |
+| `list` | List files and directories | `path` (str, optional) |
+| `glob` | Find files by glob pattern, newest first, skipping ignored dirs | `pattern` (str), `path` (str, optional) |
+| `grep` | Regex search preferring `rg` (with `grep -E` fallback), skipping ignored dirs | `pattern` (str), `path` (str), `recursive` (bool), `case_insensitive` (bool), `include_line_numbers` (bool), `file_pattern` (str), `context_lines` (int) |
+| `bash` | Execute a shell command in `working_dir` (off by default unless enabled via `selected_tools`) | `command` (str), `timeout_seconds` (int, default 60) |
+| `lsp` | Code intelligence (`diagnostics`, `symbols`, `references`) | `operation` (str), `file_path` (str), `symbol` (str, optional) |
+| `webfetch` | Fetch a URL and return readable text | `url` (str), `timeout_seconds` (int, default 20) |
+| `websearch` | Search the web via Exa or DuckDuckGo | `query` (str), `num_results` (int, default 5) |
+| `todowrite` | Replace the active task checklist | `todos` (list of dicts) |
+| `todoread` | Read the active task checklist | *(none)* |
+| `question` | Ask the user a clarifying question | `question` (str), `options` (list, optional) |
+| `skill` | List or load full `SKILL.md` content via `SkillsManager` | `name` (str, optional) |
+| `create_sub_agent` | Create specialized sub-agents (`none`, `readonly`, or `coder` tool profiles) | `agents` (array of agent specs) |
 | `assign_task` | Assign tasks to sub-agents | `assignments` (array), `wait_for_completion` (bool) |
 | `check_sub_agent_status` | Inspect the async task status of a sub-agent via the sub-agent registry | `agent_name` (str) |
 | `cancel_sub_agent_tasks` | Cancel a sub-agent's pending or running async tasks | `agent_name` (str) |
 
-Your own `tools`, MCP tools, and the `handoff_task` tool (when `handoffs` is set) are available alongside these.
+Your own `tools`, MCP tools, and `handoff_task` (when `handoffs` is set) are available alongside these. Independent read-only built-in calls (`read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill`) run concurrently when multiple appear in one turn.
 
-**Output caps.** `read_file`, `run_bash`, `grep`, and `glob` cap their output at a quarter of `context_length` tokens (4,096 tokens when there is no context length), counted with the model's tokenizer. A truncated result ends with a note giving how many tokens were kept out of the total, so the model can narrow its query.
+**Output caps.** `read`, `edit`, `bash`, `grep`, `glob`, `webfetch`, and `skill` cap their output at a quarter of `context_length` tokens (4,096 tokens when there is no context length).
 
-**Bash guardrails.** `run_bash` is offered only when `selected_tools` is `"all"` or names it. It refuses commands that match a blocklist of dangerous patterns (recursive deletes, piping into a shell, `sudo`, raw disk writes, and similar). The blocklist is best effort, not a security boundary, so turn `run_bash` on only for tasks you trust. Commands over 512 characters are refused too. When an over-length command carries a heredoc or redirect, the refusal tells the model to write the file with `create_file` or `update_file` instead.
+**Bash guardrails.** `bash` is offered only when `selected_tools` is `"all"` or names it, and commands over 512 characters or matching dangerous patterns are refused. Use `permission_handler` for custom allow/deny policies.
 
-<Warning>
-  `selected_tools` filters this entire list, including the control-flow tools. A list that omits `create_plan` leaves the model unable to plan, and one that omits `subtask_done` leaves it unable to close a subtask, so each subtask ends only when it runs out of `max_subtask_loops`. Omitting `complete_task` is safe: the agent writes the final summary itself. Include the tools you need, or leave `selected_tools` unset.
-</Warning>
-
-<Note>
-  `think` is opt-in. It is stripped from the tool list unless the agent is constructed with `think_tool=True`, and the system prompt is adjusted to match so the model is never told to call a tool it lacks.
-</Note>
-
-The file tools, `grep`, and `glob` resolve relative paths against the agent's workspace directory (`$WORKSPACE_DIR/agents/{agent-name}-{id12}/`, reachable as `agent.workspace.dir`). `run_bash` runs in the process's current working directory, not the workspace.
+When `working_dir` is set, file, search, LSP, patch, and `bash` tools all share that root directory, and `AGENTS.md` / `CLAUDE.md` + git branch are injected on fresh sessions.
 
 ```python
+import os
 from swarms import Agent
 
 agent = Agent(
-    agent_name="Quantitative-Trading-Agent",
-    agent_description="Advanced quantitative trading and algorithmic analysis agent",
+    agent_name="Swarms-Coder",
+    agent_description="Autonomous coding agent using the OpenCode toolset",
     model_name="gpt-5.4",
     max_loops="auto",
-    dynamic_context_window=True,
-    output_type="all",
+    working_dir=os.getcwd(),
+    selected_tools="all",
+    output_type="final",
 )
 
 out = agent.run(
-    "Generate a comprehensive report on the top 5 publicly traded energy stocks. "
-    "For each stock include company name, ticker, key financial metrics, and analysis. "
-    "Only create 3 subtasks in your plan."
+    "Inspect swarms/agents/autonomous_loop.py and summarize how read-only tools run in parallel."
 )
 print(out)
 ```

@@ -1,257 +1,108 @@
 ---
 title: 'Autonomous Looper with Tools'
-description: 'Build an autonomous looping agent that uses tools to iteratively achieve a goal.'
+description: 'Configure built-in OpenCode and sub-agent tools for autonomous looping agents.'
 icon: 'screwdriver-wrench'
 ---
 
-The `selected_tools` parameter allows you to configure which tools are available to the agent when using the autonomous looper mode (`max_loops="auto"`).
+The `selected_tools` parameter configures which built-in tools are available when running an agent with `max_loops="auto"`.
 
 ## Overview
 
-When an agent is set to `max_loops="auto"`, it enters autonomous loop mode where it can:
-1. Create a plan by breaking down tasks into subtasks
-2. Execute each subtask using available tools
-3. Generate a comprehensive summary when complete
-
-The `selected_tools` parameter gives you fine-grained control over which built-in tools the agent can use during this autonomous execution. By default (`selected_tools=None`), every built-in tool except `run_bash` is enabled; pass `"all"` to enable `run_bash` too. For how the loop itself works, see [Autonomous Mode](/agents/autonomous-mode).
+When `max_loops="auto"` is set, the agent runs a flat direct tool-use loop until it answers with plain text (no tool calls) or hits `max_subtask_iterations`. By default (`selected_tools=None`), every built-in tool except `bash` is enabled; pass `"all"` to enable `bash` as well. For full details, see [Autonomous Mode](/agents/autonomous-mode).
 
 ## Available Tools
 
 | Tool Name | Description |
 |-----------|-------------|
-| `create_plan` | Create or revise the plan for completing a task |
-| `think` | Analyze current situation and decide next actions. Only offered when `think_tool=True` |
-| `subtask_done` | Mark a subtask as completed or failed and move to the next task |
-| `complete_task` | Mark the main task as complete with comprehensive summary |
-| `respond_to_user` | Show a message to the user (does not wait for a reply) |
-| `create_file` | Create a new file with specified content (refuses to overwrite) |
-| `update_file` | Update an existing file (replace or append) |
-| `read_file` | Read the contents of a file (output capped by token budget) |
-| `list_directory` | List files and directories in a path |
-| `delete_file` | Delete a file (use with caution) |
-| `run_bash` | Execute bash/shell commands on the terminal (returns exit code, stdout and stderr) |
-| `grep` | Search file contents for a pattern. Preferred over `run_bash` for searches |
-| `glob` | Find files by name pattern, newest first. Preferred over `run_bash` `find` |
-| `create_sub_agent` | Create specialized sub-agents that share the agent's model and tools |
-| `assign_task` | Assign tasks to sub-agents for asynchronous execution |
+| `read` | Read a file with optional 1-indexed `offset` / `limit` pagination and line numbers |
+| `write` | Create a new file or overwrite an existing file |
+| `edit` | Targeted exact-string replacement returning a unified diff |
+| `patch` | Apply a unified diff patch |
+| `list` | List files and directories at a path |
+| `glob` | Find files by glob pattern, newest first, skipping ignored dirs |
+| `grep` | Regex search preferring `rg` (with `grep -E` fallback) |
+| `bash` | Execute shell commands in `working_dir` (off by default) |
+| `lsp` | Code intelligence (`diagnostics`, `symbols`, `references`) |
+| `webfetch` | Fetch and read text content from a URL |
+| `websearch` | Search the web via Exa or DuckDuckGo |
+| `todowrite` | Replace/update the active task checklist |
+| `todoread` | Read the active task checklist |
+| `question` | Ask the user a clarifying question |
+| `skill` | List or load local `SKILL.md` instructions |
+| `create_sub_agent` | Create specialized sub-agents (`none`, `readonly`, or `coder` tool profiles) |
+| `assign_task` | Assign tasks to sub-agents asynchronously |
 | `check_sub_agent_status` | Check a sub-agent's async task status by name |
 | `cancel_sub_agent_tasks` | Cancel a sub-agent's pending or running tasks by name |
 
 Print the current list with `get_autonomous_loop_tool_names()`:
 
 ```python
-from swarms.structs.autonomous_loop_utils import get_autonomous_loop_tool_names
+from swarms.tools.autonomous_loop_tools import get_autonomous_loop_tool_names
 
 print(get_autonomous_loop_tool_names())
 ```
 
 ## Usage
 
-### Default Behavior (All Tools Available)
+### Full Coding Agent (`selected_tools="all"`)
 
 ```python
+import os
 from swarms import Agent
 
 agent = Agent(
-    agent_name="Full-Access-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
+    agent_name="Swarms-Coder",
+    model_name="gpt-5.4",
     max_loops="auto",
-    selected_tools="all",  # Default - all tools available
+    working_dir=os.getcwd(),
+    selected_tools="all",
+    output_type="final",
 )
 ```
 
-### Restricted Tools
+### Read-Only Code Explorer
 
 ```python
 agent = Agent(
-    agent_name="Planning-Only-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
+    agent_name="Code-Explorer",
+    model_name="gpt-5.4",
     max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-    ],
+    working_dir=os.getcwd(),
+    selected_tools=["read", "list", "grep", "glob", "lsp", "todowrite", "todoread"],
 )
 ```
 
-### File Operations Enabled
+### Research Agent (Web + Checklist)
 
 ```python
 agent = Agent(
-    agent_name="File-Operations-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
+    agent_name="Web-Researcher",
+    model_name="gpt-5.4",
     max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "create_file",
-        "update_file",
-        "read_file",
-        "list_directory",
-    ],
+    selected_tools=["webfetch", "websearch", "todowrite", "todoread", "write"],
 )
 ```
 
-### File Operations + Terminal (run_bash)
-
-Enable file operations and terminal command execution:
+### Permissions, Hooks & Session Persistence
 
 ```python
+import os
+from swarms import Agent
+
 agent = Agent(
-    agent_name="File-and-Terminal-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
+    agent_name="Guarded-Coder",
+    model_name="gpt-5.4",
     max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "create_file",
-        "update_file",
-        "read_file",
-        "list_directory",
-        "run_bash",
-    ],
+    working_dir=os.getcwd(),
+    selected_tools="all",
+    permission_handler=lambda name, args: "deny" if name == "bash" else "allow",
+    hooks={"post_tool_use": lambda name, args, res: "[checked]" if name == "edit" else None},
+    event_callback=lambda event: print(f"[{event.kind}] {event.data}"),
+    session_path=".swarms_session.jsonl",
 )
 ```
-
-### Minimal Configuration
-
-```python
-agent = Agent(
-    agent_name="Minimal-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
-    max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-    ],
-)
-```
-
-### With the think tool
-
-`think` is opt-in. Naming it in `selected_tools` is not enough; also set `think_tool=True`:
-
-```python
-agent = Agent(
-    agent_name="Reflective-Agent",
-    model_name="anthropic/claude-sonnet-4-6",
-    max_loops="auto",
-    think_tool=True,
-    selected_tools=[
-        "create_plan",
-        "think",
-        "subtask_done",
-        "complete_task",
-    ],
-)
-```
-
-## Use Cases
-
-### Research Agent (No File Operations)
-For agents focused on research and analysis without needing to create or modify files:
-
-```python
-research_agent = Agent(
-    agent_name="Research-Agent",
-    max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-    ],
-)
-```
-
-### Code Generation Agent (With File Operations)
-For agents that need to create and modify code files:
-
-```python
-code_agent = Agent(
-    agent_name="Code-Generator",
-    max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "create_file",
-        "update_file",
-        "read_file",
-        "list_directory",
-    ],
-)
-```
-
-### Data Analysis Agent (Read-Only Files)
-For agents that need to read files but shouldn't modify them:
-
-```python
-analysis_agent = Agent(
-    agent_name="Data-Analyst",
-    max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "read_file",
-        "list_directory",
-    ],
-)
-```
-
-### Terminal / DevOps Agent (With run_bash)
-For agents that need to run shell commands (e.g. scripts, CLI tools, git):
-
-```python
-terminal_agent = Agent(
-    agent_name="Terminal-Agent",
-    max_loops="auto",
-    selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "read_file",
-        "list_directory",
-        "run_bash",
-    ],
-)
-```
-
-See [Run Bash Tool Tutorial](/examples/agents/autonomous-looper-bash) for a step-by-step guide.
-
-## Best Practices
-
-1. **Start Restrictive**: Begin with a minimal set of tools and add more as needed
-2. **Security**: Avoid giving file deletion capabilities unless absolutely necessary
-3. **Task Alignment**: Choose tools that align with the agent's primary purpose
-4. **Testing**: Test your agent with the tool configuration before production use
-
-## Notes
-
-- `selected_tools` defaults to `None`, which enables every built-in tool except `run_bash`. `"all"` enables `run_bash` as well. In both cases `think` also needs `think_tool=True`
-- When set to a list, the agent will only have access to the built-in tools you specify
-- The filter covers built-in tools only: your own `tools`, MCP tools and `handoff_task` are added regardless
-- Tool handlers are automatically filtered based on your configuration
-- Invalid tool names are ignored (only valid tool names from the list above are used)
-
-<Warning>
-  Keep `create_plan` and `subtask_done` in every list. Without `create_plan` the agent cannot make a plan, and without `subtask_done` each subtask runs until `max_subtask_loops` and is marked failed. Leaving out `complete_task` is safe: the agent builds the final summary itself.
-</Warning>
 
 ## See Also
 
-- [Run Bash Tool Tutorial](/examples/agents/autonomous-looper-bash) – Using `run_bash` to execute terminal commands
-- [Autonomous Mode](/agents/autonomous-mode) – Phases, iteration budgets, output caps and every built-in tool
-- [Agent Configuration Guide](/agents/agent-configuration)
-- [Tool System Overview](/agents/agent-tools)
+- [Autonomous Mode](/agents/autonomous-mode) – Direct loop, permissions, hooks, compaction and tool reference
+- [Agent Reference](/api/agent) – Complete `Agent` constructor reference
