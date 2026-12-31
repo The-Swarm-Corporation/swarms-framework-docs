@@ -180,7 +180,8 @@
               "api/channels/http-channel",
               "api/channels/smtp-channel",
               "api/channels/agentmail-channel",
-              "api/channels/message-board"
+              "api/channels/message-board",
+              "api/channels/threads"
             ]
           },
           {
