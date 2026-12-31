@@ -294,12 +294,12 @@ An `Agent` with `max_loops="auto"` has four sub-agent tools:
 
 | Tool | What it does |
 |---|---|
-| `create_sub_agent` | Builds sub-agents from a name, a description and an optional system prompt, and stores them on `agent.sub_agents` under ids such as `sub-agent-c775cf12` |
+| `create_sub_agent` | Builds sub-agents from a name, a description, and an optional system prompt and `tool_profile`, and stores them on `agent.sub_agents` under ids such as `sub-agent-c775cf12` |
 | `assign_task` | Spawns each assignment on the agent's own `SubagentRegistry`, with `fail_fast=False` and no retries. By default it waits for every task and returns each result or error |
 | `check_sub_agent_status` | Reports each of a sub-agent's tasks: status, depth, retries and duration |
 | `cancel_sub_agent_tasks` | Cancels a sub-agent's queued tasks |
 
-`selected_tools` limits the autonomous tools to the ones you list. This lead agent gets the planning tools and the sub-agent tools, and nothing else:
+`selected_tools` limits the autonomous tools to the ones you list. This lead agent gets the to-do list and three of the sub-agent tools, and nothing else:
 
 ```python
 from swarms import Agent
@@ -314,9 +314,8 @@ lead = Agent(
     model_name="gpt-5.4-mini",
     max_loops="auto",
     selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
+        "todowrite",
+        "todoread",
         "create_sub_agent",
         "assign_task",
         "check_sub_agent_status",
@@ -345,8 +344,10 @@ sub-agent-67d47ddd hydrogen_cars_expert gpt-5.4-mini 1
 
 How sub-agents are built:
 
-- They use the lead's `model_name` and get the lead's `tools`.
-- A sub-agent with tools gets `max_loops=5`, and one without gets `max_loops=1`, as here. Sub-agents never run in `"auto"` mode, so they cannot start sub-agents of their own.
+- They use the lead's `model_name` and `working_dir`, and get the lead's `tools`.
+- With the default `tool_profile`, `none`, a sub-agent gets `max_loops=5` when the lead has `tools` and `max_loops=1` when it does not, as here.
+- With `readonly` or `coder`, it runs its own autonomous loop with built-in file tools, for up to 15 or 25 model calls. `coder` includes `bash`, even when the lead does not have it.
+- No profile includes the sub-agent tools, so sub-agents cannot start their own.
 - The lead's registry is created on first use with `max_depth=3`.
 
 See [Autonomous mode](/agents/autonomous-mode) for the rest of the autonomous tools.
