@@ -327,7 +327,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="tool_call_summary" type="bool" default="False">
-  After callable tools run, make a separate LLM call that summarises their output and add the summary to the conversation. Off by default, so a tool turn is one model call. MCP tool results are always summarised this way.
+  After callable tools run, make a separate LLM call that summarises their output and add the summary to the conversation. Off by default, so a tool turn is one model call. With an integer `max_loops`, MCP tool results are always summarised this way. With `max_loops="auto"`, they are summarised only when this is on.
 </ParamField>
 
 <ParamField path="tool_retry_attempts" type="int" default="3">
