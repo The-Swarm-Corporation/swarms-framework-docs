@@ -218,6 +218,19 @@ In autonomous runs it is checked before every model call in the subtask phase, b
 
 With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The task of the current run was added before the first check, so a compaction at the start of a run folds that task into the summary along with the rest of the history.
 
+### Old tool results are shortened first
+
+With `max_loops="auto"`, the loop also shortens old tool results before a model call. This needs no LLM call. It starts once the next request is estimated to fill half of `threshold`, which is 45% of `context_length` by default.
+
+- A tool result over 500 characters is cut to its first 200 characters plus a note with its original length.
+- The last four transcript entries are left alone. A model reply and the results of its tool calls count as one entry.
+- A shortened result stays short for the rest of the run. Only the loop's transcript is edited, so entries in `short_memory` are not shortened.
+- Tool messages you pass in `messages=` are shortened under the same rule.
+
+The estimate counts about four bytes per token over the message text and the tool calls. It leaves out images, the tool schemas and the agent's own `system_prompt`.
+
+This makes requests smaller but doesn't delay the summary described below, which is triggered by the token count of `short_memory`.
+
 ### What compression does
 
 When compression fires:
