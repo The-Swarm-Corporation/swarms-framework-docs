@@ -160,7 +160,7 @@ response = agent.run("Execute the marketplace prompt task")
 
 ### Pattern 8: Continue an Existing Conversation
 
-Pass earlier turns as `messages`. On the constructor they seed the conversation and are sent with every run. On `run()` they apply to that call and are added to the conversation.
+Pass earlier turns as `messages`. On the constructor they seed the conversation and are sent with every run. On `run()` they apply to that call only and are not added to the conversation, unless the agent uses `transforms`, context compression, an MCP server or `max_loops="auto"`.
 
 ```python
 from swarms import Agent

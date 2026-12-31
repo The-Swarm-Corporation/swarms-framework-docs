@@ -356,7 +356,7 @@ asyncio.run(main())
 </ParamField>
 
 <ParamField path="messages" type="List[dict]" default="None">
-  Prior turns in chat format, such as `{"role": "user", "content": "..."}`. They seed the agent's conversation at construction and are sent as context on every run. `run()` takes the same argument per call: those turns are added to the conversation and sent as the context that call continues from.
+  Prior turns in chat format, such as `{"role": "user", "content": "..."}`. They seed the agent's conversation at construction and are sent as context on every run. `run()` takes the same argument per call: those turns are sent as the context that call continues from. They are not added to the conversation, unless the agent uses `transforms`, context compression, an MCP server or `max_loops="auto"`.
 
   ```python
   agent = Agent(
