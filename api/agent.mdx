@@ -1198,7 +1198,7 @@ print(str_to_dict(out))
 Tool definitions are re-sent on every request, so a large tool set is paid for on every turn. When `dynamic_tools=True` **and** the agent has something to defer — that is, when `tools` are given, an MCP server is configured, or `max_loops="auto"` — the agent:
 
 1. Appends a notice to the system prompt telling the model that most of its tools are **not** currently loaded.
-2. Sends only a `tool_search` tool (plus anything marked always-loaded, such as the autonomous loop's control-flow tools `create_plan`, `think` (when `think_tool=True`), `subtask_done`, `complete_task`, and `respond_to_user`) instead of the full schema list.
+2. Sends only a `tool_search` tool (plus anything marked always-loaded, such as the autonomous loop's control tools `todowrite`, `todoread` and `question`) instead of the full schema list.
 3. Loads the schemas the model asks for through `tool_search`. **They become callable on the next turn, not the one that searched.**
 
 An agent with no tools, no MCP server, and a fixed `max_loops` has nothing to defer, so nothing changes.
