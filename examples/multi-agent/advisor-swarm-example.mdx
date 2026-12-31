@@ -47,8 +47,8 @@ A natural fit for the executor/advisor split — the executor does the line-by-l
 from swarms import AdvisorSwarm
 
 swarm = AdvisorSwarm(
-    executor_model_name="claude-sonnet-4-6",  # cheap, does the work
-    advisor_model_name="claude-opus-4-6",     # expensive, sets direction
+    executor_model_name="claude-sonnet-5-6",  # cheap, does the work
+    advisor_model_name="claude-opus-5-6",     # expensive, sets direction
     max_advisor_uses=2,
     max_loops=3,
     verbose=True,
@@ -103,14 +103,14 @@ def read_file(path: str) -> str:
 
 executor = Agent(
     agent_name="CodebaseReviewer",
-    model_name="claude-sonnet-4-6",
+    model_name="claude-sonnet-5-6",
     max_loops=1,
     tools=[search_codebase, read_file],
 )
 
 swarm = AdvisorSwarm(
     executor_agent=executor,
-    advisor_model_name="claude-opus-4-6",
+    advisor_model_name="claude-opus-5-6",
     max_advisor_uses=3,
     max_loops=4,
 )
@@ -148,7 +148,7 @@ from swarms import AdvisorSwarm
 # Cheap OpenAI executor, expensive Anthropic advisor
 swarm = AdvisorSwarm(
     executor_model_name="gpt-5.4-mini",
-    advisor_model_name="claude-opus-4-6",
+    advisor_model_name="claude-opus-5-6",
     max_advisor_uses=2,
     max_loops=3,
 )
