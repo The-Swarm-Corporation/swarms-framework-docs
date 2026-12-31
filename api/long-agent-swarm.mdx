@@ -25,7 +25,7 @@ graph TD
 The idea of one member per chunk comes from [LongAgent: Scaling Language Models to 128k Context through Multi-Agent Collaboration](https://arxiv.org/abs/2402.11550). The paper also has follow-up rounds and a step that settles conflicts between members. This class has neither.
 
 <Warning>
-The leader keeps its own tools, and it reads text taken from the document. Give it no tools when you don't trust the document, because the text could tell the leader to use them.
+The leader keeps its own tools, and it reads text taken from the document. Give it no tools when you don't trust the document, because the text could tell the leader to use them. A leader with `max_loops="auto"` also has built-in file and web tools unless you set `selected_tools=[]` on it.
 </Warning>
 
 ## Installation
@@ -196,7 +196,7 @@ The leader gets the task and every member's summary, but not the document. It is
 
 A leader that uses tools needs `max_loops` of at least 2. With 1, a tool call uses up its only loop and the tool's output is returned as the answer.
 
-The leader's request holds only the current run. Three settings are exceptions: a leader that uses `plan_enabled`, `transforms` or context compression can also read its earlier runs.
+The leader's request holds only the current run, unless the leader uses `transforms` or context compression, which can bring in its earlier runs. With `max_loops="auto"`, compression is on by default, and the leader's todo list carries over from one run to the next.
 
 ### What the Conversation Holds
 
