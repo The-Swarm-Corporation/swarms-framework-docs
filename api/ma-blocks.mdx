@@ -35,7 +35,7 @@ def aggregate(
     workers: List[Agent],
     task: str = None,
     type: HistoryOutputType = "all",
-    aggregator_model_name: str = "claude-sonnet-5",
+    aggregator_model_name: str = "claude-opus-5-6",
 )
 ```
 
@@ -51,7 +51,7 @@ def aggregate(
   Output format passed to `history_output_formatter`.
 </ParamField>
 
-<ParamField path="aggregator_model_name" type="str" default='"claude-sonnet-5"'>
+<ParamField path="aggregator_model_name" type="str" default='"claude-opus-5-6"'>
   Model used by the synthesizing aggregator agent. The aggregator sets no `max_tokens`, `temperature` or `top_p`, so it uses the Agent default of 16,384 output tokens and the provider's sampling defaults.
 </ParamField>
 
