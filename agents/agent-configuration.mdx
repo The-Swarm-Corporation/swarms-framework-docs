@@ -12,12 +12,13 @@ The `Agent` class provides extensive configuration options to customize behavior
 ### Model Configuration
 
 <ParamField path="model_name" type="str" default="gpt-6.2-sol">
-  The name of the language model to use. Supports any model from OpenAI, Anthropic, Groq, Cohere, and more via LiteLLM.
+  The name of the language model to use. Supports any model from OpenAI, Anthropic, Groq, Cohere, and more via LiteLLM. Pass `"auto"` to let [ModelRouter](/api/model-router) choose a model during construction from `system_prompt` or `agent_description`. `model` is an alias used when `model_name` is unset.
   
   ```python
   agent = Agent(model_name="claude-sonnet-4-6")
   agent = Agent(model_name="gpt-5.4-mini")
   agent = Agent(model_name="groq/llama-3.3-70b-versatile")
+  agent = Agent(model_name="auto")
   ```
 </ParamField>
 
