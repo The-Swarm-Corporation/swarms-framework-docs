@@ -42,7 +42,7 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
   <Step title="Planning">
     The agent sends the task with a planning prompt and asks the model to call `create_plan`. Each step in the plan has a `step_id`, a `description`, a `priority` (`low`, `medium`, `high` or `critical`) and optional `dependencies`. Dependencies that name an unknown step, or the step itself, are dropped with a warning.
 
-    Planning ends on the first response that contains a tool call. Only `create_plan` and, when `handoffs` is set, `handoff_task` run in this phase. If no attempt produces a tool call within `max_planning_attempts` requests, the run raises an error.
+    Planning ends on the first response that contains a tool call. Only `create_plan` and, when `handoffs` is set, `handoff_task` run in this phase. If no attempt produces a tool call within `max_planning_attempts` requests, the run raises an error. A failed model call, including a refusal, is not retried here: its `AgentLLMError` ends the run, or moves it to the next entry in `fallback_models`.
   </Step>
   <Step title="Subtask execution">
     Your own `tools` are added to the tool list after planning. The loop then picks the first pending subtask whose dependencies have all completed, in plan order. `priority` is recorded but does not reorder the plan. A subtask whose dependency failed or was skipped is marked `skipped`.
