@@ -98,6 +98,27 @@ print(this_run)
   Read `agent.usage`, not `agent.llm.usage`. The model client keeps its own counter, but the agent replaces the client when it switches to a fallback model or loads tools on demand, and the new client starts from zero.
 </Tip>
 
+### Usage of each call
+
+`agent.usage_per_call` is a list with one dict per model call, in the order they were recorded. Each dict has the same keys as `agent.usage`, and together they add up to it. Like `agent.usage`, the list covers the agent's lifetime, and you get a new copy on every access.
+
+Use it when a provider charges a higher rate for a request whose prompt passes a set size. The total can't tell you that: one call with 400,000 input tokens and ten calls with 40,000 add up to the same `input_tokens`.
+
+```python
+# $ per 1M input tokens; use your provider's price list
+INPUT_PRICE = 1.25
+LONG_PROMPT_INPUT_PRICE = 2.50
+LONG_PROMPT_TOKENS = 200_000
+
+input_cost = 0.0
+for call in agent.usage_per_call:
+    long_prompt = call["input_tokens"] > LONG_PROMPT_TOKENS
+    price = LONG_PROMPT_INPUT_PRICE if long_prompt else INPUT_PRICE
+    input_cost += call["input_tokens"] * price / 1_000_000
+
+print(f"${input_cost:.5f}")
+```
+
 ### Estimate cost
 
 Multiply by your provider's rates. Cached input is usually billed at a lower rate, so price it separately:
@@ -296,6 +317,7 @@ Like `agent.usage`, the totals grow across runs, and an agent shared with anothe
 | Source | What it sums | Resets |
 | --- | --- | --- |
 | `agent.usage` | Every provider call by the agent's own model clients | Never; a new or loaded agent starts at zero |
+| `agent.usage_per_call` | Nothing; one entry per provider call | Never; a new or loaded agent starts with an empty list |
 | `agent.input_tokens` | Estimated size of the next request | Recomputed on each access |
 | `router.usage` | `agents` plus `Agent` attributes of the swarms it built | Never; derived from agent totals |
 | `ReasoningAgentRouter.usage` | The reasoning agent the latest `run()` built | When a `run()` builds a new agent |
@@ -307,7 +329,7 @@ Like `agent.usage`, the totals grow across runs, and an agent shared with anothe
 
 ## Reference
 
-- `Agent.usage`, `Agent.input_tokens`: `swarms/structs/agent.py`
+- `Agent.usage`, `Agent.usage_per_call`, `Agent.input_tokens`: `swarms/structs/agent.py`
 - Usage normalization and stream accounting: `empty_usage`, `usage_from_response` and `LiteLLM._track_streaming_usage` in `swarms/utils/litellm_wrapper.py`
 - `SwarmRouter.usage`: `swarms/structs/swarm_router.py`
 - `ReasoningAgentRouter.usage`: `swarms/agents/reasoning_agent_router.py`

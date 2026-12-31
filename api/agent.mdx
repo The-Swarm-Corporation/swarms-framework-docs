@@ -979,6 +979,7 @@ print(get_autonomous_loop_tool_names())
 | Property | Type | Value |
 |---|---|---|
 | `agent.usage` | `dict` | Provider-reported token usage summed over every LLM call the agent's clients have made. See [Token usage](#token-usage). |
+| `agent.usage_per_call` | `List[dict]` | The same counts for each LLM call, in the order they were recorded. See [Token usage](#token-usage). |
 | `agent.input_tokens` | `int` | Estimated tokens the next request would carry. See [Token usage](#token-usage). |
 | `agent.workspace` | `WorkspaceManager` | The agent's workspace manager, created on first access and rooted at `{workspace}/agents/{name}-{id12}`. Read the resolved path from `agent.workspace.dir`. |
 | `agent.autonomous_loop` | `AutonomousAgentLoop` | The loop behind `max_loops="auto"`, created on first access. See [Autonomous mode](/agents/autonomous-mode). |
@@ -1370,11 +1371,12 @@ test_agent = Agent(
 
 ### Token usage
 
-Two read-only properties report token counts. See the [Token usage guide](/agents/token-usage) for walkthroughs.
+Three read-only properties report token counts. See the [Token usage guide](/agents/token-usage) for walkthroughs.
 
 | Property | What it measures |
 |---|---|
 | `agent.usage` | What the provider billed, summed over every LLM call the agent has made: the main client, the tool-summary client, and the context-compression summary. A caller-supplied `llm` is included when it exposes a `usage_hook`. Returns a copy with `input_tokens`, `output_tokens`, `cached_tokens` (the part of `input_tokens` served from the prompt cache), `reasoning_tokens` (the part of `output_tokens` spent thinking, 0 when the provider does not report it), and `total_tokens`. Streaming calls count once their stream has been consumed. |
+| `agent.usage_per_call` | A new list with one dict per LLM call, with the keys of `agent.usage`. The dicts add up to `agent.usage`. Use it to price calls whose rate depends on the size of the prompt. |
 | `agent.input_tokens` | How many tokens the next request would carry: the system prompt, the whole `short_memory` conversation, and the tool schemas, counted with the model's tokenizer. It is an estimate that runs slightly above the billed figure, because role labels are counted. |
 
 ```python
