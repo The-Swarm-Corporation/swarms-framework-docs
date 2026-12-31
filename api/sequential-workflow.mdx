@@ -43,7 +43,7 @@ class SequentialWorkflow:
         verbose: bool = False,
         drift_detection: bool = False,
         drift_threshold: float = 0.75,
-        drift_model: str = "claude-sonnet-5-5",
+        drift_model: str = "claude-sonnet-5-6",
         drift_max_retries: int = 3,
         channel: Optional[CommsChannel] = None,
         *args,
@@ -115,7 +115,7 @@ class SequentialWorkflow:
   Minimum alignment score (0.0–1.0) to consider the output acceptable. A warning is logged when the score falls below this value, and the pipeline reruns while retries remain. Used only when `drift_detection=True`.
 </ParamField>
 
-<ParamField path="drift_model" type="str" default="claude-sonnet-5-5">
+<ParamField path="drift_model" type="str" default="claude-sonnet-5-6">
   Model used by the drift detection judge agent. Used only when `drift_detection=True`.
 </ParamField>
 

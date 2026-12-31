@@ -90,7 +90,7 @@ flowchart TD
   Format of the conversation history returned by `run()` (e.g., "list", "dict", "str", "final", "json")
 </ParamField>
 
-<ParamField path="router_agent_model_name" type="str" default="gpt-5.4">
+<ParamField path="router_agent_model_name" type="str" default="claude-sonnet-5-6">
   LLM model used by the router agent. The router is given a `select_swarm` function schema with `reasoning`, `swarm_name` and `task_description`, and its reply is parsed into a dict, so pick a model that supports function calling
 </ParamField>
 
