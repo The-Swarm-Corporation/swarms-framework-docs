@@ -446,7 +446,7 @@ except ValueError as e:
     # Output: "Agent 'agent3' is not registered."
 ```
 
-`run()` and `run_stream()` call `validate_flow()` before the first step, so a flow that names an unregistered agent raises the same `ValueError: Agent '<name>' is not registered.` before any agent runs, and no model call is spent on the earlier steps. `set_custom_flow()` validates the new flow immediately and keeps the old one if the new one is invalid.
+`run()` and `run_stream()` call `validate_flow()` before the first step, so a flow that names an unregistered agent raises the same `ValueError: Agent '<name>' is not registered.` before any agent runs, and no model call is spent on the earlier steps. Both check the task first: `None` or a blank string raises `ValueError: No task provided. Pass a non-empty task.` `set_custom_flow()` validates the new flow immediately and keeps the old one if the new one is invalid.
 
 ## Related Architectures
 
