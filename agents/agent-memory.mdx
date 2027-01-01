@@ -220,16 +220,16 @@ With an integer `max_loops`, every loop iteration rebuilds its request from `age
 
 ### Old tool results are shortened first
 
-With `max_loops="auto"`, the loop also shortens old tool results before a model call. This needs no LLM call. It starts once the next request is estimated to fill half of `threshold`, which is 45% of `context_length` by default.
+With `max_loops="auto"`, the loop also shortens old tool results before a model call. This needs no LLM call. It starts once the history reaches half of `threshold`, which is 45% of `context_length` by default. The history is counted the same way as for the summary, with `short_memory.count_history_tokens()`.
 
 - A tool result over 500 characters is cut to its first 200 characters plus a note with its original length.
 - The last four transcript entries are left alone. A model reply and the results of its tool calls count as one entry.
 - A shortened result stays short for the rest of the run. Only the loop's transcript is edited, so entries in `short_memory` are not shortened.
 - Tool messages you pass in `messages=` are shortened under the same rule.
 
-The estimate counts about four bytes per token over the message text and the tool calls. It leaves out images, the tool schemas and the agent's own `system_prompt`.
+Messages loaded from a `session_path` file don't count toward the 45%, because they are not in `short_memory`.
 
-This makes requests smaller but doesn't delay the summary described below, which is triggered by the token count of `short_memory`.
+This makes requests smaller but doesn't delay the summary described below, because `short_memory` keeps the full results.
 
 ### What compression does
 
