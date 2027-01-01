@@ -12,11 +12,10 @@ Reference: [AgentRouter](/api/agent-router).
 
 ## 1. Route a task to the right agent
 
-Give each agent a specific `agent_description` and `system_prompt`; they are what the router compares the task with. `AgentRouter` is imported from `swarms.structs.agent_router`.
+Give each agent a specific `agent_description` and `system_prompt`; they are what the router compares the task with.
 
 ```python
-from swarms import Agent
-from swarms.structs.agent_router import AgentRouter
+from swarms import Agent, AgentRouter
 
 billing = Agent(
     agent_name="Billing-Agent",
