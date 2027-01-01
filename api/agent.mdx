@@ -1488,7 +1488,7 @@ When `max_loops="auto"`, the agent has access to the 15 OpenCode tools plus Swar
 | `check_sub_agent_status` | Inspect the async task status of a sub-agent via the sub-agent registry | `agent_name` (str) |
 | `cancel_sub_agent_tasks` | Cancel a sub-agent's pending or running async tasks | `agent_name` (str) |
 
-Your own `tools`, MCP tools, and `handoff_task` (when `handoffs` is set) are available alongside these. Independent read-only built-in calls (`read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill`) run concurrently when multiple appear in one turn.
+Your own `tools`, MCP tools, and `handoff_task` (when `handoffs` is set) are available alongside these. Tool calls run in the order the model made them. Read-only built-in calls (`read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill`) that are next to each other run concurrently.
 
 **Output caps.** `read`, `edit`, `bash`, `grep`, `glob`, `webfetch`, and `skill` cap their output at a quarter of `context_length` tokens (4,096 tokens when there is no context length).
 
