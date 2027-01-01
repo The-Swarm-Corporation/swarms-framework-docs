@@ -921,7 +921,7 @@ def send_agent_message(agent_name: str, message: str, *args, **kwargs) -> str
 
 ### reset
 
-Start the agent over on a fresh conversation. `short_memory` is rebuilt the way `__init__` builds it, so the system prompt, the constructor `messages`, the `MEMORY.md` preload, and the `tool_schema` / `list_base_models` schemas come back. The autonomous loop's plan is cleared. `agent.usage` is kept, since it totals every call the agent has made.
+Start the agent over on a fresh conversation. `short_memory` is rebuilt the way `__init__` builds it, so the system prompt, the constructor `messages`, the `MEMORY.md` preload, and the `tool_schema` / `list_base_models` schemas come back. The autonomous loop's to-do list is emptied. `agent.usage` is kept, since it totals every call the agent has made.
 
 ```python
 def reset() -> None
