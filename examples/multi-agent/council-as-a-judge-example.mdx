@@ -43,7 +43,7 @@ Set `output_type="dict"` to get the whole conversation as a list of `{"role", "c
 | Role | Content |
 |---|---|
 | `User` | The text you passed to `run` |
-| `accuracy_judge`, `helpfulness_judge`, `harmlessness_judge`, `coherence_judge`, `conciseness_judge`, `instruction_adherence_judge` | Each judge's analysis, in the order the judges finished |
+| `accuracy_judge`, `helpfulness_judge`, `harmlessness_judge`, `coherence_judge`, `conciseness_judge`, `instruction_adherence_judge` | Each judge's analysis, in dimension order |
 | `aggregator_agent` | The combined report |
 
 ```python
@@ -120,7 +120,7 @@ for writer in writers:
 
 ## 5. Run async and handle failures
 
-`arun` is the async form of `run`. It awaits each judge's `arun`, then the aggregator's, on the event loop. `max_concurrency` caps how many judges run at once; `None` runs all six together. With `arun`, judge messages are recorded in dimension order rather than finish order.
+`arun` is the async form of `run`. It awaits each judge's `arun`, then the aggregator's, on the event loop. `max_concurrency` caps how many judges run at once; `None` runs all six together. As with `run`, judge messages are recorded in dimension order.
 
 Any failure, including a single judge's, raises `EvaluationError` with the failing dimension in its message, and no report is written. `usage` sums the token counts of the six judges and the aggregator across every run.
 
