@@ -218,6 +218,52 @@ swarms chat \
 
 ---
 
+### code
+
+Start an interactive coding agent in the current directory. It runs with `max_loops="auto"`, so it reads and edits files and runs commands until your task is done, then waits for your next message. Replies stream as the model writes them, and each reply can use up to the model's own output limit.
+
+<Warning>
+  The agent edits files and runs commands without asking first. Start it in a folder you can restore, such as a clean git checkout.
+</Warning>
+
+**Usage:**
+```bash
+swarms code [OPTIONS]
+```
+
+**Optional Parameters:**
+- `--model-name` - LLM model to use (default: "gpt-6.2-sol")
+- `--effort` - Reasoning effort: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `ultra` or `max`. Models support different levels (default: the model's own)
+- `--task` - First message to send. Without it, the command prompts for one
+
+Other agent flags are ignored by `code`.
+
+**During a session:**
+- The agent remembers the earlier messages in the session
+- Ctrl+C during a reply stops that reply and returns to the prompt
+- `exit`, `quit`, `bye` or `q`, or Ctrl+C or Ctrl+D at the prompt, ends the session
+- If a reply fails, the error is shown and the session carries on
+
+**History:** each session is saved as it runs to `WORKSPACE_DIR/agents/swarms-code-<id>/session.jsonl`, one message per line. The path is printed at the start and end. Text the model writes just before a tool call, and the part of a reply shown before Ctrl+C, are not saved.
+
+<Note>
+  OpenAI's `gpt-*-sol` and `gpt-*-astra` models accept efforts up to `high` here. Higher levels are sent as `high`, with a warning.
+</Note>
+
+**Examples:**
+
+Start a session:
+```bash
+swarms code
+```
+
+Choose the model and effort:
+```bash
+swarms code --model-name claude-opus-5-6 --effort high
+```
+
+---
+
 ### run-agents
 
 Execute agents from a YAML configuration file.

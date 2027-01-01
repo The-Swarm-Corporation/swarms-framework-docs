@@ -77,7 +77,7 @@ The `fast` extra installs [RouteHub](/routehub/overview) and rustworkx:
 pip install -U "swarms[fast]"
 ```
 
-- With RouteHub installed, every model call goes through RouteHub instead of LiteLLM, with no code changes. Set `SWARMS_LLM_BACKEND=litellm` to force LiteLLM (see [Environment setup](/environment-setup)).
+- With RouteHub installed, every model call goes through RouteHub instead of LiteLLM, with no code changes. Tool calls to OpenAI's `gpt-*-sol` and `gpt-*-astra` models are the exception: they need the Responses API and always go through LiteLLM. Set `SWARMS_LLM_BACKEND=litellm` to force LiteLLM (see [Environment setup](/environment-setup)).
 - rustworkx enables `GraphWorkflow(backend="rustworkx")`. The default graph backend stays networkx.
 
 <Note>
