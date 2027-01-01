@@ -74,8 +74,8 @@ pip install -U swarms
   Description of the harness purpose.
 </ParamField>
 
-<ParamField path="model_name" type="str" default="gpt-5.4">
-  Model identifier for all three agents
+<ParamField path="model_name" type="str" default="claude-sonnet-5-6">
+  Model identifier for all three agents. The default needs `ANTHROPIC_API_KEY`; pass `"gpt-5.4"` to keep the previous one
 </ParamField>
 
 <ParamField path="planner_model_name" type="str" default="None">
@@ -216,7 +216,7 @@ def __call__(self, task: str, *args, **kwargs) -> Any
 **Returns:** Same as `run()`
 
 ```python
-harness = PlannerGeneratorEvaluator(model_name="gpt-5.4")
+harness = PlannerGeneratorEvaluator(model_name="claude-sonnet-5-6")
 result = harness("Write a short guide on sourdough starters")  # same as harness.run(...)
 ```
 
