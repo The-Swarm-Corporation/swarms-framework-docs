@@ -151,7 +151,7 @@ print(results)  # ["Function 'add' result:\n5"]
 ```
 
 <ParamField path="api_response" type="Union[Dict[str, Any], str, List[Any]]" required>
-  An OpenAI response with `tool_calls`, an Anthropic response with `tool_use` content blocks, a direct list of tool call objects (dicts or pydantic models, such as OpenAI's `ChatCompletionMessageToolCall`), a single pydantic response object, or any of these as a JSON string. Each tool in a list runs once
+  An OpenAI response with `tool_calls` under `choices[].message` or at the top level, an Anthropic response with `tool_use` content blocks, a direct list of tool call objects (dicts or pydantic models, such as OpenAI's `ChatCompletionMessageToolCall`), a single pydantic response object, or any of these as a JSON string. Each tool call runs once. An OpenAI call whose arguments aren't valid JSON is skipped
 </ParamField>
 
 <ParamField path="sequential" type="bool" default="False">
