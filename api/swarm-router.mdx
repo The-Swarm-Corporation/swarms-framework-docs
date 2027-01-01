@@ -15,7 +15,7 @@ It also handles:
 - Token usage summed across every agent the swarm ran (`usage`)
 - Optional autosave of config / state / metadata to the workspace
 - Multi-agent collaboration prompt injection
-- O(1) factory dispatch with internal caching
+- One registry for every swarm type, with internal caching
 
 ## Import
 
@@ -200,7 +200,7 @@ These are only consulted when the corresponding `swarm_type` is selected.
 #### HierarchicalSwarm
 
 <ParamField path="director_model_name" type="str" default="gpt-6.2-sol">
-  Model used by the auto-created director agent. Forwarded to `HierarchicalSwarm` by `_create_hierarchical_swarm()`.
+  Model used by the auto-created director agent. Forwarded to `HierarchicalSwarm`.
 </ParamField>
 
 <ParamField path="director_settings" type="Dict[str, Any]" optional>
@@ -242,7 +242,7 @@ router = SwarmRouter(
   Raised by `run()` only when `fallback_swarms` is set and every swarm in the chain fails. The message names each attempt, and `__cause__` is the last error. Without `fallback_swarms`, `run()` re-raises whatever the swarm raised.
 </ResponseField>
 
-If the selected factory itself raises while building the swarm, the error is wrapped in a `RuntimeError` (`"Failed to create swarm ..."`). `batch_run()` adds no wrapper of its own. It raises whatever the swarm's `batch_run()` or a task's `run()` raises.
+If building the swarm itself raises, the error is wrapped in a `RuntimeError` (`"Failed to create swarm ..."`). `batch_run()` adds no wrapper of its own. It raises whatever the swarm's `batch_run()` or a task's `run()` raises.
 
 ## Methods
 
@@ -343,7 +343,7 @@ Logs a warning when `multi_agent_collab_prompt=True` is set for a swarm type tha
 
 Serialize the router's configuration and current state to a dictionary suitable for logging or persistence.
 
-The dictionary leaves out the router's runtime objects: `_swarm_factory`, `_swarm_cache`, `workspace` and the built `swarm`.
+The dictionary leaves out the router's runtime objects: `_swarm_cache`, `workspace` and the built `swarm`.
 
 **Returns:** `Dict[str, Any]`.
 
