@@ -395,7 +395,7 @@ When `autosave=True`, the router writes to:
 └── metadata.json  # rewritten after each run
 ```
 
-`workspace_dir` is the `WORKSPACE_DIR` environment variable. When it is unset, the router sets it to `./agent_workspace` under the current directory. `metadata.json` records the task, the `swarm_type` that served the run, and any `fallback_attempts`.
+`workspace_dir` is the `WORKSPACE_DIR` environment variable. When it is unset, the router sets it to `./agent_workspace` under the current directory. `metadata.json` records the task, the `swarm_type` that served the run, any `fallback_attempts`, and an `execution_result_summary`: the type and length of a list, dict or string result, plus the first 200 characters of a string.
 
 A batch that `batch_run()` hands to the swarm's own `batch_run()` rewrites neither file. When the tasks go through `run()`, each task that succeeds rewrites both, so the two files can end up from different tasks.
 
