@@ -105,7 +105,8 @@ parsing prose gives a typed payload, separates the *decision* (score)
 from the *content* (message), and gives the model a low-friction way to
 abstain by returning an empty string.
 
-`_ensure_respond_tool` auto-injects this schema into any agent missing it,
+When a run starts, `_ensure_respond_tool` injects this schema into any agent
+missing it, and each agent gets its own tools back when the chat ends. This is
 gated by the `auto_equip` constructor flag (default `True`):
 
 ```python
@@ -370,7 +371,7 @@ is likely to fire first for a given configuration.
 | `recency_window` | `1` | How many recent speakers are penalized. `0` disables the penalty; a negative value raises `ValueError`. |
 | `output_type` | `"str-all-except-first"` | Passed through to `history_output_formatter`. |
 | `verbose` | `False` | Log internal messages and print each posted message as a panel. |
-| `auto_equip` | `True` | Auto-inject `RESPOND_TOOL` into any agent that doesn't already carry it. |
+| `auto_equip` | `True` | Give `RESPOND_TOOL` to any agent that doesn't already carry it, for the length of each run. |
 | `channel` | `None` | Comms channel that receives the task and each posted message. |
 | `score_only_bids` | `False` | Agents bid with a score alone; only the winner is asked for its reply, at one extra call per turn. |
 
