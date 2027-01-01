@@ -69,6 +69,7 @@
               "agents/creating-agents",
               "agents/agent-configuration",
               "agents/agent-memory",
+              "agents/auto-context-management",
               "agents/autonomous-mode",
               "agents/agent-tools",
               "agents/dynamic-tools",

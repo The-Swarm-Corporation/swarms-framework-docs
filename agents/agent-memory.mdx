@@ -302,6 +302,10 @@ agent._context_compressor = ContextCompressor(
 
 `summarizer_model` defaults to the agent's own `model_name`, `summarizer_temperature` to `None` (no temperature is sent), and `summarizer_max_tokens` to `4000`. The summary call's token usage is added to `agent.usage`.
 
+## Auto context management
+
+Compression above is summarizer-driven: Swarms compacts history for you. Auto context management is the alternative — the agent compacts its own history by editing a live file. With `auto_context_management=True`, the conversation is mirrored to an editable `[[CTX_TURN ...]]` file and the agent gets `read_context`, `edit_context`, and `write_context` tools to inspect, rewrite, or offload its context between turns. Edits sync back into live memory on the next call, tool outputs carry a token gauge, and an overflowing turn is rolled back and offloaded instead of failing the run. When it is enabled and `context_compression` is left at `None`, compression defaults to off so the two systems do not fight over the same history. See [Auto Context Management](/agents/auto-context-management).
+
 ## Access memory in code
 
 The `Conversation` object is available as `agent.short_memory`.
