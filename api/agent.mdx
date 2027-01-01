@@ -2042,7 +2042,7 @@ restored.run("Continue with the task")
 
 ### Autosave
 
-When `autosave=True`, the agent saves its configuration to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. It writes the file before the first loop, after each loop, at the end and when a loop fails, so a run that finishes 3 loops writes it 5 times. A `max_loops="auto"` run autosaves only when it fails or you interrupt it. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
+When `autosave=True`, the agent saves its configuration to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. It writes the file before the first loop, after each loop, at the end and when a loop fails, so a run that finishes 3 loops writes it 5 times. A `max_loops="auto"` run writes it before the first model call and after each turn. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
 
 ```python
 from swarms import Agent
