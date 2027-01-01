@@ -324,9 +324,9 @@ def export_and_count_categories(self) -> Dict[str, int]
 | `count_messages_by_role()` | Dict of message counts keyed by role. `system`, `user`, `assistant`, and `function` are always present; roles are case-sensitive |
 | `clear()` | Empty the conversation history |
 | `reset()` | Empty the history, then seed it again as at construction: the system prompt, the rules, the `MEMORY.md` preamble and the channel's messages. Nothing is posted to the channel. Rows passed as `messages` or loaded from a file are not restored |
-| `Conversation.load_conversation(name, conversations_dir=None, load_filepath=None)` | Classmethod. With `load_filepath`, loads that file. Otherwise looks for `<name>.json`, `.yaml`, `.yml`, then `<name>` in the directory, and returns a conversation built with `name` if none is found |
+| `Conversation.load_conversation(name, conversations_dir=None, load_filepath=None)` | Classmethod. With `load_filepath`, loads that file. Otherwise looks in the directory for `conversation_<name>`, the file a conversation with that name is saved to, then for `<name>`, each as `.json`, `.yaml` or `.yml`, and returns a conversation built with `name` if none is found |
 | `Conversation.list_conversations(conversations_dir=None)` | Classmethod: `{id, name, created_at, filepath}` for each JSON file with a `metadata` wrapper, newest first |
-| `Conversation.list_cached_conversations(conversations_dir=None)` | Classmethod: sorted file names (without extension) of every `.json`, `.yaml`, and `.yml` file in the directory |
+| `Conversation.list_cached_conversations(conversations_dir=None)` | Classmethod: sorted names of every `.json`, `.yaml`, and `.yml` file in the directory, without the extension or the `conversation_` prefix. Each name can be passed to `load_conversation()` |
 
 <Warning>
 `list_conversations()` only lists files that carry a `{"metadata": {"id", "name", "created_at"}}` wrapper. `export()` writes a bare message list, so conversations saved by this class are skipped. Use `list_cached_conversations()` to find them.
