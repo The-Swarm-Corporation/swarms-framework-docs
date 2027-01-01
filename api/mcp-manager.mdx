@@ -139,7 +139,7 @@ MCPConnection(command="python", args=["server.py"], env={"API_KEY": "env:API_KEY
 def get_tools(format="openai", force_refresh=False) -> List[Dict[str, Any]]
 ```
 
-Fetch tools from every configured server, in parallel. Returns OpenAI function-calling schemas by default, ready to hand to an LLM. Results are cached; pass `force_refresh=True` to re-fetch.
+Fetch tools from every configured server, in parallel. Returns OpenAI function-calling schemas by default, ready to hand to an LLM. Results are cached; pass `force_refresh=True` to re-fetch from every server. If some servers couldn't be reached, the tools of the others are cached and returned, and the next call tries only the ones that failed.
 
 ```python
 tools = manager.get_tools()                    # OpenAI schemas, cached
