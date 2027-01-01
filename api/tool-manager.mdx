@@ -115,7 +115,7 @@ When `agent.tools` is set, the whole batch goes to the local executor, which onl
 
 ### MCP servers
 
-`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead.
+`mcp_tool_handling` executes the calls through `agent.mcp_manager.execute_tool_calls(response, output_type="dict")`. Non-empty results are recorded as `"MCP Tool Response: ..."`, and each result is also stored under its tool-call id, so the next request sends it as that call's tool message. A summary call over the whole conversation always follows, whatever `tool_call_summary` is set to. If that summary call fails, a fixed sentence is recorded instead. With `max_loops="auto"`, the loop calls `agent.mcp_manager` itself: each result goes back to the model as that call's tool message, and no summary call is made.
 
 ### Handoffs
 
