@@ -329,6 +329,7 @@ result = chat.run("Discuss the tradeoffs of autonomous multi-agent systems.")
 - Exactly one agent speaks per turn — the highest recency-adjusted bidder above `threshold` — not every agent that clears the bar. This is a turn-based design, not a free-for-all broadcast.
 - There is no human-in-the-loop REPL in this implementation — `run` is fully autonomous and returns when the chat concludes.
 - If an agent's bid raises (for example, a provider error), the failure is logged as a warning and treated as a silent bid for that turn.
+- If an agent replies with text that can't be decoded as JSON or a Python literal, it also counts as a silent bid for that turn, and the chat continues with the other agents' bids.
 - If no agent produces any reply on the first turn, the chat ends immediately and logs a warning. This usually means an invalid `model_name`, a missing API key, or a model without function-calling support.
 - `run` is traced as a `GroupChat.run` span when [telemetry](/deployment/telemetry) is on.
 
