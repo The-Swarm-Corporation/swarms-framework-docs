@@ -48,16 +48,17 @@ job.run("Summarise anything notable in the AI chip market right now.")
 
 ## Interval format
 
-`"<number><unit>"`, where unit is seconds, minutes or hours.
+`"<number><unit>"` or `"<number> <unit>"`, where unit is seconds, minutes, hours or days.
 
 ```python
 CronJob(agent=agent, interval="30seconds")
 CronJob(agent=agent, interval="10minutes")
 CronJob(agent=agent, interval="2hours")
+CronJob(agent=agent, interval="1 day")
 ```
 
 <Warning>
-`"1 second"` (with a space), `"1day"`, `"0seconds"` and `""` are all rejected at construction with a `CronJobConfigError`. A zero interval used to be accepted and then silently never fire, which is why it is now an error.
+`"30s"`, `"1hour 30minutes"`, `"0seconds"` and `""` are all rejected at construction with a `CronJobConfigError`. A zero interval used to be accepted and then silently never fire, which is why it is now an error.
 </Warning>
 
 ## Several tasks, one cadence

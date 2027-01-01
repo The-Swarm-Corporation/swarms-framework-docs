@@ -43,7 +43,7 @@ cron = CronJob(
 </ParamField>
 
 <ParamField path="interval" type="str" default="None">
-  The interval string (e.g., "5seconds", "10minutes", "1hour"). Must be greater than zero. Whitespace between the number and the unit is allowed ("5 seconds"); a malformed value, an unsupported unit, or trailing characters ("5seconds!!") raises `CronJobConfigError` at construction. Leaving it `None` is accepted at construction, but `run()` then raises `CronJobConfigError`
+  The interval string (e.g., "5seconds", "10minutes", "1hour", "1day"). Must be greater than zero. Whitespace between the number and the unit is allowed ("5 seconds"); a malformed value, an unsupported unit, or trailing characters ("5seconds!!") raises `CronJobConfigError` at construction. Leaving it `None` is accepted at construction, but `run()` then raises `CronJobConfigError`
 </ParamField>
 
 <ParamField path="job_id" type="str" default="None">
@@ -345,13 +345,14 @@ print(stats)
 
 ## Interval Formats
 
-The `interval` parameter accepts strings in the format `<number><unit>`:
+The `interval` parameter accepts strings in the format `<number><unit>` or `<number> <unit>`:
 
 ### Supported Units
 
 - **Seconds**: `"5seconds"`, `"30second"`
 - **Minutes**: `"10minutes"`, `"1minute"`  
 - **Hours**: `"2hours"`, `"1hour"`
+- **Days**: `"2days"`, `"1 day"`
 
 ### Examples
 
@@ -367,6 +368,9 @@ CronJob(agent=agent, interval="10minutes")
 
 # Every 2 hours
 CronJob(agent=agent, interval="2hours")
+
+# Every day
+CronJob(agent=agent, interval="1 day")
 ```
 
 ### Rejected at construction
@@ -378,8 +382,8 @@ These raise `CronJobConfigError` immediately rather than failing later:
 | `"0second"`, `"0minutes"` | A zero interval schedules a job that never fires |
 | `""`, `"   "` | Empty is a bad interval, not an absent one |
 | `"-1second"` | Negative |
-| `"1day"` | Unsupported unit; use seconds, minutes or hours |
-| `"1 second"` | No space between the number and the unit |
+| `"30s"` | Unsupported unit; use seconds, minutes, hours or days |
+| `"1hour 30minutes"` | Text after the unit; an interval is one number and one unit |
 | `"second"` | Missing the number |
 
 ## Complete Examples
