@@ -143,10 +143,6 @@ agent = Agent(
 - **`thinking_tokens`** — the maximum number of tokens the model can spend on internal reasoning before producing its final answer. Larger budgets help on multi-step problems (proofs, code refactors, deep research) at the cost of latency and tokens.
 - **`reasoning_effort`** — a coarse dial, forwarded on its own (LiteLLM maps it to a thinking budget). `"low"` is roughly chat-quality, `"medium"` suits analytical work, `"high"` is best for hard problems where you want the model to think before answering.
 
-<Note>
-The autonomous loop's `think` tool is off by default (`think_tool=False`), so a model that already reasons natively doesn't spend an extra round-trip on it. Leave it off for Fable 5.
-</Note>
-
 ### Choosing budgets
 
 | Task class | `thinking_tokens` | `reasoning_effort` |
