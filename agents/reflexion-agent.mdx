@@ -68,10 +68,10 @@ result = agent.step(task: str, iteration: int = 0, previous_response: str = None
 
 ### run
 
-Executes the full Reflexion process for a list of tasks, one task at a time.
+Executes the full Reflexion process for one task or a list of tasks, one task at a time.
 
 ```python
-results = agent.run(tasks: List[str], include_intermediates: bool = False) -> List[Any]
+results = agent.run(tasks: Union[str, List[str]], include_intermediates: bool = False) -> List[Any]
 ```
 
 For each task, the first iteration acts, evaluates and reflects. Each later iteration refines the previous response with its evaluation and reflection, then evaluates and reflects again. The loop stops after `max_loops` iterations, or early once a score exceeds 0.9.
@@ -79,7 +79,7 @@ For each task, the first iteration acts, evaluates and reflects. Each later iter
 `run()` returns one item per task. By default that item is the response with the highest score. With `include_intermediates=True` it is the list of `step()` dictionaries for every iteration. Each task and its best response are also added to `agent.conversation`.
 
 <Note>
-`run()` takes a list of tasks, not a single string. Wrap a single task in a list.
+A plain string runs as one task. `run()` still returns a list, so the answer is `agent.run("...")[0]`.
 </Note>
 
 ## Properties
