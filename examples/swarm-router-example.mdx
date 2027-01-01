@@ -365,7 +365,7 @@ If every swarm in the chain fails, `run()` raises `SwarmRouterRunError` (from `s
 
 ## Pattern: Tracking Token Usage
 
-`router.usage` sums token usage over every agent the swarm ran, including agents the swarm builds for itself, such as the `HierarchicalSwarm` director. See [Token usage](/agents/token-usage).
+`router.usage` sums token usage over your agents and the calls the swarm makes itself, such as those of the `HierarchicalSwarm` director. See [Token usage](/agents/token-usage).
 
 ```python
 from swarms import Agent, SwarmRouter
