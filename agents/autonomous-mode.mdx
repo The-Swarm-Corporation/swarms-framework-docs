@@ -83,6 +83,8 @@ The autonomous loop exposes the 15 OpenCode tools plus Swarms' 4 sub-agent tools
 | `glob` | Find files by glob pattern, newest first, skipping ignored dirs. Output is capped | `pattern`, `path` (optional) |
 | `grep` | Regex search preferring `rg` (with `grep -E` fallback), skipping ignored dirs. Output is capped | `pattern`, `path`, `recursive`, `case_insensitive`, `include_line_numbers`, `file_pattern`, `context_lines` |
 
+`edit` changes only the text it replaces and keeps the file's line endings, CRLF or LF.
+
 ### Execution, Code Intelligence & Web
 
 | Tool | What it does | Arguments |
