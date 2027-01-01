@@ -214,20 +214,19 @@ Collapse the interaction history into a single summary message. The history is r
 def compact(
     self,
     summary: str,
-    summary_role: str = "System",
+    summary_role: str = "user",
 ) -> None
 ```
 
 **Parameters:**
 - `summary` (str): The compressed summary content that replaces the raw history.
-- `summary_role` (str): Role attached to the summary message. Defaults to `"System"`.
+- `summary_role` (str): Role attached to the summary message. Defaults to `"user"`.
 
-The summary is added through `add()`: with `memory_md_path` it becomes the only entry in the new `MEMORY.md` log, and it is autosaved and posted to the channel like any other message. `to_messages()` skips `System` rows, so pass `summary_role="user"` when the summary must reach the model. The agent's `ContextCompressor` does this.
+The summary is added through `add()`: with `memory_md_path` it becomes the only entry in the new `MEMORY.md` log, and it is autosaved and posted to the channel like any other message. With the default role the summary reaches the model on the next request. `to_messages()` skips `System` rows, so a summary stored with `summary_role="System"` does not.
 
 ```python
 conv.compact(
     summary="User asked about X. Assistant explained X.",
-    summary_role="System",
 )
 ```
 
