@@ -147,6 +147,30 @@ With `print_on=True` (the default), the run prints in the terminal as it happens
 
 With `print_on=False` nothing prints. With a `streaming_callback` or `run_stream()`, your code shows the reply and only tool use prints. [`swarms code`](/cli/commands#code) shows the same blocks in a full-screen view.
 
+## The system prompt
+
+With `max_loops="auto"`, the agent gets a built-in system prompt. It makes the agent **Swarms Code**, a coding agent that is also a general assistant, and covers:
+
+- its philosophy, how the loop works and the steps to follow
+- how to write clear, clean and fast code
+- when and how to use each built-in tool the agent has. Tools left out by `selected_tools` are not described
+- what to do when something fails, how to protect the user's work, and how to report results
+
+The prompt ends with the current date. With every built-in tool it is about 2,300 tokens, sent with each model call.
+
+If you pass a `system_prompt`, it comes first, and the built-in prompt tells the agent to keep any name or role you gave it:
+
+```python
+agent = Agent(
+    agent_name="Trading-Analyst",
+    system_prompt="You are a trading analyst. Cite the source of every figure.",
+    model_name="gpt-5.4",
+    max_loops="auto",
+)
+```
+
+Setting only `agent_name` does not change the identity in the prompt.
+
 ## Two-tier context compression
 
 `context_compression` defaults to `None`, which enables compression automatically for `max_loops="auto"`:
