@@ -241,7 +241,7 @@ def log_tree_execution(self, task: str, selected_agent: TreeAgent, result: Any) 
   Description of the forest swarm
 </ParamField>
 
-<ParamField path="trees" type="List[Tree]" default="[]">
+<ParamField path="trees" type="Optional[List[Tree]]" default="None">
   List of trees containing agents organized by domain. Trees are searched in this order
 </ParamField>
 

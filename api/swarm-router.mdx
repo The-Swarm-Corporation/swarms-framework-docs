@@ -63,7 +63,7 @@ SwarmRouter(
     name: str = "swarm-router",
     description: str = "Routes your task to the desired swarm",
     max_loops: int = 1,
-    agents: List[Union[Agent, Callable]] = [],
+    agents: Optional[List[Union[Agent, Callable]]] = None,
     swarm_type: SwarmType = "SequentialWorkflow",
     autosave: bool = False,
     rearrange_flow: Optional[str] = None,
@@ -103,7 +103,7 @@ SwarmRouter(
   Free-form description of the router's purpose.
 </ParamField>
 
-<ParamField path="agents" type="List[Union[Agent, Callable]]" default="[]">
+<ParamField path="agents" type="Optional[List[Union[Agent, Callable]]]" default="None">
   Agents the router will pass to the selected swarm. `DebateWithJudge` needs exactly three (pro, con, judge), whether it is the `swarm_type` or a fallback; any other count raises `SwarmRouterConfigError` at construction. `HeavySwarm` and `CouncilAsAJudge` build their own agents, so the router logs a warning when `agents` is given for them.
 </ParamField>
 
