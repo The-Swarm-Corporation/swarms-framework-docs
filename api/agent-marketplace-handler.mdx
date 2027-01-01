@@ -20,7 +20,7 @@ agent = Agent(
     use_cases=[{"title": "Code review", "description": "Review a pull request"}],
 )
 
-# Publishing requires use_cases
+# Publishes under SWARMS_API_KEY
 agent.handle_publish_to_marketplace()
 ```
 
@@ -32,7 +32,7 @@ from swarms import AgentMarketplaceHandler
 
 ## Authentication
 
-Both directions require `SWARMS_API_KEY`. Get one at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys).
+Both directions read your key from `SWARMS_API_KEY`. To publish under another account, pass `api_key` to [`publish`](#publish) or [`add_prompt`](#add_prompt). Get a key at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys).
 
 ```bash
 export SWARMS_API_KEY="your-key"
@@ -42,13 +42,13 @@ export SWARMS_API_KEY="your-key"
 
 ```python
 @staticmethod
-def check_api_key() -> str
+def check_api_key(api_key: Optional[str] = None) -> str
 ```
 
-Return the key from the environment, raising `ValueError` when it is unset, empty, or whitespace-only.
+Return `api_key`, or `SWARMS_API_KEY` from the environment when `api_key` is `None`, without surrounding whitespace. Raises `ValueError` when the trimmed key is empty, or contains control or non-ASCII characters. A blank `api_key` raises too, instead of falling back to the environment.
 
 <Note>
-The key is read **fresh on every call** — not cached. A key exported after import, or rotated mid-process, is picked up immediately.
+The environment is read **fresh on every call** — not cached. A key exported after import, or rotated mid-process, is picked up immediately.
 </Note>
 
 ## Fetching
@@ -125,10 +125,13 @@ Defaults to the agent's configured `marketplace_prompt_id`.
 ### publish
 
 ```python
-def publish(category: str = "research") -> Dict[str, Any]
+def publish(
+    category: str = "research",
+    api_key: Optional[str] = None,
+) -> Dict[str, Any]
 ```
 
-Publish the owning agent's prompt and metadata through `add_prompt()`, and return the API response. Raises `AgentInitializationError` when `use_cases` was not provided.
+Publish the owning agent's prompt and metadata through `add_prompt()`, and return the API response. The listing belongs to the account that owns `api_key`, or `SWARMS_API_KEY` when `api_key` is `None`. A missing, blank or malformed key raises `ValueError` before any request.
 
 The fields sent are:
 
@@ -136,7 +139,7 @@ The fields sent are:
 - `prompt`: `agent.system_prompt`.
 - `description`: `agent.agent_description`
 - `tags`: `build_tags()`
-- `use_cases`: `agent.use_cases`
+- `use_cases`: `agent.use_cases`, or an empty list when the agent has none
 
 ```python
 agent = Agent(
@@ -148,6 +151,25 @@ agent = Agent(
     publish_to_marketplace=True,     # publishes on construction
 )
 ```
+
+`publish_to_marketplace=True` always uses `SWARMS_API_KEY`. A server that builds agents for several users leaves it off and passes each user's key:
+
+```python
+def publish_for_user(user_key: str) -> dict:
+    agent = Agent(
+        agent_name="Medical-Analyst",
+        agent_description="Analyzes lab results",
+        system_prompt="You analyze lab results.",
+        tags=["medical", "diagnostics"],
+    )
+
+    # Listed under the user's account, not the server's
+    return agent.marketplace.publish(api_key=user_key)
+```
+
+<Warning>
+`api_key=None` publishes under the server's `SWARMS_API_KEY`. Check that you have the user's key before you call `publish`.
+</Warning>
 
 ### build_tags
 
@@ -164,7 +186,7 @@ Merge the agent's `tags` and `capabilities` into one comma-separated string. Eit
 def add_prompt(
     name=None, prompt=None, description=None, use_cases=None,
     tags=None, is_free=True, price_usd=0.0,
-    category="research", timeout=30.0,
+    category="research", timeout=30.0, api_key=None,
 ) -> Dict[str, Any]
 ```
 
@@ -182,8 +204,8 @@ def add_prompt(
   What the prompt does.
 </ParamField>
 
-<ParamField path="use_cases" type="List[Dict[str, str]]" required>
-  Dicts with `title` and `description` keys. Sent to the API as `useCases`.
+<ParamField path="use_cases" type="Optional[List[Dict[str, str]]]" default="None">
+  Dicts with `title` and `description` keys. Sent to the API as `useCases`. `None` becomes `[]`.
 </ParamField>
 
 <ParamField path="tags" type="str">
@@ -206,7 +228,11 @@ def add_prompt(
   Request timeout in seconds for the underlying HTTP call.
 </ParamField>
 
-Each missing required field (including `category`, if explicitly passed as `None`) raises `ValueError` naming that field. An unset `SWARMS_API_KEY` also raises `ValueError`.
+<ParamField path="api_key" type="Optional[str]" default="None">
+  Swarms API key of the account to list the prompt under. `None` uses `SWARMS_API_KEY`.
+</ParamField>
+
+Each missing required field (including `category`, if explicitly passed as `None`) raises `ValueError` naming that field. A missing, blank or malformed key also raises `ValueError`.
 
 **Returns** the parsed JSON response, or the raw response text when the body is not JSON. An error status is logged with the response body and raised as `httpx.HTTPStatusError`.
 

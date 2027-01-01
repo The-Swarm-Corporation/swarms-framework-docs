@@ -398,7 +398,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="use_cases" type="List[Dict[str, Any]]" default="None">
-  Intended use cases, each a dict with `title` and `description`. Required when publishing to the marketplace.
+  Intended use cases, each a dict with `title` and `description`. Sent to the marketplace on publish.
 </ParamField>
 
 <ParamField path="mode" type="Literal['interactive', 'fast', 'standard']" default="standard">
@@ -410,7 +410,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="publish_to_marketplace" type="bool" default="False">
-  When `True`, publish this agent's prompt and metadata to the Swarms marketplace during construction. Requires `use_cases` (otherwise `AgentInitializationError`) and `SWARMS_API_KEY`.
+  When `True`, publish this agent's prompt and metadata to the Swarms marketplace during construction. Requires `SWARMS_API_KEY`. To publish under another account, leave this off and call [`agent.marketplace.publish(api_key=...)`](/api/agent-marketplace-handler#publish).
 </ParamField>
 
 <ParamField path="skills_dir" type="Optional[Union[str, List[str]]]" default="None">
@@ -1030,7 +1030,7 @@ def load_full_skill(skill_name: str) -> Optional[str]
 Marketplace integration, delegating to [`AgentMarketplaceHandler`](/api/agent-marketplace-handler).
 
 ```python
-def handle_publish_to_marketplace() -> Dict[str, Any]   # requires use_cases
+def handle_publish_to_marketplace() -> Dict[str, Any]   # requires SWARMS_API_KEY
 ```
 
 Setting `marketplace_prompt_id` loads a prompt during construction; setting `publish_to_marketplace=True` publishes during construction.
@@ -2198,7 +2198,7 @@ except AgentError as e:
 |---|---|---|
 | `AgentLLMError` | `call_llm`, wrapping any failed model call (after the client's `retry_attempts` retries), chained to the provider's error | Yes, once every fallback model has also failed |
 | `AgentOutputSchemaError` | `run` and `arun` with `output_schema`, when the last reply fails validation. It also extends `ValueError`, and has `raw_output` and `validation_error` | Yes |
-| `AgentInitializationError` | The constructor, for an invalid `max_loops`, or a zero or negative `max_tokens` or `context_length`, and for `publish_to_marketplace=True` without `use_cases` | Yes, at construction |
+| `AgentInitializationError` | The constructor, for an invalid `max_loops`, or a zero or negative `max_tokens` or `context_length` | Yes, at construction |
 | `AgentToolExecutionError` | `ToolManager`, when a callable tool fails every retry | No. `run` catches it, records the failure in the conversation, and lets the model react |
 | `AgentRunError` | Nothing in the current source | No |
 | `AgentLLMInitializationError` | Nothing in the current source | No |
