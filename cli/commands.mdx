@@ -238,10 +238,17 @@ swarms code [OPTIONS]
 
 Other agent flags are ignored by `code`.
 
+**The screen:** the session fills the terminal. File edits show as diffs, commands show with their output, and other tools take one line each. In windows at least 100 columns wide, a sidebar lists the context used, the to-do list, the files changed, the folder and the git branch. The terminal returns to what it showed before when you leave.
+
+The session prints line by line instead when input or output is piped, on Windows, and in terminals smaller than 50 columns by 16 rows.
+
 **During a session:**
 - The agent remembers the earlier messages in the session
-- Ctrl+C during a reply stops that reply and returns to the prompt
-- `exit`, `quit`, `bye` or `q`, or Ctrl+C or Ctrl+D at the prompt, ends the session
+- You can type while the agent works; the message is sent when the reply ends
+- Enter sends, and Alt+Enter or Ctrl+J starts a new line
+- The arrow keys, Page Up, Page Down and the mouse wheel scroll
+- Ctrl+C during a reply stops that reply and returns to the input box
+- `exit`, `quit`, `bye` or `q`, Ctrl+D in an empty input box, or Ctrl+C twice ends the session. In the line-by-line view, one Ctrl+C or Ctrl+D at the prompt ends it
 - If a reply fails, the error is shown and the session carries on
 
 **History:** each session is saved as it runs to `WORKSPACE_DIR/agents/swarms-code-<id>/session.jsonl`, one message per line. The path is printed at the start and end. Text the model writes just before a tool call, and the part of a reply shown before Ctrl+C, are not saved.
