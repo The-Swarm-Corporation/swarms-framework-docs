@@ -510,7 +510,7 @@ All inter-agent communication flows through a single append-only markdown file. 
 
 ### Contract negotiation
 
-Before each step, the Generator proposes a contract and the Evaluator reviews it. The contract counts as approved when the review contains "approved" and not "amendments required". Execution proceeds either way: an unapproved review is kept as the contract's `amendments`, and it stays in the shared state for the Generator to read.
+Before each step, the Generator proposes a contract and the Evaluator reviews it. The contract counts as approved when the review's `Status:` line says "approved" and not a refusal, such as "not approved" or "amendments required". If the review has no `Status:` line, or no words follow the colon, the whole review is read. Execution proceeds either way: an unapproved review is kept as the contract's `amendments`, and it stays in the shared state for the Generator to read.
 
 ### Step count
 
