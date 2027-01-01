@@ -372,7 +372,7 @@ agent = Agent(
 </ParamField>
 
 <ParamField path="tool_call_summary" type="bool" default="False">
-  After each tool batch, make one extra model call to summarize the output and add the summary to the conversation. Off by default; set to `True` to turn the extra call on. A plain-text reply that calls no tool is never summarized.
+  After each tool batch, make one extra model call to summarize the output and add the summary to the conversation. Off by default; set to `True` to turn the extra call on. A plain-text reply that calls no tool is never summarized. The summary call gets the run's task and its images (`img`, `imgs`), so on a `max_loops=1` agent the summary can still answer a question about an image.
 </ParamField>
 
 When every attempt fails, the agent does not retry the model call. It records `Tool execution failed after N attempts: ...` in the conversation and moves to the next loop, so the model can read the error and try something else. Provider retries (`retry_attempts`) are not used up by a broken tool. See [ToolManager](/api/tool-manager#retries-and-failures) for the details.
