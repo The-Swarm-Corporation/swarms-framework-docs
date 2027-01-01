@@ -63,13 +63,13 @@ Every run makes fresh questions, so they differ from the preview. With the defau
 | Role | Content |
 |---|---|
 | `Question Generator Agent` | A dict with the generator's `thinking` and one `*_question` key per specialist |
-| `Harper`, `Benjamin`, `Lucas` | Each specialist's answer, in the order they finished. Specialists run an autonomous loop, and in our run each answer began with that loop's `complete_task` summary |
+| `Harper`, `Benjamin`, `Lucas` | Each specialist's answer, in the order they finished. Each specialist runs an autonomous loop, and its answer is that loop's final reply |
 | `Synthesis Agent` | The final report. This role name is used for every variant, including the captain's report |
 
 The synthesizer receives your task and every message above as chat turns, and its prompt asks for a structured report: for the medium variant, an executive summary, each specialist's findings, conflict resolution, recommendations, risks and next steps.
 
 <Warning>
-A heavy swarm is expensive. Each specialist plans, thinks and works through several model calls. This run, with `gpt-5.4-mini` and three specialists, used about 590,000 input tokens, most of them cached. Check `swarm.usage` after a first run before you scale up the variant or the loop count.
+A heavy swarm is expensive. Each specialist can make several model calls. With an older version of the autonomous loop, this run used about 590,000 input tokens on `gpt-5.4-mini`, most of them cached. Check `swarm.usage` after a first run before you scale up the variant or the loop count.
 </Warning>
 
 ## 3. Compare variants

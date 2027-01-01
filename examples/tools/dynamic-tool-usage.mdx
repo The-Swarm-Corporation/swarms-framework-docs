@@ -8,7 +8,7 @@ Every example on this page is a complete script. They show `dynamic_tools` worki
 
 `dynamic_tools` defaults to `False`, so every schema ships eagerly unless you opt in. Each example below that defers tools sets `dynamic_tools=True` explicitly.
 
-For the concepts behind these examples — the search algorithm, pre-warming, and prompt-cache interaction — see [Dynamic Tool Loading](/agents/dynamic-tools).
+For the concepts behind these examples — the search algorithm and prompt-cache interaction — see [Dynamic Tool Loading](/agents/dynamic-tools).
 
 ## Install
 
@@ -358,7 +358,7 @@ With `max_loops=1` the model can search but never call what it found. Either rai
 
 ## The Autonomous Loop
 
-With `max_loops="auto"`, deferral activates even with no `tools` argument — the loop's own file, shell, and sub-agent tools go into the catalog while the control tools stay loaded.
+With `max_loops="auto"`, deferral activates even with no `tools` argument — the loop's own file, shell, and sub-agent tools go into the catalog while `todowrite`, `todoread` and `question` stay loaded.
 
 ```python
 from swarms import Agent
@@ -378,16 +378,11 @@ out = agent.run(
 print(out)
 ```
 
-The agent calls `create_plan` first. That plan text is used as a search query to pre-load the tools the plan implies — up to 8 of them, at no extra turn cost — and the `create_plan` result tells the model what it already has:
-
-```txt
-Pre-loaded the tools this plan implies: read_file, grep, create_file.
-They are callable from your next turn - do not search for them again.
-```
+The agent calls `tool_search` for the tools this needs, such as `glob`, `read` and `write`. They are callable from its next turn.
 
 ### Combining Loop Tools with Your Own
 
-User tools join the same catalog. They are not eagerly re-integrated after planning when `dynamic_tools` is on.
+User tools join the same catalog, and the agent finds them with the same `tool_search` calls.
 
 ```python
 from swarms import Agent
@@ -432,7 +427,7 @@ agent = Agent(
     model_name="gpt-5.4",
     max_loops="auto",
     dynamic_tools=True,
-    selected_tools=["read_file", "list_directory", "grep"],
+    selected_tools=["read", "list", "glob", "grep"],
 )
 
 out = agent.run("Explain what this codebase does, without changing anything.")
@@ -526,14 +521,14 @@ print(agent.run("What is Apple trading at?"))
 - `dynamic_tools=True` alone does nothing. Deferral needs `tools`, an MCP connection, or `max_loops="auto"`.
 - Deferred is not disabled. A model that guesses a correct tool name can still execute it — only the schema is withheld.
 - A tool of your own named `tool_search` is dropped from the catalog with a warning and becomes unreachable. Rename it.
-- Every load changes the tool array and invalidates the provider's cached prefix. Load everything for a subtask in one `tool_search` call.
+- Every load changes the tool array and invalidates the provider's cached prefix. Load everything a task needs in one `tool_search` call.
 - MCP tools never appear in `loader.handlers()`; they route through the MCP manager by design.
 
 ## Next Steps
 
 <CardGroup cols={2}>
   <Card title="Dynamic Tool Loading" icon="book" href="/agents/dynamic-tools">
-    The concepts: search ranking, pre-warming, and caching behavior
+    The concepts: search ranking and caching behavior
   </Card>
   <Card title="DynamicToolLoader API" icon="code" href="/api/dynamic-tool-loader">
     Full class reference for the loader and its methods

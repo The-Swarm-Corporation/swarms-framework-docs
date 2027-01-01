@@ -182,7 +182,6 @@ All output below is gated on `agent.print_on`. With `print_on=False`, the manage
 | `handoff_task` call | A handoff panel listing each target agent, task, and reasoning (cut to 150 characters), then a `[Handoff] Delegated tasks to N agent(s)` line. |
 | MCP results | A green `MCP Tool Response` panel with the results as JSON, then the summary. |
 | MCP tools fetched | A one-line panel with the number of MCP tools integrated. |
-| `complete_task` call | A `Task Completion Summary` panel. |
 
 ## Listing tools
 
@@ -425,33 +424,6 @@ def temp_llm_instance_for_tool_summary() -> LiteLLM
 
 Build a fresh, tool-free, non-streaming `LiteLLM` for summarizing tool output. It uses the agent's model, `temperature`, `top_p`, `max_tokens`, system prompt (plus the selected skills), `llm_base_url`, and `llm_api_key`. Its token usage is added to the agent's running total, so summaries show up in [`agent.usage`](/agents/token-usage).
 
-## Autonomous loop
-
-These back the `complete_task` tool of the [autonomous loop](/agents/autonomous-mode).
-
-### complete_task_tool
-
-```python
-def complete_task_tool(
-    task_id: str,
-    summary: str,
-    success: bool,
-    results: Optional[str] = None,
-    lessons_learned: Optional[str] = None,
-    **kwargs,
-) -> str
-```
-
-Build a `Task Completion Summary` with the task id, status, summary, optional results and lessons, and a breakdown of every subtask in `agent.autonomous_subtasks`. The text is added to memory under the agent's name and returned. With `verbose=True`, subtasks that are not completed or failed are logged as a warning.
-
-### handle_complete_task
-
-```python
-def handle_complete_task(response: Any) -> Optional[str]
-```
-
-Run the first `complete_task` call in a final-summary reply, record its result, and return it. Returns `None` when the reply is not a list or holds no `complete_task` call.
-
 ## Printing
 
 ### visualize_function_call
@@ -513,9 +485,9 @@ These methods are no longer on `Agent`. Call the manager instead:
 | `parse_llm_output()` | `agent.tool_manager.parse_llm_output()` |
 | `execute_tools()`, `tool_execution_retry()` | `agent.tool_manager.execute_tools()`, `.tool_execution_retry()` |
 | `temp_llm_instance_for_tool_summary()` | `agent.tool_manager.temp_llm_instance_for_tool_summary()` |
-| `_tool_search_tool()`, `_handoff_task_tool()`, `_get_agent_registry()`, `_complete_task_tool()` | `agent.tool_manager.tool_search_tool()`, `.handoff_task_tool()`, `.get_agent_registry()`, `.complete_task_tool()` |
+| `_tool_search_tool()`, `_handoff_task_tool()`, `_get_agent_registry()` | `agent.tool_manager.tool_search_tool()`, `.handoff_task_tool()`, `.get_agent_registry()` |
 | `_visualize_function_call()`, `_visualize_handoff_call()` | `agent.tool_manager.visualize_function_call()`, `.visualize_handoff_call()` |
-| `get_all_selected_tools()` | `get_autonomous_loop_tool_names()` from `swarms.structs.autonomous_loop_utils` |
+| `get_all_selected_tools()` | `get_autonomous_loop_tool_names()` from `swarms.tools.autonomous_loop_tools` |
 
 ## Related
 
