@@ -114,8 +114,8 @@ response = agent.run("Search for the current price of Bitcoin and calculate 5 * 
 <Warning>
 **Requirements for Tool Functions**:
 1. **Type hints**: Every parameter without a default must be annotated, or building the agent raises `TypeError`. A missing return annotation only logs a warning.
-2. **Docstrings**: Required. A function without one raises `ValueError` when the agent builds its schemas. The docstring text before its first section (`Args:`, `Returns:`, ...) becomes the tool description.
-3. **Parameter descriptions**: Each parameter's schema description is its `Annotated[...]` text, for example `Annotated[str, "City name"]`, else its entry in the docstring's `Args:` section, else just the parameter name.
+2. **Docstrings**: Required. A function without one raises `ValueError` when the agent builds its schemas. The docstring text before its first section (`Args:`, `Returns:`, a NumPy-style `Parameters` with a line of dashes under it, ...) becomes the tool description.
+3. **Parameter descriptions**: Each parameter's schema description is its `Annotated[...]` text, for example `Annotated[str, "City name"]`, else its entry in the docstring's `Args:` or NumPy-style `Parameters` section, else just the parameter name.
 </Warning>
 
 ### Tool Best Practices
@@ -241,7 +241,7 @@ agent = Agent(
 
 No callable sits behind these schemas, so nothing executes: the tool calls themselves are the agent's answer. See [Structured Outputs](/agents/structured-outputs) for choosing an `output_type`.
 
-A field without a `Field(description=...)` takes its description from the model docstring's `Args:` section. Wrapped lines in that section are joined into one description.
+A field without a `Field(description=...)` takes its description from the model docstring's `Args:` or NumPy-style `Parameters` section. Wrapped lines in that section are joined into one description.
 
 <Warning>
 `Agent(list_base_models=[...])` currently raises `TypeError` at construction, and `tool_schema` only adds the schema to the conversation as text; neither registers a callable tool. Use `tools_list_dictionary` as shown above.

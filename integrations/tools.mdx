@@ -53,7 +53,7 @@ result = agent.run("What's the weather in San Francisco?")
 <Note>
 Tools must have:
 1. Type hints for every parameter without a default. A missing one raises `TypeError` when the agent is built. `*args` and `**kwargs` are left out of the tool schema and need no hint.
-2. A docstring describing the function. A missing one raises `ValueError`. The docstring text before its first section becomes the tool description, and each `Args:` entry becomes that parameter's description.
+2. A docstring describing the function. A missing one raises `ValueError`. The docstring text before its first section becomes the tool description, and each `Args:` entry becomes that parameter's description. NumPy-style sections, such as `Parameters` with a line of dashes under it, work the same way.
 
 A return type annotation is recommended; without one, a warning is logged.
 </Note>
@@ -200,7 +200,7 @@ print(user_schema)
 print(search_schema)
 ```
 
-Each schema is in OpenAI tool format, so you can pass it to an agent with `Agent(tools_list_dictionary=[user_schema, search_schema])`. A field without a `Field(description=...)` takes its description from the model docstring's `Args:` section, with wrapped lines joined.
+Each schema is in OpenAI tool format, so you can pass it to an agent with `Agent(tools_list_dictionary=[user_schema, search_schema])`. A field without a `Field(description=...)` takes its description from the model docstring's `Args:` or NumPy-style `Parameters` section, with wrapped lines joined.
 
 ### Multiple Pydantic Models
 
