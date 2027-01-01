@@ -239,7 +239,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 </ParamField>
 
 <ParamField path="streaming_on" type="bool" default="False">
-  Stream each LLM call. With `print_on=True` tokens render in a live panel (reasoning dimmed, tool calls in cyan); with `print_on=False` the stream is collected silently. Not required for `streaming_callback`: a callback streams on its own.
+  Stream each LLM call. With `print_on=True` tokens render in a live panel (reasoning dimmed, tool calls in cyan), or without a panel when `max_loops="auto"`; with `print_on=False` the stream is collected silently. Not required for `streaming_callback`: a callback streams on its own.
 
   ```python
   agent = Agent(streaming_on=True)
@@ -268,7 +268,7 @@ The `Agent` class provides extensive configuration options to customize behavior
 
 ### Streaming Methods
 
-In addition to the streaming flags above, the `Agent` exposes two streaming methods that yield tokens as a generator. They are real LLM streaming — tokens are forwarded the moment LiteLLM emits them, across **every loop** of the agent (tool-call turns, synthesis turns, autonomous plan/execute/summary phases).
+In addition to the streaming flags above, the `Agent` exposes two streaming methods that yield tokens as a generator. They are real LLM streaming — tokens are forwarded the moment LiteLLM emits them, across **every loop** of the agent (tool-call turns, synthesis turns, autonomous turns).
 
 #### `agent.run_stream(task) -> Iterator[str]`
 
@@ -309,7 +309,7 @@ asyncio.run(main())
 ```
 
 <Note>
-  Both methods stream tokens through every internal loop, including tool calls, synthesis turns after a tool returns, and the autonomous plan/execute/summary cycle when `max_loops="auto"`. Tool calls and reasoning come through as text behind `[tool call]` and `[thinking]` headers. Streamed calls are counted in `agent.usage` once the stream has been consumed.
+  Both methods stream tokens through every internal loop, including tool calls, synthesis turns after a tool returns, and every turn of a `max_loops="auto"` run. Tool calls and reasoning come through as text behind `[tool call]` and `[thinking]` headers. Streamed calls are counted in `agent.usage` once the stream has been consumed.
 </Note>
 
 <ParamField path="verbose" type="bool" default="False">
@@ -408,7 +408,7 @@ asyncio.run(main())
 ### State Management
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state with `save()` at the start and end of each run and on errors, and write a `config.json` snapshot to the agent workspace before the first loop, after each loop, at the end and when a loop fails. A `max_loops="auto"` run autosaves only when it fails or you interrupt it. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved. Off by default, so a run writes nothing to disk.
+  Save agent state with `save()` at the start and end of each run and on errors, and write a `config.json` snapshot to the agent workspace before the first loop, after each loop, at the end and when a loop fails. A `max_loops="auto"` run writes the snapshot before the first model call and after each turn. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved. Off by default, so a run writes nothing to disk.
   
   ```python
   agent = Agent(autosave=True)

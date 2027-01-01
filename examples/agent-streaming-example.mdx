@@ -4,7 +4,7 @@ description: 'Real-time token streaming from a single Agent using run_stream and
 icon: 'bolt'
 ---
 
-Stream tokens from an `Agent` the moment the LLM produces them — across every internal loop including tool-call turns, synthesis turns, and the autonomous plan/execute/summary cycle.
+Stream tokens from an `Agent` the moment the LLM produces them — across every internal loop including tool-call turns, synthesis turns, and autonomous runs.
 
 The `Agent` exposes two generator methods:
 
@@ -70,7 +70,7 @@ asyncio.run(main())
 
 ## Streaming Through the Autonomous Loop
 
-When `max_loops="auto"`, the agent runs a plan→execute→summary cycle. Both stream methods go through `run()`, so they enter the same [autonomous loop](/agents/autonomous-mode) and every phase streams its tokens — including the final summary phase.
+When `max_loops="auto"`, the agent calls tools until it replies without one. Both stream methods go through `run()`, so they enter the same [autonomous loop](/agents/autonomous-mode), and every turn streams its tokens, including the final reply.
 
 ```python
 import asyncio

@@ -196,11 +196,11 @@ agent = Agent(
 ```
 
 <Warning>
-Make sure to set the `SWARMS_API_KEY` environment variable before publishing. Get your API key at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys)
+Make sure to set the `SWARMS_API_KEY` environment variable before publishing, or pass `api_key` to `agent.marketplace.publish()` or `add_prompt`. Get your API key at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys)
 </Warning>
 
 <Note>
-When publishing via `publish_to_marketplace=True`, use the Agent's real constructor parameters: `agent_description` (or its alias `description`) and `tags` as a `List[str]`. There is currently no `category` parameter on `Agent` — auto-published agents are always filed under the `"research"` category server-side, regardless of the agent's actual domain. `tags` and `capabilities` are merged into a single comma-separated string when publishing; either may be set on its own, or neither. `use_cases` is required: publishing without it raises `AgentInitializationError`. The published prompt is the agent's `system_prompt`. To control the category, call `AgentMarketplaceHandler.add_prompt` directly instead.
+When publishing via `publish_to_marketplace=True`, use the Agent's real constructor parameters: `agent_description` (or its alias `description`) and `tags` as a `List[str]`. There is currently no `category` parameter on `Agent` — auto-published agents are always filed under the `"research"` category server-side, regardless of the agent's actual domain. `tags` and `capabilities` are merged into a single comma-separated string when publishing; either may be set on its own, or neither. `use_cases` is optional. The listing belongs to the account that owns `SWARMS_API_KEY`: to publish under another account, leave `publish_to_marketplace` off and call [`agent.marketplace.publish(api_key=...)`](/api/agent-marketplace-handler#publish). The published prompt is the agent's `system_prompt`. To control the category, call `AgentMarketplaceHandler.add_prompt` directly instead.
 </Note>
 
 ## API Configuration
@@ -226,7 +226,7 @@ try:
     api_key = AgentMarketplaceHandler.check_api_key()
     print(f"API key configured (length: {len(api_key)})")
 except ValueError as e:
-    print(f"API key not set: {e}")
+    print(f"API key missing or malformed: {e}")
 ```
 
 ## Advanced Usage
@@ -493,12 +493,13 @@ AgentMarketplaceHandler.add_prompt(
     name: str,
     prompt: str,
     description: str,
-    use_cases: List[Dict[str, str]],
+    use_cases: Optional[List[Dict[str, str]]] = None,
     tags: str = None,
     is_free: bool = True,
     price_usd: float = 0.0,
     category: str = "research",
     timeout: float = 30.0,
+    api_key: Optional[str] = None,
 ) -> Dict[str, Any]
 ```
 
@@ -506,12 +507,13 @@ AgentMarketplaceHandler.add_prompt(
 - `name`: Unique name for the prompt
 - `prompt`: The prompt content/template
 - `description`: Description of what the prompt does
-- `use_cases`: List of dicts with 'title' and 'description' keys
+- `use_cases`: Optional list of dicts with 'title' and 'description' keys
 - `tags`: Comma-separated tags
 - `is_free`: Whether the prompt is free or paid
 - `price_usd`: Price in USD (ignored when `is_free` is True)
 - `category`: Category for organization (defaults to `"research"`)
 - `timeout`: Request timeout in seconds
+- `api_key`: Swarms API key of the account to list the prompt under (defaults to `SWARMS_API_KEY`)
 
 ## Next Steps
 

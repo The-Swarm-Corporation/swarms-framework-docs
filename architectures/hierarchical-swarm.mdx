@@ -392,7 +392,7 @@ swarm = HierarchicalSwarm(
 result = swarm.run()
 ```
 
-`interactive=True` does not open a dashboard. It reads the task from the console when `run()` gets none, and silences the workers' own printing.
+`interactive=True` does not open a dashboard. It reads the task from the console when `run()` gets none, raises `ValueError` if the answer is blank, and silences the workers' own printing.
 
 ### Autosave
 
@@ -574,13 +574,13 @@ except ValueError as e:
 - `max_workers > 0`
 - Director agent can be created or is already valid
 
-At run time, a failing worker is retried, then marked unavailable and reassigned; the swarm records it in the conversation and keeps going. A failing loop is recorded and the next loop runs. A director report that fails is logged and skipped, and the workers' results are still returned. `run()` raises only when every loop fails:
+At run time, a failing worker is retried, then marked unavailable and reassigned; the swarm records it in the conversation and keeps going. A failing loop is recorded and the next loop runs. A director report that fails is logged and skipped, and the workers' results are still returned. `run()` raises when every loop fails, and it raises `ValueError` before the first loop when the task is blank, or is `None` with `interactive` off:
 
 ```python
 try:
     result = swarm.run("Task")
 except Exception as e:
-    print(f"Every loop failed: {e}")
+    print(f"Run failed: {e}")
 ```
 
 ## Performance Considerations

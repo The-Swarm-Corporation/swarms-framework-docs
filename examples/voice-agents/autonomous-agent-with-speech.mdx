@@ -1,16 +1,16 @@
 ---
 title: 'Autonomous Voice Agent'
-description: 'An autonomous (max_loops="auto") agent with terminal access that narrates its plan, tool use, and final summary in real time.'
+description: 'An autonomous (max_loops="auto") agent with terminal access that narrates its tool use and final answer in real time.'
 icon: 'robot'
 ---
 
 This example combines three Swarms features into one voice-driven agent:
 
-- `max_loops="auto"` — the autonomous plan → execute → summary loop.
+- `max_loops="auto"` — the autonomous loop, which calls tools until the task is done.
 - `selected_tools="all"` — the agent picks up every available tool, including the built-in bash terminal.
-- `StreamingTTSCallback` — every token from every loop phase is narrated in real time.
+- `StreamingTTSCallback` — every token from every turn is narrated in real time.
 
-The result is an agent that talks through its plan, the commands it runs, and its final summary — useful for accessibility, demos, and ambient operations dashboards.
+The result is an agent that talks through the commands it runs and its final answer — useful for accessibility, demos, and ambient operations dashboards.
 
 ## Step 1: Install dependencies
 
@@ -38,7 +38,7 @@ agent = Agent(
 )
 ```
 
-`max_loops="auto"` runs the agent through three phases — plan, execute, summary — looping until it decides the task is done. `selected_tools="all"` exposes every tool the autonomous looper has, including `run_bash`, which the default leaves out. `streaming_on=True` is what makes the model stream, so the TTS callback receives tokens.
+`max_loops="auto"` lets the agent call tools until it replies without one. `selected_tools="all"` exposes every built-in tool, including `bash`, which the default leaves out. `streaming_on=True` is what makes the model stream, so the TTS callback receives tokens.
 
 ## Step 3: Wire up the streaming TTS callback
 
@@ -51,7 +51,7 @@ tts_callback = StreamingTTSCallback(voice="alloy", model="tts-1")
 
 ## Step 4: Run the agent
 
-The TTS callback receives tokens from **every** phase of the autonomous loop — the planning step, each tool-call/synthesis turn, and the final summary.
+The TTS callback receives tokens from **every** turn of the autonomous loop: each tool call and the final reply.
 
 ```python
 if __name__ == "__main__":
