@@ -518,9 +518,9 @@ Extra keyword arguments are forwarded to the model request and override the agen
 </ParamField>
 
 <ParamField path="imgs" type="List[str]">
-  Optional list of images, sent together in one request. Ignored when `max_loops="auto"`.
+  Optional list of images, sent together in one request. Works with any `max_loops`, including `"auto"`.
 
-  Images go on the user's task turn, so providers that cache prompts can reuse them across loops. `img` also works with `max_loops="auto"`.
+  Images go on the user's task turn, so providers that cache prompts can reuse them across loops.
 </ParamField>
 
 <ParamField path="streaming_callback" type="Callable[[str], None]">
