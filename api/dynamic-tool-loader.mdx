@@ -57,7 +57,7 @@ DynamicToolLoader(
 </ParamField>
 
 <ParamField path="always_loaded" type="Iterable[Dict[str, Any]]" default="()">
-  Schemas that are never deferred. Control-flow tools belong here: an agent that has to search for its own `complete_task` cannot finish.
+  Schemas that are never deferred. Use it for tools the agent needs on every run. The autonomous loop passes `todowrite`, `todoread` and `question`.
 </ParamField>
 
 ## Module Constants

@@ -7,7 +7,7 @@ icon: 'magnifying-glass-arrow-right'
 Tool definitions are part of the prompt. They are re-sent on every request and they sit inside the cached prefix, so a large tool set is paid for continuously. Dynamic tool loading keeps your tools registered and executable but **absent from the schema list sent to the model**, exposing a single `tool_search` tool that loads them on demand.
 
 <Info>
-The 17 built-in autonomous-loop tools alone are roughly 2,500 tokens per request, and a single MCP server can add 40 more tools on top. Selection accuracy also falls as the list grows — a model choosing among 80 tools chooses worse than one choosing among 8.
+The 19 built-in autonomous-loop tools alone are roughly 2,100 tokens per request, and a single MCP server can add 40 more tools on top. Selection accuracy also falls as the list grows — a model choosing among 80 tools chooses worse than one choosing among 8.
 </Info>
 
 ## How It Works
@@ -161,29 +161,13 @@ The model calls `tool_search` with a query. Matching is deliberately simple, dep
 
 ## Dynamic Tools in the Autonomous Loop
 
-With `max_loops="auto"`, the loop's own tools are deferred too — but the control tools that let the agent make progress are never deferred, since an agent that has to search for its own `complete_task` cannot finish.
+With `max_loops="auto"`, the loop's own tools are deferred too, except the three control tools.
 
-**Always loaded:** `create_plan`, `think`, `subtask_done`, `complete_task`, `respond_to_user`.
+**Always loaded:** `todowrite`, `todoread`, `question`.
 
-**Deferred into the catalog:** `create_file`, `update_file`, `read_file`, `list_directory`, `delete_file`, `run_bash` (when turned on with `selected_tools`), `grep`, `glob`, `create_sub_agent`, `assign_task`, `check_sub_agent_status`, `cancel_sub_agent_tasks`, plus every tool you passed in `tools`.
+**Deferred into the catalog:** `read`, `write`, `edit`, `patch`, `list`, `glob`, `grep`, `bash` (when turned on with `selected_tools`), `lsp`, `webfetch`, `websearch`, `skill`, `create_sub_agent`, `assign_task`, `check_sub_agent_status`, `cancel_sub_agent_tasks`, plus every tool you passed in `tools`.
 
-### Plan-Based Pre-Warming
-
-Searching one subtask at a time wastes turns. When the agent calls `create_plan`, the loop takes the task description plus every step description as a single query and pre-loads the tools that plan implies — at no extra turn cost, since it runs inside the `create_plan` handler that just succeeded.
-
-| Constant | Value | Purpose |
-| --- | --- | --- |
-| `PREWARM_TOOL_LIMIT` | `8` | Maximum tools one plan may pre-load |
-| `PREWARM_MIN_SCORE_RATIO` | `0.6` | Matches must score at least this fraction of the best match |
-
-The `create_plan` result then tells the model what it already has:
-
-```
-Pre-loaded the tools this plan implies: read_file, grep.
-They are callable from your next turn - do not search for them again.
-```
-
-The score ratio matters here: a long plan description contains enough common words to give weak matches a nonzero score, so speculative pre-warming filters harder than an explicit search does.
+In this run the agent first searches for the file tools it needs, then calls them from its next turn:
 
 ```python
 from swarms import Agent
@@ -240,7 +224,7 @@ Every load changes the tool array, which invalidates the provider's cached promp
 2. The `tool_search` description explicitly instructs the model to load everything it expects to need in a **single** call rather than one tool at a time.
 
 <Tip>
-If you use `prompt_caching=True`, prefer `select:` with a full list of names, or lean on plan-based pre-warming, so the tool array settles early and stays put for the rest of the run.
+If you use `prompt_caching=True`, prefer `select:` with a full list of names, so the tool array settles early and stays put for the rest of the run.
 </Tip>
 
 ## Eager registration (the default)
@@ -320,4 +304,4 @@ Prefer eager registration when:
 - Loader: `swarms/tools/dynamic_tool_loader.py`
 - Agent parameter: `swarms/structs/agent.py` (`dynamic_tools`)
 - Activation, deferral, and search handling: `swarms/agents/tool_manager.py` (`ToolManager.load_tools`, `setup_dynamic_tools`, `defer_tool_schemas`, `defer_mcp_tools`, `tool_search_tool`)
-- Autonomous-loop control tools and pre-warming: `swarms/agents/autonomous_loop.py`
+- Autonomous-loop control tools: `swarms/agents/autonomous_loop.py`

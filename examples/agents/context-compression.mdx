@@ -18,7 +18,7 @@ Compression runs when **all** of the following hold:
 
 - Compression is on: `context_compression=True`, or left at its default with `max_loops="auto"`
 - Token usage of `agent.short_memory` ≥ `threshold * context_length`
-- The agent is at a check point: the top of each subtask iteration with `max_loops="auto"`, or the top of each loop with an integer `max_loops`
+- The agent is at a check point: the top of each loop, which with `max_loops="auto"` is before every model call
 
 The default `threshold` is `0.9` — compression fires at ~90% of the context window. `context_length` defaults to the model's input window, so set it lower if you want compression to start sooner.
 
@@ -45,9 +45,9 @@ When the conversation approaches the limit, Swarms:
 1. Summarizes the conversation with an LLM call.
 2. With `persistent_memory=True`, copies `MEMORY.md` to `archive/history_<timestamp>.md`, then wipes it and re-seeds it with the summary as a single `user` message.
 3. Rebuilds `agent.short_memory` (system prompt + rules + summary).
-4. In an autonomous run, rebuilds the request as the summary plus the prompt for the subtask in progress.
+4. In an autonomous run, rebuilds the request around the summary, which covers the task and the progress so far.
 
-The agent keeps running with a small active context; with persistent memory on, the full pre-compaction transcript stays in `archive/`. Compression does not run during the planning or final-summary phases of an autonomous run.
+The agent keeps running with a small active context; with persistent memory on, the full pre-compaction transcript stays in `archive/`.
 
 <Warning>
   With an integer `max_loops`, compression currently compacts `agent.short_memory` and `MEMORY.md` but does not shrink the request the run sends. A compaction at the start of a run can also leave that request with only the system prompt. Use `max_loops="auto"` when you rely on compression. See [Agent Memory](/agents/agent-memory#when-compression-runs).

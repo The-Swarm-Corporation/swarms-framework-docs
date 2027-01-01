@@ -4,7 +4,7 @@ description: 'Run an autonomous agent loop that can execute bash commands to com
 icon: 'terminal'
 ---
 
-Use the **`run_bash`** tool so an autonomous agent can run shell commands on the terminal.
+Use the **`bash`** tool so an autonomous agent can run shell commands on the terminal.
 
 ## When to use it
 
@@ -14,7 +14,7 @@ Use the **`run_bash`** tool so an autonomous agent can run shell commands on the
 
 ## Enable the tool
 
-`run_bash` is off by default. Include `"run_bash"` in `selected_tools` when creating the agent, or pass `selected_tools="all"`:
+`bash` is off by default. Include `"bash"` in `selected_tools` when creating the agent, or pass `selected_tools="all"`:
 
 ```python
 from swarms import Agent
@@ -26,20 +26,18 @@ agent = Agent(
     max_loops="auto",
     dynamic_context_window=True,
     selected_tools=[
-        "create_plan",
-        "subtask_done",
-        "complete_task",
-        "respond_to_user",
-        "read_file",
-        "list_directory",
-        "run_bash",
+        "todowrite",
+        "todoread",
+        "read",
+        "list",
+        "bash",
     ],
 )
 ```
 
 ## Run a task
 
-The agent will plan and call `run_bash` when it needs to run a command:
+The agent calls `bash` when it needs to run a command:
 
 ```python
 result = agent.run(
@@ -55,17 +53,17 @@ print(result)
 | `command`           | string  | The bash/shell command to run (e.g. `ls -la`, `python script.py`). |
 | `timeout_seconds`  | integer | (Optional) Max seconds to wait; default is 60. |
 
-Commands run in the Python process's current working directory, not the agent workspace. The tool returns the exit code, stdout and stderr. Long-running commands should use a higher `timeout_seconds` or be avoided.
+Set `working_dir` on the agent so commands and the file tools use the same folder. Without it, they can use different ones. The tool returns the exit code, stdout and stderr. Long-running commands should use a higher `timeout_seconds` or be avoided.
 
 ## Limits and safety checks
 
-- **Length**: commands over 512 characters are refused. If the command is a heredoc or redirect, the refusal tells the model to write the file with `create_file` or `update_file` instead, so give the agent those tools when it needs to write files.
-- **Blocklist**: commands matching dangerous patterns are refused, including recursive `rm`, piping into a shell or interpreter, `sudo`, shutdown and reboot, `printenv`, `curl -d`, redirects into `/etc` or `/usr`, and redirects to disk devices or `/dev/null`.
+- **Length**: commands over 512 characters are refused. If the command is a heredoc or redirect, the refusal tells the model to write the file with `write` or `edit` instead, so give the agent those tools when it needs to write files.
+- **Blocklist**: commands matching dangerous patterns are refused, including recursive `rm`, piping into a shell or interpreter, `sudo`, shutdown and reboot, `printenv`, `curl -d`, redirects into `/etc` or `/usr`, and redirects to disk devices.
 - **Output cap**: the result is capped at a quarter of the agent's `context_length` in tokens, with a marker saying how much was cut. Set `context_length` lower for a tighter cap.
 - **Searches**: for finding files or matching text, the `glob` and `grep` tools are preferred over `find` and `grep` through bash.
 
 <Warning>
-  The blocklist is a best-effort guard against mistakes, not a sandbox: a command written another way can get past it. The command runs with your process's permissions. Turn `run_bash` on only for tasks you trust, and run untrusted tasks in a container or a throwaway working directory.
+  The blocklist is a best-effort guard against mistakes, not a sandbox: a command written another way can get past it. The command runs with your process's permissions. Turn `bash` on only for tasks you trust, and run untrusted tasks in a container. `working_dir` only sets the folder a command starts in. It doesn't restrict the command.
 </Warning>
 
 ## Example file
@@ -79,5 +77,5 @@ examples/single_agent/capabilities/autonomy/autonomous_agents/example_autonomous
 ## See also
 
 - [Autonomous Looper Tools](/examples/agents/autonomous-looper-tools) – Configuring `selected_tools`
-- [Autonomous Mode](/agents/autonomous-mode) – How the loop plans, runs tools and stays bounded
+- [Autonomous Mode](/agents/autonomous-mode) – How the loop runs tools and stays bounded
 - [Agent Reference](/api/agent) – `selected_tools` and autonomous loop

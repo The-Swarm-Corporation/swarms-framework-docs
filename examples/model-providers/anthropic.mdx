@@ -143,10 +143,6 @@ print(agent.run("Prove that the sum of the first n odd integers equals n²."))
 
 With either, Swarms forces `temperature=1`, drops `top_p`, and raises `max_tokens` above the thinking budget, as Anthropic requires.
 
-<Note>
-The autonomous loop's `think` tool is off by default (`think_tool=False`), so a model that already reasons natively doesn't spend an extra round-trip on it. Set `think_tool=True` only for models that don't reason natively.
-</Note>
-
 ## Streaming
 
 Stream tokens straight to stdout:

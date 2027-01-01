@@ -532,7 +532,9 @@ In an agent with an integer `max_loops`, keep MCP servers and local `tools` on s
 
 ## Sub-agents in autonomous mode
 
-With `max_loops="auto"`, an agent can create sub-agents with the `create_sub_agent` tool. Each sub-agent gets the parent's `model_name`, its `tools` list, and its `verbose` setting. It prints nothing itself: the parent shows each tool it uses on one line when `print_on=True`. A sub-agent with tools runs up to 5 loops, so it can call a tool and read the result. A sub-agent without tools runs 1 loop. MCP servers and handoffs are not passed down. See [Autonomous mode](/agents/autonomous-mode).
+With `max_loops="auto"`, an agent can create sub-agents with the `create_sub_agent` tool. Each sub-agent gets the parent's `model_name`, its `tools` list, and its `verbose` setting. It prints nothing itself: the parent shows each tool it uses on one line when `print_on=True`. By default, a sub-agent with tools runs up to 5 loops, so it can call a tool and read the result, and one without tools runs 1 loop. With `tool_profile` set to `"readonly"` or `"coder"`, it runs its own `"auto"` loop. MCP servers and handoffs are not passed down. See [Autonomous mode](/agents/autonomous-mode).
+
+Those limits are for the default `tool_profile`, `none`. With `readonly` or `coder`, a sub-agent runs its own autonomous loop with built-in tools. See [Sub-agent delegation](/api/agent#sub-agent-delegation).
 
 ## Best Practices
 
