@@ -224,7 +224,7 @@ Create a parallel processing chain (full mesh connection).
 
 #### `run(task=None, img=None, on_node_complete=None, streaming_callback=None, *args, **kwargs)`
 
-Run the workflow graph with optimized parallel agent execution. The graph is compiled first if it is not already. Each node receives the task plus one chat turn per predecessor output. When `max_loops > 1`, end-point outputs from each loop are fed as additional context into the next loop so agents can iteratively refine their results.
+Run the workflow graph with optimized parallel agent execution. The graph is compiled first if it is not already. Each node receives the task plus one chat turn per predecessor output, in the order the edges into it were added. When `max_loops > 1`, end-point outputs from each loop are fed as additional context into the next loop so agents can iteratively refine their results.
 
 By default, a node that raises does not stop the run: its output becomes an `"[ERROR] Agent <name> failed: ..."` string, and downstream nodes still run. Set [`on_error`](#parameters) to change this. A subgraph node's output is the inner workflow's results joined as `[node_id]: output` blocks.
 
