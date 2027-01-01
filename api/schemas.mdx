@@ -227,7 +227,7 @@ AgentError                          AgentMCPError
 | Exception | Meaning | Where it is raised |
 |---|---|---|
 | `AgentError` | Base class for all agent-related exceptions | Catch it to handle any of the five subclasses |
-| `AgentInitializationError` | The agent fails to initialize | `Agent(...)` when `max_loops` is not a positive integer or `"auto"`, or `context_length` is missing. Also raised when publishing to the marketplace without `use_cases` |
+| `AgentInitializationError` | The agent fails to initialize | `Agent(...)` when `max_loops` is not a positive integer or `"auto"`, or `context_length` is missing. |
 | `AgentRunError` | The agent errors during execution | Reserved; nothing in the framework raises it today |
 | `AgentLLMError` | The language model gave no usable response | `Agent.run()` in the standard loop, once every one of `retry_attempts` has failed and any `fallback_models` have also failed. The provider's error is chained as `__cause__` |
 | `AgentLLMInitializationError` | The LLM fails to initialize | Reserved; the framework catches it but does not raise it |

@@ -81,7 +81,7 @@ SwarmRouter(
     council_judge_model_name: str = "gpt-5.4",
     verbose: bool = False,
     worker_tools: Optional[List[Callable]] = None,
-    chairman_model: str = "gpt-5.1",
+    chairman_model: Optional[str] = None,
     autosave_use_timestamp: bool = True,
     director_model_name: str = "gpt-5.4",
     director_settings: Optional[Dict[str, Any]] = None,
@@ -215,8 +215,8 @@ These are only consulted when the corresponding `swarm_type` is selected.
 
 #### LLMCouncil
 
-<ParamField path="chairman_model" type="str" default="gpt-5.1">
-  Model used by the chairman that synthesizes the council members' responses.
+<ParamField path="chairman_model" type="Optional[str]" default="None">
+  Model used by the chairman that synthesizes the council members' responses. `None` uses `model_name`, or `claude-sonnet-5-6` when that is unset too.
 </ParamField>
 
 ### Additional kwargs

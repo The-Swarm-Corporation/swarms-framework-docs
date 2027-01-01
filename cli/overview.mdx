@@ -54,6 +54,16 @@ With a custom name and initial task:
 swarms chat --name "Assistant" --task "Hello, how can you help me?"
 ```
 
+### Interactive Coding Agent
+
+Start an autonomous agent that works on the files in the current directory:
+
+```bash
+swarms code
+```
+
+It edits files and runs commands without asking. See [code](/cli/commands#code) for the options.
+
 ### Create a Custom Agent
 
 Create and run a custom agent:
@@ -83,6 +93,7 @@ The Swarms CLI provides the following command categories:
 
 - `agent` - Create and run custom agents
 - `chat` - Interactive chat agent with optimized defaults (default model `gpt-6.2-sol`)
+- `code` - Interactive coding agent that works in the current directory
 - `run-agents` - Execute agents from YAML configuration
 - `load-markdown` - Load agents from markdown files
 

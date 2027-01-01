@@ -43,7 +43,7 @@ class SequentialWorkflow:
         verbose: bool = False,
         drift_detection: bool = False,
         drift_threshold: float = 0.75,
-        drift_model: str = "claude-sonnet-5-5",
+        drift_model: str = "claude-sonnet-5-6",
         drift_max_retries: int = 3,
         channel: Optional[CommsChannel] = None,
         *args,
@@ -115,7 +115,7 @@ class SequentialWorkflow:
   Minimum alignment score (0.0–1.0) to consider the output acceptable. A warning is logged when the score falls below this value, and the pipeline reruns while retries remain. Used only when `drift_detection=True`.
 </ParamField>
 
-<ParamField path="drift_model" type="str" default="claude-sonnet-5-5">
+<ParamField path="drift_model" type="str" default="claude-sonnet-5-6">
   Model used by the drift detection judge agent. Used only when `drift_detection=True`.
 </ParamField>
 
@@ -146,7 +146,7 @@ Each call starts a fresh conversation on the internal `AgentRearrange`, so a reu
 If `drift_detection` is configured, a judge agent scores the final output's semantic alignment with the original task after the pipeline completes. If the score falls below `drift_threshold`, the pipeline reruns, at most `drift_max_retries` times, then returns the last output with a warning.
 
 <ParamField path="task" type="str" required>
-  The task for the agents to execute
+  The task for the agents to execute. `None` or a blank string raises `ValueError` before any agent runs
 </ParamField>
 
 <ParamField path="img" type="Optional[str]" default="None">
@@ -204,7 +204,7 @@ Stream tokens from each agent in pipeline order, in real time. Each agent's toke
 Delegates to `AgentRearrange.run_stream` internally.
 
 <ParamField path="task" type="str" required>
-  Initial task passed to the first agent in the pipeline.
+  Initial task passed to the first agent in the pipeline. `None` or a blank string raises `ValueError` on the first iteration, before any agent runs.
 </ParamField>
 
 <ParamField path="img" type="Optional[str]" default="None">
@@ -226,7 +226,7 @@ for token in workflow.run_stream("Analyse NVDA"):
 
 ### `arun_stream(task, img=None, with_events=False, **kwargs)`
 
-Async generator version of `run_stream`. Drop-in for any async caller (FastAPI's `StreamingResponse`, async background workers, etc.). Same parameter and yield semantics as the sync version.
+Async generator version of `run_stream`. Drop-in for any async caller (FastAPI's `StreamingResponse`, async background workers, etc.). Same parameter and yield semantics as the sync version, and the same `ValueError` for a missing task.
 
 <ResponseField name="async_generator" type="AsyncIterator[str | dict]">
   Async generator. Yields plain token strings by default, or event dicts when `with_events=True`.

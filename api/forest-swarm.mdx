@@ -102,8 +102,8 @@ def cosine_similarity(vec1: List[float], vec2: List[float]) -> float
   A string that defines the agent's area of expertise and task-handling capability. When set, the constructor embeds it with one embedding call, or none when an embedding of the same prompt with the same model is still cached
 </ParamField>
 
-<ParamField path="model_name" type="str" default="gpt-5.4">
-  Name of the language model to use
+<ParamField path="model_name" type="str" default="claude-sonnet-5-6">
+  Name of the language model to use. The system prompt is embedded with an OpenAI model by default, so the defaults need both `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`
 </ParamField>
 
 <ParamField path="agent_name" type="Optional[str]" default="None">

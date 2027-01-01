@@ -11,7 +11,7 @@ The `Agent` class is the core component of the Swarms framework, connecting LLMs
 ```mermaid
 graph TD
     A[agent.run task] --> B{max_loops}
-    B -->|auto| C[Autonomous loop: plan, execute subtasks, summarize]
+    B -->|auto| C[Autonomous loop: call tools until a reply has none]
     B -->|integer| D[Loop iteration: call the LLM]
     D --> E{Tool calls in the reply?}
     E -->|yes| F[ToolManager runs tools, MCP calls, and handoffs]
@@ -32,8 +32,7 @@ graph TD
 | **Persistent Memory**                    | Optional `MEMORY.md` that survives restarts, with automatic context compression.                 |
 | **Interactive Mode**                     | Allows real-time communication with the agent.                                                   |
 | **Asynchronous and Concurrent Execution**| Supports efficient parallelization of tasks.                                                     |
-| **Planning and Reasoning**               | Implements planning functionality for enhanced decision-making.                                  |
-| **Autonomous Planning and Execution**    | When `max_loops="auto"`, automatically creates plans, executes subtasks, and generates summaries. Includes built-in tools for file operations, user communication, and workspace management. |
+| **Autonomous Mode**                      | When `max_loops="auto"`, calls tools until it can answer. Includes 19 built-in tools for files, shell, code, web, a to-do list, and sub-agents. |
 | **Agent Handoffs and Task Delegation**   | Lets the model delegate tasks to other agents through a `handoff_task` tool.                     |
 | **Token Accounting**                     | `agent.usage` sums provider-reported tokens; `agent.input_tokens` sizes the next request.        |
 
@@ -68,7 +67,7 @@ from swarms import Agent
 | `agent.mcp_manager` | [`MCPManager`](/api/mcp-manager) | MCP server connections, tool discovery, tool-call routing |
 | `agent.skills` | [`SkillsManager`](/api/skills-manager) | Agent Skills discovery and prompt rendering |
 | `agent.marketplace` | [`AgentMarketplaceHandler`](/api/agent-marketplace-handler) | Fetching and publishing marketplace prompts |
-| `agent.autonomous_loop` | `AutonomousAgentLoop` | The plan, execute, and summarize loop behind `max_loops="auto"` (see [Autonomous mode](/agents/autonomous-mode)) |
+| `agent.autonomous_loop` | `AutonomousAgentLoop` | The tool-use loop behind `max_loops="auto"` (see [Autonomous mode](/agents/autonomous-mode)) |
 
 Model and skills helpers on the agent are thin wrappers over their manager, so both call styles work:
 
@@ -136,7 +135,11 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="model_name" type="str" default="gpt-6.2-sol">
-  The LiteLLM-compatible model identifier (e.g. `"gpt-5.4"`, `"claude-sonnet-4-6"`, `"groq/llama-3.3-70b-versatile"`). When `fallback_models` is also set, `model_name` runs first and the list follows it.
+  The LiteLLM-compatible model identifier (e.g. `"gpt-5.4"`, `"claude-sonnet-4-6"`, `"groq/llama-3.3-70b-versatile"`). Set `"auto"` to pick a model during construction with [ModelRouter](/api/model-router), using `system_prompt` or `agent_description`. When `fallback_models` is also set, `model_name` runs first and the list follows it.
+</ParamField>
+
+<ParamField path="model" type="Optional[str]" default="None">
+  Another name for `model_name`. Used when `model_name` is left unset; when both are set, `model_name` wins. `"auto"` has the same meaning as on `model_name`.
 </ParamField>
 
 <ParamField path="llm_args" type="dict" default="None">
@@ -171,7 +174,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="max_loops" type="Optional[Union[int, str]]" default="1">
-  Number of loop iterations per run. Pass `"auto"` for [autonomous mode](#autonomous-mode): plan, execute subtasks, then summarize. Anything other than a positive integer or `"auto"` raises `AgentInitializationError`.
+  Number of loop iterations per run. Pass `"auto"` for [autonomous mode](#autonomous-mode): the agent calls tools until it replies without one. Anything other than a positive integer or `"auto"` raises `AgentInitializationError`.
 </ParamField>
 
 <ParamField path="tools" type="List[Callable]" default="None">
@@ -195,11 +198,11 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="dynamic_context_window" type="bool" default="True">
-  When `True`, the text rendering of the conversation history (`short_memory.return_history_as_string()`) drops its oldest characters until it fits within `context_length` tokens. It affects every path that sends or measures the history as text, such as `transforms`, `plan()`, and `input_tokens`.
+  When `True`, the text rendering of the conversation history (`short_memory.return_history_as_string()`) drops its oldest characters until it fits within `context_length` tokens. It affects every path that sends or measures the history as text, such as `transforms` and `input_tokens`.
 </ParamField>
 
-<ParamField path="context_compression" type="bool" default="True">
-  When `True`, the agent runs a `ContextCompressor` that summarises the conversation history once it crosses 90% of `context_length`, so long sessions never hit the context wall. It checks at the start of every loop iteration, and between subtask iterations in autonomous mode.
+<ParamField path="context_compression" type="Optional[bool]" default="None">
+  When on, the agent runs a `ContextCompressor` that summarises the conversation history once it crosses 90% of `context_length`, so long sessions never hit the context wall. It checks at the start of every loop iteration, which in autonomous mode is before every model call. `None` turns it on only for `max_loops="auto"`.
 </ParamField>
 
 <ParamField path="persistent_memory" type="bool" default="False">
@@ -251,7 +254,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace at each loop step. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
+  Save agent state during execution: `save()` at the start and end of each run and when a step of the agent loop fails, plus a `config.json` snapshot in the agent workspace before the first loop, after each loop, at the end and when a loop fails. An error raised outside the loop, such as a failed `output_schema` validation, reaches the caller without another save. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. See [Autosave](#autosave).
 </ParamField>
 
 <ParamField path="long_term_memory" type="Optional[Union[Callable, Any]]" default="None">
@@ -312,14 +315,6 @@ Each collaborator is independently documented. Reach for it directly when you wa
 
 <ParamField path="rules" type="str" default="None">
   Rules that govern agent behavior, added to the conversation after the system prompt.
-</ParamField>
-
-<ParamField path="planning_prompt" type="str" default="None">
-  Replaces the default planning instruction that `plan()` sends when `plan_enabled=True`.
-</ParamField>
-
-<ParamField path="plan_enabled" type="bool" default="False">
-  Run [`plan(task)`](#plan) at the start of each run (integer `max_loops`). The plan is added to the conversation before the first loop.
 </ParamField>
 
 <ParamField path="tool_call_summary" type="bool" default="False">
@@ -403,7 +398,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="use_cases" type="List[Dict[str, Any]]" default="None">
-  Intended use cases, each a dict with `title` and `description`. Required when publishing to the marketplace.
+  Intended use cases, each a dict with `title` and `description`. Sent to the marketplace on publish.
 </ParamField>
 
 <ParamField path="mode" type="Literal['interactive', 'fast', 'standard']" default="standard">
@@ -415,7 +410,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="publish_to_marketplace" type="bool" default="False">
-  When `True`, publish this agent's prompt and metadata to the Swarms marketplace during construction. Requires `use_cases` (otherwise `AgentInitializationError`) and `SWARMS_API_KEY`.
+  When `True`, publish this agent's prompt and metadata to the Swarms marketplace during construction. Requires `SWARMS_API_KEY`. To publish under another account, leave this off and call [`agent.marketplace.publish(api_key=...)`](/api/agent-marketplace-handler#publish).
 </ParamField>
 
 <ParamField path="skills_dir" type="Optional[Union[str, List[str]]]" default="None">
@@ -523,9 +518,9 @@ Extra keyword arguments are forwarded to the model request and override the agen
 </ParamField>
 
 <ParamField path="imgs" type="List[str]">
-  Optional list of images, sent together in one request. Ignored when `max_loops="auto"`.
+  Optional list of images, sent together in one request. Works with any `max_loops`, including `"auto"`.
 
-  Images go on the user's task turn, so providers that cache prompts can reuse them across loops. `img` also works with `max_loops="auto"`.
+  Images go on the user's task turn, so providers that cache prompts can reuse them across loops.
 </ParamField>
 
 <ParamField path="streaming_callback" type="Callable[[str], None]">
@@ -564,7 +559,7 @@ Extra keyword arguments are forwarded to the model request and override the agen
 | Scenario              | Return Type     | Description                                             |
 |-----------------------|-----------------|---------------------------------------------------------|
 | Single task           | Per `output_type` | The conversation shaped by `output_type` (a string by default) |
-| `max_loops="auto"`    | Per `output_type` | Shaped by `output_type` on every path, including when the model ends with `complete_task` |
+| `max_loops="auto"`    | Per `output_type` | Shaped by `output_type`, whether the run ends with a reply or at `max_subtask_iterations` |
 | `output_schema` set   | The schema's model | A validated instance; `output_type` is not used |
 | Streaming             | Per `output_type` | The complete result after streaming completes          |
 
@@ -741,7 +736,7 @@ asyncio.run(main())
 ```
 
 <Note>
-  Both `run_stream` and `arun_stream` work for any `max_loops` value (1, integer &gt; 1 with tools, or `"auto"`). They stream tokens through every internal loop, including tool-call turns, synthesis turns after a tool returns, and the autonomous plan/execute/summary cycle.
+  Both `run_stream` and `arun_stream` work for any `max_loops` value (1, integer &gt; 1 with tools, or `"auto"`). They stream tokens through every internal loop, including tool-call turns, synthesis turns after a tool returns, and every turn of an autonomous run.
 </Note>
 
 ### Streamed parts
@@ -754,7 +749,7 @@ Every streaming path (`streaming_callback`, `run_stream`, `arun_stream`, the liv
 | Reasoning | A `[thinking] ` header, then the reasoning fragments |
 | Tool call | A `[tool call] <name>` header, then the argument JSON fragments |
 
-A part that follows another part starts on a new line. Only the reply text is kept as the response: reasoning and tool-call text are shown but not stored as content. In `max_loops="auto"` almost every turn is a tool call, so the stream mostly carries `[tool call]` lines, and the final answer arrives inside `complete_task`'s arguments.
+A part that follows another part starts on a new line. Only the reply text is kept as the response: reasoning and tool-call text are shown but not stored as content. In `max_loops="auto"` the stream carries a `[tool call]` line for each tool the agent uses, and the final answer arrives as plain text.
 
 ```python
 from swarms import Agent
@@ -763,9 +758,9 @@ agent = Agent(agent_name="Planner", model_name="gpt-5.4", max_loops="auto", prin
 
 for token in agent.run_stream("Plan a three-step study schedule for linear algebra."):
     print(token, end="", flush=True)
-# [tool call] create_plan {"task_description": ...}
-# [tool call] subtask_done {...}
+# [tool call] todowrite {"todos": ...}
 # ...
+# Here is a three-step schedule ...
 ```
 
 ### run_concurrent_tasks
@@ -921,18 +916,10 @@ def send_agent_message(agent_name: str, message: str, *args, **kwargs) -> str
 
 ### reset
 
-Start the agent over on a fresh conversation. `short_memory` is rebuilt the way `__init__` builds it, so the system prompt, the constructor `messages`, the `MEMORY.md` preload, and the `tool_schema` / `list_base_models` schemas come back. The autonomous loop's plan is cleared. `agent.usage` is kept, since it totals every call the agent has made.
+Start the agent over on a fresh conversation. `short_memory` is rebuilt the way `__init__` builds it, so the system prompt, the constructor `messages`, the `MEMORY.md` preload, and the `tool_schema` / `list_base_models` schemas come back. `agent.usage` is kept, since it totals every call the agent has made.
 
 ```python
 def reset() -> None
-```
-
-### plan
-
-Ask the LLM for a step-by-step plan for `task` (using `planning_prompt` when set) and add the plan to the conversation. Nothing is executed and nothing is returned.
-
-```python
-def plan(task: str, *args, **kwargs) -> None
 ```
 
 ### update_system_prompt / update_max_loops / update_loop_interval
@@ -966,10 +953,10 @@ Tool setup, parsing, execution, retries, MCP execution, handoffs, and dynamic to
 | `defer_mcp_tools()` | Move MCP tool schemas into the deferred catalog, fetching them once |
 | `add_mcp_tools_to_memory()` | Fetch tool schemas from the configured MCP servers through [`MCPManager`](/api/mcp-manager) |
 
-`get_all_selected_tools()` was removed. Use `get_autonomous_loop_tool_names()` from `swarms.structs.autonomous_loop_utils` to list every autonomous-loop tool name:
+`get_all_selected_tools()` was removed. Use `get_autonomous_loop_tool_names()` from `swarms.tools.autonomous_loop_tools` to list every autonomous-loop tool name:
 
 ```python
-from swarms.structs.autonomous_loop_utils import get_autonomous_loop_tool_names
+from swarms.tools.autonomous_loop_tools import get_autonomous_loop_tool_names
 
 print(get_autonomous_loop_tool_names())
 ```
@@ -1043,7 +1030,7 @@ def load_full_skill(skill_name: str) -> Optional[str]
 Marketplace integration, delegating to [`AgentMarketplaceHandler`](/api/agent-marketplace-handler).
 
 ```python
-def handle_publish_to_marketplace() -> Dict[str, Any]   # requires use_cases
+def handle_publish_to_marketplace() -> Dict[str, Any]   # requires SWARMS_API_KEY
 ```
 
 Setting `marketplace_prompt_id` loads a prompt during construction; setting `publish_to_marketplace=True` publishes during construction.
@@ -1062,7 +1049,6 @@ Every public method on `Agent`. Tool-handling methods now live on `agent.tool_ma
 | `run_batched(tasks, imgs)` | Run multiple independent tasks sequentially, each on a fresh conversation | `agent.run_batched(["Task 1", "Task 2"])` |
 | `run_concurrent_tasks(tasks)` | Run multiple tasks concurrently | `agent.run_concurrent_tasks(["T1", "T2"])` |
 | `call_llm(task, img, imgs, current_loop, streaming_callback)` | Make one LLM call through `LLMManager`, with the selected skills attached | `agent.call_llm("Generate text")` |
-| `plan(task)` | Add an LLM-generated plan to the conversation | `agent.plan("Analyze trends")` |
 | `add_memory(message)` | Add a message to short-term memory | `agent.add_memory("Important info")` |
 | `reset()` | Start over on a fresh conversation, keeping the system prompt, seeded `messages`, and `usage` | `agent.reset()` |
 | `save(file_path)` | Save agent state to JSON | `agent.save("state.json")` |
@@ -1198,7 +1184,7 @@ print(str_to_dict(out))
 Tool definitions are re-sent on every request, so a large tool set is paid for on every turn. When `dynamic_tools=True` **and** the agent has something to defer — that is, when `tools` are given, an MCP server is configured, or `max_loops="auto"` — the agent:
 
 1. Appends a notice to the system prompt telling the model that most of its tools are **not** currently loaded.
-2. Sends only a `tool_search` tool (plus anything marked always-loaded, such as the autonomous loop's control-flow tools `create_plan`, `think` (when `think_tool=True`), `subtask_done`, `complete_task`, and `respond_to_user`) instead of the full schema list.
+2. Sends only a `tool_search` tool (plus anything marked always-loaded, such as the autonomous loop's control tools `todowrite`, `todoread` and `question`) instead of the full schema list.
 3. Loads the schemas the model asks for through `tool_search`. **They become callable on the next turn, not the one that searched.**
 
 An agent with no tools, no MCP server, and a fixed `max_loops` has nothing to defer, so nothing changes.
@@ -1314,7 +1300,7 @@ stateless_agent.run("Summarise the latest news.")
 
 For long-running agents the conversation history can grow until it fills the context window. `context_compression=True` attaches a `ContextCompressor`. The default, `None`, turns it on only for `max_loops="auto"`; integer `max_loops` needs `context_compression=True`. The compressor summarises the conversation history with the agent's own model whenever token usage crosses 90% of `context_length`, and replaces the history with that summary. The system prompt and rules are kept. With `persistent_memory=True`, `MEMORY.md` is wiped and re-seeded at the same time, so it stops growing.
 
-The check runs at the start of every loop iteration. In autonomous mode it also runs between subtask iterations, and the loop rebuilds the request it sends around the summary, so the payload shrinks too. The summary call's tokens are counted in `agent.usage`.
+The check runs at the start of every loop iteration. In autonomous mode that is before every model call, and the loop rebuilds the request it sends around the summary, so the payload shrinks too. The summary call's tokens are counted in `agent.usage`.
 
 ```python
 from swarms import Agent
@@ -1470,6 +1456,10 @@ See the [A2A quickstart](/examples/a2a-quickstart#6-hand-tasks-off-to-a-remote-a
 
 When `max_loops="auto"` is set, `run()` hands the task to the direct tool-use autonomous loop (`agent.autonomous_loop`). The model calls tools iteratively until it responds with plain text (no tool calls) or reaches `max_subtask_iterations` (default `100`). `run_stream` and `arun_stream` take the same path. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
 
+<Note>
+  The older planning loop was removed. `plan_enabled`, `planning_prompt`, `max_planning_attempts` and `max_subtask_loops` are accepted but do nothing, and `plan()` and `aplan()` no longer exist. Old tool names in `selected_tools`, such as `create_plan`, `read_file` or `run_bash`, match nothing and are skipped without an error. Use the names in the table below.
+</Note>
+
 When `context_compression` is on, `ContextCompressor` runs two-tier compaction between turns: Tier 1 prunes oversized older tool outputs in place, and Tier 2 summarizes history when usage still crosses 90% of `context_length`.
 
 #### Available Tools in Autonomous Mode
@@ -1528,7 +1518,19 @@ print(out)
 
 #### Sub-Agent Delegation
 
-The autonomous agent can create and manage sub-agents for parallel task execution. Each sub-agent gets the parent's model and the parent's `tools`. A sub-agent with tools runs with `max_loops=5` so it can call a tool and read the result; one without tools runs with `max_loops=1`. Sub-agents never run in autonomous mode, so they cannot recurse.
+The autonomous agent can create and manage sub-agents for parallel task execution. Each sub-agent gets the parent's model, `tools` and `working_dir`. The model picks a `tool_profile` for each one:
+
+| `tool_profile` | Built-in tools | Loops |
+|---|---|---|
+| `none` (default) | None | `max_loops=5` when the parent has `tools`, so it can call one and read the result; otherwise `max_loops=1` |
+| `readonly` | `read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill` | Autonomous, up to 15 model calls |
+| `coder` | `read`, `edit`, `write`, `patch`, `grep`, `glob`, `list`, `bash`, `lsp` | Autonomous, up to 25 model calls |
+
+No profile includes the sub-agent tools, so sub-agents cannot create their own.
+
+<Warning>
+  A `coder` sub-agent has `bash` even when the parent does not, and the parent's `permission_handler` and `hooks` are not passed down. To rule this out, leave `create_sub_agent` out of `selected_tools`.
+</Warning>
 
 ```python
 from swarms import Agent
@@ -1674,7 +1676,7 @@ analysis = image_agent.run(
 
 ### Autonomous Agent with Auto Loops
 
-The agent creates a plan with subtasks, executes each one with its tools, then writes a final summary.
+The agent calls its tools until the work is done, then replies with the result. `max_subtask_iterations` caps the model calls in one run.
 
 ```python
 from swarms import Agent
@@ -1683,7 +1685,7 @@ agent = Agent(
     agent_name="Autonomous-Developer",
     model_name="claude-sonnet-4-6",
     max_loops="auto",
-    max_subtask_loops=10,
+    max_subtask_iterations=40,
     system_prompt="You are an autonomous software developer."
 )
 
@@ -2040,7 +2042,7 @@ restored.run("Continue with the task")
 
 ### Autosave
 
-When `autosave=True`, the agent saves its configuration at each loop step to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
+When `autosave=True`, the agent saves its configuration to `{workspace}/agents/{agent-name}-{id12}/config.json` via its `WorkspaceManager`. It writes the file before the first loop, after each loop, at the end and when a loop fails, so a run that finishes 3 loops writes it 5 times. A `max_loops="auto"` run writes it before the first model call and after each turn. Files are written atomically to prevent corruption. The snapshot leaves out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved.
 
 ```python
 from swarms import Agent
@@ -2106,7 +2108,6 @@ agent = Agent(
     context_length=100000,
     dynamic_context_window=True,
 
-    plan_enabled=True,
     react_on=True,
     safety_prompt_on=True,
 
@@ -2197,7 +2198,7 @@ except AgentError as e:
 |---|---|---|
 | `AgentLLMError` | `call_llm`, wrapping any failed model call (after the client's `retry_attempts` retries), chained to the provider's error | Yes, once every fallback model has also failed |
 | `AgentOutputSchemaError` | `run` and `arun` with `output_schema`, when the last reply fails validation. It also extends `ValueError`, and has `raw_output` and `validation_error` | Yes |
-| `AgentInitializationError` | The constructor, for an invalid `max_loops`, or a zero or negative `max_tokens` or `context_length`, and for `publish_to_marketplace=True` without `use_cases` | Yes, at construction |
+| `AgentInitializationError` | The constructor, for an invalid `max_loops`, or a zero or negative `max_tokens` or `context_length` | Yes, at construction |
 | `AgentToolExecutionError` | `ToolManager`, when a callable tool fails every retry | No. `run` catches it, records the failure in the conversation, and lets the model react |
 | `AgentRunError` | Nothing in the current source | No |
 | `AgentLLMInitializationError` | Nothing in the current source | No |
@@ -2236,7 +2237,7 @@ Every constructor parameter, including the MCP, reasoning, memory, tool, and mar
 | `react_on`                                              | Enable react_on for complex reasoning tasks requiring step-by-step analysis.                     |
 | `tool_retry_attempts`                                   | Configure tool_retry_attempts for robust tool execution in production environments.              |
 | `handoffs`                                              | Use handoffs to create specialized agent teams that can intelligently route tasks.               |
-| Set appropriate `max_loops`                              | Use 1 for simple tasks, higher numbers for complex reasoning, or "auto" for autonomous planning. |
+| Set appropriate `max_loops`                              | Use 1 for simple tasks, higher numbers for complex reasoning, or "auto" for open-ended tasks. |
 | Enable `verbose` during development                      | Helps debug issues during development and testing.                                               |
 | Set `context_length` appropriately                       | Prevents token limit errors in production.                                                       |
 
@@ -2253,7 +2254,7 @@ Every constructor parameter, including the MCP, reasoning, memory, tool, and mar
 **Everything else**
 
 - [Tools](/concepts/tools) - Creating and using agent tools
-- [Autonomous mode](/agents/autonomous-mode) - Plan, execute, and summarize with `max_loops="auto"`
+- [Autonomous mode](/agents/autonomous-mode) - The tool-use loop behind `max_loops="auto"`
 - [Token usage](/agents/token-usage) - Reading `agent.usage`
 - [Memory](/agents/agent-memory) - `MEMORY.md`, compaction, and what the model sees
 - [Telemetry](/deployment/telemetry) - Tracing agent and swarm runs

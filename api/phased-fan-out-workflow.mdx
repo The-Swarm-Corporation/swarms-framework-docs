@@ -68,7 +68,7 @@ PhasedFanOutWorkflow(
     name: str = "PhasedFanOutWorkflow",
     description: str = "A lead agent plans a phased multi-agent run and combines the results.",
     lead_agent: Optional[Agent] = None,
-    model_name: str = "gpt-5.4",
+    model_name: str = "claude-fable-5-2",
     agents: Optional[List[Agent]] = None,
     allow_inline_agents: bool = True,
     worker_model_name: Optional[str] = None,
@@ -93,7 +93,7 @@ PhasedFanOutWorkflow(
   The agent that plans and combines. When omitted, one is built from `model_name` with the built-in planning prompt. A lead you pass is copied fresh for every run, so it should be able to return the plan JSON described in [The plan](#the-plan).
 </ParamField>
 
-<ParamField path="model_name" type="str" default="gpt-5.4">
+<ParamField path="model_name" type="str" default="claude-fable-5-2">
   Model for the default lead agent. Ignored when `lead_agent` is given.
 </ParamField>
 
@@ -106,7 +106,7 @@ PhasedFanOutWorkflow(
 </ParamField>
 
 <ParamField path="worker_model_name" type="str" default="None">
-  Model for inline agents. Defaults to the lead agent's model. Predefined agents keep their own models.
+  Model for inline agents. When unset, a lead on `claude-fable-5-2` gets `claude-sonnet-5-6` workers, and any other lead shares its own model with them. Predefined agents keep their own models.
 </ParamField>
 
 <ParamField path="max_agents" type="int" default="1000">

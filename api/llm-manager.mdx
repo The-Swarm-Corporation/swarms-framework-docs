@@ -201,12 +201,12 @@ Yield everything the model streams as it arrives, as `(kind, text, chunk)` tuple
 - **Reasoning** starts with a `[thinking] ` header.
 - **Each tool call** starts with a `[tool call] <name>` header, followed by a space and its argument fragments.
 
-A part of a new kind starts on a new line, and a trailing newline ends a stream that finished on reasoning or a tool call. `tool_calls_out` is filled with the assembled tool calls once the stream ends. In `max_loops="auto"` almost every turn is a tool call, so a callback sees the whole autonomous run:
+A part of a new kind starts on a new line, and a trailing newline ends a stream that finished on reasoning or a tool call. `tool_calls_out` is filled with the assembled tool calls once the stream ends. In `max_loops="auto"` a callback sees every tool call and then the reply:
 
 ```
-[tool call] create_plan {"task_description":"Get the current weather in Paris and London...","steps":[...]}
 [tool call] get_weather {"city":"Paris"}
-[tool call] complete_task {"task_id":"main_task","summary":"...","results":"...Paris is warmer."}
+[tool call] get_weather {"city":"London"}
+Paris is warmer than London right now.
 ```
 
 To keep only the reply text, filter callback text on the headers, or use detailed streaming and filter on `token_info["type"]`.

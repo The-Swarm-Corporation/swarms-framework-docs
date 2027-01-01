@@ -1,62 +1,63 @@
 ---
 title: "ModelRouter Guide"
-description: "Let a routing model pick the right LLM, system prompt and settings for each task, limit it to the models you have keys for, and route many tasks at once"
+description: "Pick the right LLM and rationale for each task without executing the chosen model, restrict recommendations to your own model list, and route batches concurrently"
 icon: "route"
 ---
 
-A `ModelRouter` sends each task to the model that suits it. Every task takes two LLM calls. First a routing model (`model_name`) reads the task and replies with a decision: which model and provider to use, a cleaned-up version of the task, a system prompt, `max_tokens` and `temperature`. Then the router runs the rewritten task on `{provider}/{model}` with those settings and returns that model's answer as a string.
+A `ModelRouter` inspects each task and selects the best model for it, without calling the chosen model. Every task takes one LLM call to `model_name` (default `claude-sonnet-5-6`), which replies with a `ModelOutput` containing only the chosen `model` name and its `rationale`.
 
-Use it when your tasks vary a lot, so cheap ones can go to a small model and hard ones to a large one.
+Use it when your tasks vary in difficulty or domain and you want to decide which model to dispatch to before running an `Agent` or LLM call yourself.
 
 Reference: [ModelRouter](/api/model-router).
 
-## 1. Route between the models you can use
+## 1. Route between your own model list
 
-The `system_prompt` is the routing model's instructions. Replace it with a short list of the models you have API keys for, and the router only picks among them. Here simple tasks go to `gpt-5.4-mini` and harder ones to `gpt-5.4`, and a small model makes the routing call itself.
+The `system_prompt` sets the routing model's instructions. Replace it with the models your application uses so the router only recommends among them.
 
 ```python
+import json
 from swarms import ModelRouter
 
 routing_prompt = """
-You choose the model that will answer each task.
-- Use model "gpt-5.4-mini" with provider "openai" for short, simple tasks such as
-  classification, extraction and one-paragraph summaries.
-- Use model "gpt-5.4" with provider "openai" for tasks that need careful reasoning,
-  planning, math or code.
-Rewrite the task clearly, write a system prompt for the chosen model, pick
-max_tokens and temperature, and explain your choice in the rationale.
+You choose the best model for each task.
+- Use "gpt-6-luna" for short, simple tasks such as classification, extraction, and one-paragraph summaries.
+- Use "claude-opus-5-6" for tasks that need careful reasoning, planning, math, or complex code.
+Output only the chosen model name and rationale.
 """
 
 router = ModelRouter(
     system_prompt=routing_prompt,
-    model_name="gpt-5.4-mini",
+    model_name="claude-sonnet-5-6",
     max_tokens=1000,
+    return_model_name=False,
 )
 
-answer = router.run(
-    "Classify the sentiment of this review as positive, negative or mixed: "
-    "'Fast delivery, but the box was crushed.'"
+decision = json.loads(
+    router.run(
+        "Classify the sentiment of this review as positive, negative or mixed: "
+        "'Fast delivery, but the box was crushed.'"
+    )
 )
-print(answer)
+print(decision["model"])
+print(decision["rationale"])
 ```
-
-The router prints its decision in a panel, then the chosen model's output, and `run()` returns that output:
 
 ```text
-Model: gpt-5.4-mini
-Provider: openai
-Task: Classify the sentiment of the following review as positive, negative, or mixed: "Fast delivery, but the box was crushed." Return only the label.
-Max Tokens: 5
-Temperature: 0.0
-...
-mixed
+gpt-6-luna
+This is a short, straightforward sentiment classification task well suited for a fast, low-cost model.
 ```
 
-Name both the model and the provider in your prompt. The router calls `f"{provider}/{model}"` through LiteLLM, so the pair must form a model string LiteLLM accepts.
+If you only need the model name string, leave `return_model_name=True` (the default):
+
+```python
+router = ModelRouter(system_prompt=routing_prompt)
+model_name = router.run("Classify this review as positive, negative, or mixed.")
+print(model_name)
+```
 
 ## 2. The default model list
 
-Without a `system_prompt`, the router uses its built-in prompt, which lists these models and tells the routing model to pick one of them exactly:
+Without a custom `system_prompt`, the router uses its built-in prompt, which embeds `model_recommendations` and tells the routing model to pick one of those keys exactly:
 
 ```python
 from swarms.structs.model_router import model_recommendations
@@ -65,48 +66,26 @@ for model, info in model_recommendations.items():
     print(f"{info['provider']:<11} {model}")
 ```
 
-```text
-openai      gpt-5.4
-groq        openai/gpt-oss-120b
-deepseek    deepseek-v4-pro
-anthropic   claude-sonnet-5-5
-anthropic   claude-opus-5-5
-gemini      gemini-3.8-flash
-openrouter  minimax/minimax-m3
-openrouter  z-ai/glm-5.3
-openrouter  z-ai/glm-5.3-flash
-mistral     mistral-large-latest
-anthropic   claude-fable-5-1
-openai      gpt-5.4-mini
-anthropic   claude-haiku-5-5
-```
+Because `ModelRouter` does not execute the chosen model, you only need an API key for the routing model (`model_name`, default `claude-sonnet-5-6`).
 
-Any of them can be chosen, so the default needs a working key for every provider in the list: `OPENAI_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` and `MISTRAL_API_KEY`. If the chosen provider's call fails, `run()` raises that error. When you only have some of these keys, write your own prompt as in section 1.
+## 3. Parse the `ModelOutput` schema directly
 
-## 3. See the decision without running it
-
-`router.model_caller` is the routing call on its own. Its reply is the JSON of a `ModelOutput`, so you can parse it and inspect the choice, log it, or apply your own rules before spending tokens on the answer. This block reuses the router from section 1:
+`ModelOutput` has two required string fields: `model` and `rationale`.
 
 ```python
-from swarms.structs.model_router import ModelOutput
+from swarms.structs.model_router import ModelOutput, ModelRouter
 
+router = ModelRouter(return_model_name=False)
 decision = ModelOutput.model_validate_json(
-    router.model_caller.run("Plan a database migration from MySQL to Postgres with zero downtime.")
+    router.run("Plan a database migration from MySQL to Postgres with zero downtime.")
 )
-print(decision.provider, decision.model, decision.max_tokens)
+print(decision.model)
 print(decision.rationale)
 ```
 
-```text
-openai gpt-5.4 1400
-This is a planning task that requires careful reasoning about migration strategy, ...
-```
-
-`ModelOutput` has seven fields, all optional: `rationale`, `model`, `provider`, `task`, `max_tokens`, `temperature` and `system_prompt`.
-
 ## 4. Route many tasks at once
 
-`concurrent_run()` routes and runs each task on its own thread, up to `max_workers` threads (default 10, or `"auto"` for one per CPU). Results come back in task order. Each task gets its own routing decision.
+`batch_run()` routes tasks concurrently across a thread pool by default (`concurrent=True`), returning results in input order. Each worker thread gets its own isolated `Conversation` while sharing token usage totals on `router.usage`.
 
 ```python
 tasks = [
@@ -114,36 +93,27 @@ tasks = [
     "Write a Python function that checks whether a string is a palindrome, ignoring case and spaces.",
 ]
 
-results = router.concurrent_run(tasks)
+results = router.batch_run(tasks)
 
 for task, result in zip(tasks, results):
     print(f"=== {task}\n{result}\n")
 ```
 
-`batch_run(tasks)` does the same one task at a time. Both wrap the first failure in a `RuntimeError`. Inside async code, `await router.async_run(task)` runs one task in a worker thread, and you can `asyncio.gather` several.
+Pass `concurrent=False` to route tasks sequentially in one shared conversation. Both modes wrap failures in `RuntimeError`.
 
 ## 5. Read the output
 
 | Call | Returns |
 |---|---|
-| `router.run(task)`, `router(task)` | The chosen model's answer, as a string |
-| `router.batch_run(tasks)`, `router.concurrent_run(tasks)` | A list of answers, in task order |
-| `router.model_caller.run(task)` | The routing decision as `ModelOutput` JSON, without running it |
-
-The settings the chosen model runs with come from the decision, with two limits from the router:
-
-- **`max_tokens`:** the decision's value, or the router's when the decision leaves it out, and never more than the router's `max_tokens` (default 4000).
-- **`temperature`:** the decision's value, except for the `anthropic` provider, which gets none. The router's own `temperature` applies only to the routing call.
-
-## 6. Refine over several steps
-
-With `max_loops` above 1, `run()` repeats the route-and-answer step, and each step's answer becomes the next step's task. The loop stops early if a step returns its input unchanged. Each step is two more LLM calls, and the next task is the previous answer rather than your original request, so word your prompts with that in mind.
+| `router.run(task)`, `router(task)` with `return_model_name=True` (default) | The chosen model name, as a `str` |
+| `router.run(task)`, `router(task)` with `return_model_name=False` | Formatted `Conversation` output via `output_type` (defaults to `"final"`, returning `{"model": ..., "rationale": ...}` JSON) |
+| `router.batch_run(tasks)` | A list of routing outputs, in task order |
+| `router.usage` | Cumulative token usage across routing calls |
 
 ## Tips
 
-- **Keep the list short.** A routing prompt that names two or three models, each with a clear rule, gives steadier choices than a long catalogue.
-- **Route with a small model.** The routing call only has to pick and rewrite, so `model_name="gpt-5.4-mini"` is usually enough.
-- **Set a ceiling.** `max_tokens` on the router caps every answer, whatever the decision asks for.
+- **Keep the list short.** A routing prompt that names two or three models, each with a clear rule, gives steadier choices than a long catalog.
+- **Route with a fast model.** Override `model_name` with a lightweight model (such as `claude-haiku-5-5` or `gpt-6-luna`) when routing latency matters.
 - **Need agents, not models?** [AgentRouter](/examples/multi-agent/agent-router-example) picks among your agents by embedding similarity.
 
 ## Next steps

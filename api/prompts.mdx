@@ -279,16 +279,16 @@ The `AUTONOMOUS_AGENT_SYSTEM_PROMPT` constant has been removed. As a module-leve
 
 #### get_autonomous_agent_prompt
 
-Return the autonomous agent prompt, matched to whether the agent has the `think` tool.
+Return the autonomous agent prompt.
 
 ```python
 from swarms import get_autonomous_agent_prompt
 
-prompt = get_autonomous_agent_prompt(include_think_tool=True)
+prompt = get_autonomous_agent_prompt()
 ```
 
 <ParamField path="include_think_tool" type="bool" default="False">
-  Whether the agent has the `think` tool. When `False`, a section is appended telling the model the tool is unavailable and to call the tools that do the work directly
+  Has no effect. Kept so that older calls that pass it still work
 </ParamField>
 
 <ParamField path="selected_tools" type="Union[str, List[str], None]" default="None">
@@ -321,7 +321,7 @@ prompt = get_autonomous_agent_prompt_with_context(
   List of tool names available to the agent. The first 20 are listed, followed by a count of the rest
 </ParamField>
 
-The agent name replaces "Swarms Code" in the opening line, and the description and tools are appended as `## AGENT ROLE` and `## AVAILABLE TOOLS` sections. This function always keeps the `think` tool instructions.
+The agent name replaces "Swarms Code" in the opening line, and the description and tools are appended as `## AGENT ROLE` and `## AVAILABLE TOOLS` sections.
 
 ## Prompts used by framework structures
 

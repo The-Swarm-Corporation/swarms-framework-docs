@@ -34,8 +34,8 @@ pip install -U swarms
   Short description of the orchestrator
 </ParamField>
 
-<ParamField path="model_name" type="str" default="gpt-5.4">
-  Base model used when specific proposer/aggregator models are not provided
+<ParamField path="model_name" type="str" default="claude-opus-5-6">
+  Base model used when specific proposer/aggregator models are not provided. The default needs `ANTHROPIC_API_KEY`, and Anthropic requires 30-day data retention for Opus 5.6 unless your organization is eligible to use it with zero data retention
 </ParamField>
 
 <ParamField path="temperature" type="Optional[float]" default="None">

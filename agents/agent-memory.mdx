@@ -204,7 +204,7 @@ Compression can run when all of these are true:
 - Compression is on: `context_compression=True`, or left at `None` with `max_loops="auto"`
 - `context_length` is set to a non-zero value
 - The history's token count, from `short_memory.count_history_tokens()`, is greater than or equal to `threshold * context_length`
-- The agent is at a check point: the top of each loop iteration with an integer `max_loops`, or the top of each subtask iteration with `max_loops="auto"`
+- The agent is at a check point: the top of each loop iteration, which with `max_loops="auto"` is before every model call
 
 The default threshold is `0.9`, so compression starts when the active prompt reaches about 90% of the context window.
 
@@ -214,7 +214,7 @@ The default threshold is `0.9`, so compression starts when the active prompt rea
 
 The compressor is checked for both `max_loops="auto"` and integer `max_loops` runs once it is on. Only the default differs: on for `"auto"`, off for integers.
 
-In autonomous runs it is checked before every model call in the subtask phase, but not during planning or the final summary. When it fires, the loop rebuilds its request as the summary plus the prompt for the subtask in progress, so the next request really is smaller. See [Autonomous Mode](/agents/autonomous-mode#context-compression-between-subtasks).
+In autonomous runs, when it fires, the loop rebuilds its request around the summary, so the next request really is smaller. The summary covers the task, so the agent carries on from there. See [Autonomous Mode](/agents/autonomous-mode#two-tier-context-compression).
 
 With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The task of the current run was added before the first check, so a compaction at the start of a run folds that task into the summary along with the rest of the history.
 

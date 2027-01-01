@@ -110,6 +110,8 @@ The autonomous loop exposes the 15 OpenCode tools plus Swarms' 4 sub-agent tools
 | `check_sub_agent_status` | Inspect async task status for a sub-agent by name | `agent_name` |
 | `cancel_sub_agent_tasks` | Cancel pending or running async tasks for a sub-agent | `agent_name` |
 
+A sub-agent uses the parent's `model_name` and gets the parent's `tools`. With the default `tool_profile`, `"none"`, it runs with `max_loops=5` when it has tools and `max_loops=1` when it does not. With `"readonly"` or `"coder"` it runs its own `"auto"` loop, for up to 15 or 25 iterations. `verbose` follows the parent. A sub-agent prints nothing itself; the parent shows each tool it uses.
+
 ### Tools added by other settings
 
 - `handoff_task`, when `handoffs` is set.
@@ -133,6 +135,17 @@ agent = Agent(
     selected_tools=["read", "list", "grep", "glob", "lsp", "todowrite", "todoread"],
 )
 ```
+
+## What a run prints
+
+With `print_on=True` (the default), the run prints in the terminal as it happens:
+
+- File edits show as diffs, and commands show with the end of their output.
+- Every other tool, including your own functions and MCP tools, takes one line.
+- The to-do list prints when the agent changes it.
+- A last line gives the agent's name, model, time taken and context used.
+
+With `print_on=False` nothing prints. With a `streaming_callback` or `run_stream()`, your code shows the reply and only tool use prints. [`swarms code`](/cli/commands#code) shows the same blocks in a full-screen view.
 
 ## The system prompt
 
