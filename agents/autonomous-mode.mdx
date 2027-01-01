@@ -36,7 +36,7 @@ print(summary)
 
 1. **Session & project context**: If `session_path` points to an existing JSONL transcript, prior turns are loaded automatically (or pass `run(messages=...)`). On a fresh session with `working_dir` set, the loop injects the working directory, current git branch, and `AGENTS.md` / `CLAUDE.md` instructions.
 2. **Direct tool loop**: Each iteration runs two-tier context compaction if needed, calls the model, and dispatches any tool calls in the reply.
-   - Independent read-only built-in calls (`read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill`) run concurrently via `ThreadPoolExecutor` when two or more appear in the same turn, while mutating tools run serially and results stay in original call order.
+   - Tool calls run in the order the model made them, so a `read` after an `edit` sees the change. Read-only built-in calls (`read`, `grep`, `glob`, `list`, `lsp`, `todoread`, `skill`) that are next to each other run concurrently via `ThreadPoolExecutor`.
    - Tool errors and invalid JSON arguments are returned as actionable `ERROR: ...` tool results so the model can self-correct on the next turn.
    - An `AgentLLMError` propagates so `fallback_models` can take over.
 3. **Natural stop**: When the model replies with plain text and no tool calls (or reaches `max_subtask_iterations`), the loop syncs `session_path`, emits a `final` event, and returns the conversation shaped by `output_type`.
