@@ -140,7 +140,7 @@ def search(
 </ParamField>
 
 <ParamField path="min_score_ratio" type="float" default="0.0">
-  Drop results scoring below this fraction of the best score. `0.0` keeps every match, which suits an explicit search where the model said what it wanted. Speculative callers should raise it — a long query contains enough common words to give weak matches a nonzero score.
+  Drop results scoring below this fraction of the best score. `0.0` applies no such cut, which suits an explicit search where the model said what it wanted. Speculative callers should raise it — a long query contains enough common words to give weak matches a nonzero score.
 </ParamField>
 
 <ResponseField name="return" type="List[DeferredTool]">
@@ -189,7 +189,7 @@ def run_search(
 </ParamField>
 
 <ResponseField name="return" type="str">
-  A compact listing — one `name: description` line per match, then a blank line, then either `Loaded N: a, b. They are callable from your next turn.` or `All already loaded - call them directly.` On a miss, the available tool names plus a hint to retry with `select:`.
+  A compact listing — one `name: description` line per match, then a blank line, then either `Loaded N: a, b. Call them in your next response and carry on with the task.` or `All already loaded - call them directly.` On a miss, the available tool names plus a hint to retry with `select:`.
 </ResponseField>
 
 <Note>
@@ -270,7 +270,7 @@ Matching is deliberately simple: token overlap, with a name match worth more tha
   </Step>
 
   <Step title="Score">
-    Each catalog entry scores **3 points for a name-token match** and **1 point for a description or parameter-name match**, summed across the query's terms. Entries scoring zero are dropped.
+    Each catalog entry scores **3 points for a name-token match** and **1 point for a description or parameter-name match**, summed across the query's terms. Entries scoring zero are dropped. In a query of more than four words, a tool that scores only 1 is dropped too, so asking for something the catalog lacks returns a miss.
   </Step>
 
   <Step title="Sort and cut">
@@ -345,7 +345,7 @@ loader.deferred_names                         # ['get_weather', 'read_csv', 'sen
 print(loader.run_search("weather"))
 # get_weather: Get the current weather for a city.
 #
-# Loaded 1: get_weather. They are callable from your next turn.
+# Loaded 1: get_weather. Call them in your next response and carry on with the task.
 
 len(loader.schemas())                         # 2 - tool_search + get_weather
 loader.loaded_names                           # ['get_weather']
