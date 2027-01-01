@@ -151,7 +151,7 @@ The resulting history order is:
 The preload is added directly to memory, so it is not written back to disk again. The constructor's `messages` come after it and go through `add()`, so they are written to `MEMORY.md`.
 
 <Warning>
-  With an integer `max_loops`, `run()` builds its request from the agent's history, so the preload reaches the model. Two cases leave it out. `run(messages=...)` sends your messages in place of the earlier history, preload included, until a compaction replaces the history with its summary. With `max_loops="auto"`, requests start from the task and `messages`. In those cases, pass what the agent remembered yourself, for example in `system_prompt` or in the task.
+  With an integer `max_loops`, `run()` builds its request from the agent's history, so the preload reaches the model. Two cases leave it out. `run(messages=...)` sends your messages in place of the earlier history, preload included, until a compaction replaces the history with its summary. With `max_loops="auto"`, requests start from the agent's earlier runs in this process, or from `messages` when you pass them, and not from the preload. In those cases, pass what the agent remembered yourself, for example in `system_prompt` or in the task.
 </Warning>
 
 ### 3. Write-through on new messages
