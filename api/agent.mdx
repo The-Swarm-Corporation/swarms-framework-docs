@@ -1477,7 +1477,7 @@ When `max_loops="auto"`, the agent has access to the 15 OpenCode tools plus Swar
 | `grep` | Regex search preferring `rg` (with `grep -E` fallback), skipping ignored dirs | `pattern` (str), `path` (str), `recursive` (bool), `case_insensitive` (bool), `include_line_numbers` (bool), `file_pattern` (str), `context_lines` (int) |
 | `bash` | Execute a shell command in `working_dir` (off by default unless enabled via `selected_tools`) | `command` (str), `timeout_seconds` (int, default 60) |
 | `lsp` | Code intelligence (`diagnostics`, `symbols`, `references`) | `operation` (str), `file_path` (str), `symbol` (str, optional) |
-| `webfetch` | Fetch a URL and return readable text | `url` (str), `timeout_seconds` (int, default 20) |
+| `webfetch` | Fetch a URL. HTML becomes plain text with link addresses, and other text is returned as it is | `url` (str), `timeout_seconds` (int, default 20) |
 | `websearch` | Search the web via Exa or DuckDuckGo | `query` (str), `num_results` (int, default 5) |
 | `todowrite` | Replace the active task checklist | `todos` (list of dicts) |
 | `todoread` | Read the active task checklist | *(none)* |
