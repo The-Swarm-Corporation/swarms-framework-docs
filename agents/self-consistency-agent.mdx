@@ -17,7 +17,7 @@ Based on the research paper: [Self-Consistency Improves Chain of Thought Reasoni
 | `name` | `str` | `"Self-Consistency-Agent"` | Name of the agent |
 | `description` | `str` | `"An agent that uses self consistency..."` | Description of the agent's purpose |
 | `system_prompt` | `str` | `CONSISTENCY_SYSTEM_PROMPT` | System prompt for the reasoning agent |
-| `model_name` | `str` | `"gpt-5.4"` | The model each sample and the aggregator run on |
+| `model_name` | `str` | `"claude-sonnet-5-6"` | The model each sample and the aggregator run on. The default needs `ANTHROPIC_API_KEY`; pass `"gpt-5.4"` to keep the previous one |
 | `num_samples` | `int` | `5` | Number of independent responses to generate |
 | `majority_voting_prompt` | `Optional[str]` | `majority_voting_prompt` | The prompt `run()` gives the aggregator. `None` uses the module's default majority voting prompt |
 | `eval` | `bool` | `False` | Enable evaluation mode for answer validation |
