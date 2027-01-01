@@ -89,8 +89,8 @@ graph TD
   Description for the consensus agent.
 </ParamField>
 
-<ParamField path="consensus_agent_model_name" type="str" default="gpt-5.4">
-  Model name for the consensus agent.
+<ParamField path="consensus_agent_model_name" type="str" default="claude-sonnet-5-6">
+  Model name for the consensus agent. The default needs `ANTHROPIC_API_KEY`, even when every voter runs on another provider. Pass `"gpt-5.4"` to keep the previous default.
 </ParamField>
 
 <ParamField path="additional_consensus_agent_kwargs" type="dict" default="{}">
