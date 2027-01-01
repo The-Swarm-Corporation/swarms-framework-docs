@@ -179,9 +179,9 @@ If you're planning to contribute to Swarms or need the latest development featur
     ```
   </Step>
 
-  <Step title="Install development dependencies">
+  <Step title="Install the test and lint tooling">
     ```bash
-    pip install -r requirements.txt
+    pip install pytest pytest-asyncio black ruff
     ```
   </Step>
 
@@ -198,10 +198,16 @@ If you're planning to contribute to Swarms or need the latest development featur
 
 ## Development Dependencies
 
-The `swarms` package on PyPI has no pip extras (no `swarms[all]`, `[tools]`, `[ui]`, or `[dev]`). If you're working from a development checkout and need the extra tooling used to test and lint the project, install it from `requirements.txt` instead:
+`requirements.txt` lists only the runtime dependencies, which `pip install -e .` already installs. The tooling used to test and lint the project is declared in the `test` and `lint` groups of `pyproject.toml`. With poetry, install those groups from a development checkout:
 
 ```bash
-pip install -r requirements.txt
+poetry install --with test,lint
+```
+
+With pip, install the same packages directly:
+
+```bash
+pip install pytest pytest-asyncio black ruff
 ```
 
 ## Virtual Environments (Recommended)
