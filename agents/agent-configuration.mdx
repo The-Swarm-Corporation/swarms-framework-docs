@@ -408,7 +408,7 @@ asyncio.run(main())
 ### State Management
 
 <ParamField path="autosave" type="bool" default="False">
-  Save agent state with `save()` at the start and end of each run and on errors, and write a `config.json` snapshot to the agent workspace before the first loop, after each loop, at the end and when a loop fails. A `max_loops="auto"` run autosaves only when it fails or you interrupt it. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved. Off by default, so a run writes nothing to disk.
+  Save agent state with `save()` at the start and end of each run and on errors, and write a `config.json` snapshot to the agent workspace before the first loop, after each loop, at the end and when a loop fails. A `max_loops="auto"` run writes the snapshot before the first model call and after each turn. The saved files leave out `llm_api_key`, `mcp_api_key`, `mcp_authorization_token`, `mcp_headers` and `mcp_oauth`. A key written into `mcp_url` or a string in `mcp_urls`, or into a dictionary passed as `mcp_config` or `mcp_configs`, can still be saved. Off by default, so a run writes nothing to disk.
   
   ```python
   agent = Agent(autosave=True)
