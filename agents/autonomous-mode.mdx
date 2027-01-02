@@ -32,6 +32,50 @@ print(summary)
 
 `output_type="final"` returns only the final assistant response. With the default, `"str-all-except-first"`, you get the full conversation as a string.
 
+## The harness at a glance
+
+The harness is the code around the model. It prepares the context, runs the tools the model asks for, and decides when the run ends.
+
+```mermaid
+flowchart TD
+    Start(["agent.run(task)"]) --> Load["1. Load the context<br/>saved session, or folder,<br/>git branch and AGENTS.md"]
+    Load --> Room["2. Make room<br/>shorten old tool results,<br/>summarize when nearly full"]
+    Room --> Model["3. Call the model"]
+    Model --> Calls{"4. Tool calls<br/>in the reply?"}
+    Calls -->|"no"| Answer(["Return the answer"])
+    Calls -->|"built-in tools, handoffs"| Check{"5. Allowed by<br/>permission_handler?"}
+    Calls -->|"your tools, MCP tools"| Own["Run the tool"]
+    Check -->|"yes"| Run["pre_tool_use hook<br/>run the tool<br/>post_tool_use hook"]
+    Check -->|"no"| Deny["The refusal becomes<br/>the tool result"]
+    Run --> Save["6. Add the results<br/>and save the session"]
+    Deny --> Save
+    Own --> Save
+    Save -->|"next turn"| Room
+    Save -->|"turn limit reached"| Limit(["Return what it has so far"])
+```
+
+Steps 2 to 6 are one turn. The loop repeats them until the model replies without a tool call, or the run reaches its turn limit.
+
+Each step has settings that change it:
+
+| Step | What you can change | Settings |
+| --- | --- | --- |
+| 1. Load the context | Where the agent works, and whether it continues an earlier session | `working_dir`, `session_path`, `messages` |
+| 2. Make room | When older messages are summarized | `context_length`, `context_compression` |
+| 3. Call the model | The model, its instructions and its backups | `model_name`, `system_prompt`, `reasoning_effort`, `fallback_models` |
+| 4. Choose tools | Which tools the model can use | `selected_tools`, `tools`, `mcp_url`, `handoffs`, `dynamic_tools` |
+| 5. Check and run | What a tool may do, and what happens around it | `permission_handler`, `hooks` |
+| 6. Save and repeat | How many turns a run can take | `max_subtask_iterations` |
+| Return | What `run()` gives back | `output_type` |
+
+`event_callback` reports what happens along the way: each turn, tool call, to-do update and summary, and the end of the run.
+
+<Warning>
+  `permission_handler` and `hooks` cover built-in tools and handoffs only. Your own `tools` and MCP tools run without them, and [sub-agents](#sub-agents) don't inherit them.
+</Warning>
+
+To see each step happen, run [Watch the auto loop work](/examples/agents/auto-loop-walkthrough). To compare settings, see [Auto loop settings](/examples/agents/auto-loop-settings).
+
 ## How a run works
 
 1. **Session & project context**: If `session_path` points to an existing JSONL transcript, prior turns are loaded automatically (or pass `run(messages=...)`). On a fresh session with `working_dir` set, the loop injects the working directory, current git branch, and `AGENTS.md` / `CLAUDE.md` instructions.
@@ -181,6 +225,12 @@ Setting only `agent_name` does not change the identity in the prompt.
 ## Related
 
 <CardGroup cols={2}>
+  <Card title="Watch the auto loop work" icon="eye" href="/examples/agents/auto-loop-walkthrough">
+    A script that prints every step while an agent fixes a bug.
+  </Card>
+  <Card title="Auto loop settings" icon="sliders" href="/examples/agents/auto-loop-settings">
+    Five agents with different tools, limits and safety rules.
+  </Card>
   <Card title="Autonomous Looper Tools" icon="screwdriver-wrench" href="/examples/agents/autonomous-looper-tools">
     Example `selected_tools` setups for common agent roles.
   </Card>

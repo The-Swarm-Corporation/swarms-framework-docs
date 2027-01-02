@@ -345,6 +345,8 @@
               "examples/agents/advanced-research",
               "examples/agents/autonomous-looper-bash",
               "examples/agents/autonomous-looper-tools",
+              "examples/agents/auto-loop-walkthrough",
+              "examples/agents/auto-loop-settings",
               "examples/agents/persistent-memory",
               "examples/agents/context-compression",
               "examples/agents/prompt-caching"

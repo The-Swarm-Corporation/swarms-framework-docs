@@ -1,0 +1,271 @@
+---
+title: 'Watch the Auto Loop Work'
+description: 'Run one script that prints every step of an auto agent while it fixes a bug, then continue the same session with a new agent.'
+icon: 'eye'
+---
+
+With `max_loops="auto"`, an agent calls tools until the task is done. This script shows that happening. It creates a small project with a bug, prints each step while an agent fixes it, and then starts a second agent that continues from the first one's session.
+
+For the diagram of the whole loop, see [Autonomous mode](/agents/autonomous-mode#the-harness-at-a-glance).
+
+## Before you start
+
+You need Swarms 19.0.0 or newer and an API key for your model:
+
+```bash
+pip install -U swarms
+export OPENAI_API_KEY="your-api-key-here"
+```
+
+<Warning>
+  This agent can run shell commands without asking. The script gives it a new temporary folder, but that folder is not a sandbox.
+</Warning>
+
+## The full script
+
+Save this as `watch_the_harness.py`:
+
+```python watch_the_harness.py
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from swarms import Agent
+
+TEST_COMMAND = f"{sys.executable} -m unittest -q"
+
+PROJECT_FILES = {
+    "inventory.py": '''\
+def restock_amount(in_stock: int, target: int) -> int:
+    """Return how many units to order to reach the target."""
+    return target + in_stock
+''',
+    "test_inventory.py": """\
+import unittest
+
+from inventory import restock_amount
+
+
+class RestockTest(unittest.TestCase):
+    def test_orders_only_what_is_missing(self):
+        self.assertEqual(restock_amount(4, 10), 6)
+
+    def test_orders_nothing_when_full(self):
+        self.assertEqual(restock_amount(12, 10), 0)
+""",
+    "AGENTS.md": f"""\
+# Project rules
+
+- Run the tests with `{TEST_COMMAND}`.
+- Fix the code, never the tests.
+""",
+}
+
+
+def create_project() -> Path:
+    """Write a small project with a bug into a temporary folder.
+
+    Returns:
+        The project's folder.
+    """
+    folder = Path(tempfile.mkdtemp(prefix="harness-demo-"))
+
+    for name, text in PROJECT_FILES.items():
+        (folder / name).write_text(text, encoding="utf-8")
+
+    return folder
+
+
+def show_event(event: Any) -> None:
+    """Print one line for each thing the harness does.
+
+    Args:
+        event: The AgentEvent, with a kind and a data dictionary.
+    """
+    data = event.data
+
+    if event.kind == "turn_start":
+        print(f"\nTurn {data['iteration']}")
+    elif event.kind == "tool_start":
+        values = ", ".join(
+            f"{key}={str(value)[:50]!r}"
+            for key, value in data["arguments"].items()
+        )
+        print(f"  call    {data['name']}({values})")
+    elif event.kind == "tool_end":
+        size = len(data["result"])
+        print(f"  result  {data['name']}: {size} characters")
+    elif event.kind == "todo_update":
+        for todo in data["todos"]:
+            print(f"  to do   [{todo['status']}] {todo['content']}")
+    elif event.kind == "compaction":
+        print(f"  compact tier {data['tier']}")
+    elif event.kind == "final":
+        answered = bool(data["output"])
+        reason = "the model answered" if answered else "turn limit"
+        print(f"  final   {reason}")
+
+
+def build_agent(folder: Path) -> Agent:
+    """Create an auto agent that works in the project.
+
+    Args:
+        folder: The folder the agent works in.
+
+    Returns:
+        An agent that saves its session inside the folder.
+    """
+    return Agent(
+        agent_name="Harness-Demo",
+        model_name="gpt-6.2-sol",
+        max_loops="auto",
+        max_subtask_iterations=20,
+        working_dir=str(folder),
+        selected_tools=[
+            "read",
+            "list",
+            "grep",
+            "edit",
+            "bash",
+            "todowrite",
+        ],
+        session_path=str(folder / "session.jsonl"),
+        event_callback=show_event,
+        output_type="final",
+        print_on=False,
+    )
+
+
+def main() -> None:
+    """Fix the bug, then ask a new agent about the same session."""
+    folder = create_project()
+    print(f"Project: {folder}")
+
+    print("\n=== Run 1: fix the bug ===")
+    answer = build_agent(folder).run(
+        "Run the tests, fix the bug and run the tests again."
+    )
+    print(f"\n{answer}")
+
+    print("\n=== Run 2: a new agent continues the session ===")
+    answer = build_agent(folder).run(
+        "Which line did you change, and why? Answer from memory."
+    )
+    print(f"\n{answer}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Run it:
+
+```bash
+python watch_the_harness.py
+```
+
+## What you see
+
+A run looks like this. The model chooses the steps, so yours can have more turns, other tools and different sizes.
+
+```text
+=== Run 1: fix the bug ===
+
+Turn 1
+  call    read(file_path='inventory.py')
+  call    read(file_path='test_inventory.py')
+  result  read: 146 characters
+  result  read: 291 characters
+
+Turn 2
+  call    bash(command='/usr/bin/python3 -m unittest -q')
+  result  bash: 1143 characters
+
+Turn 3
+  call    edit(file_path='inventory.py', old_string='return target + in_stock', new_string='return max(0, target - in_stock)')
+  result  edit: 346 characters
+
+Turn 4
+  call    bash(command='/usr/bin/python3 -m unittest -q')
+  result  bash: 131 characters
+
+Turn 5
+  final   the model answered
+```
+
+## What happens in each turn
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant Harness
+    participant Model
+    participant Tools
+
+    You->>Harness: run("Run the tests, fix the bug...")
+    Note over Harness: Adds the folder and AGENTS.md
+    Harness->>Model: Task and tool list
+    Model-->>Harness: read two files
+    Harness->>Tools: Both reads at the same time
+    Tools-->>Harness: File contents
+    Harness->>Model: Conversation so far
+    Model-->>Harness: run the tests
+    Harness->>Tools: bash
+    Tools-->>Harness: Two failures
+    Harness->>Model: Conversation so far
+    Model-->>Harness: edit inventory.py
+    Harness->>Tools: edit
+    Tools-->>Harness: The diff
+    Harness->>Model: Conversation so far
+    Model-->>Harness: run the tests again
+    Harness->>Tools: bash
+    Tools-->>Harness: All tests pass
+    Harness->>Model: Conversation so far
+    Model-->>Harness: An answer, with no tool call
+    Harness-->>You: The answer
+```
+
+- **The project's rules come first.** `AGENTS.md` names the test command and says not to change the tests. The harness adds it because `working_dir` is set.
+- **Reads can run together.** When the model asks for several read-only tools side by side, they run at the same time. Edits and commands run one at a time.
+- **Results go back to the model.** Every call gets a result, including errors, so the model can correct itself on the next turn.
+- **An answer ends the run.** There is no "finished" tool. The run stops when the model replies without calling a tool.
+
+## How the second run remembers the first
+
+Each message is saved to `session.jsonl` in the project folder, one per line. The second agent is a new object with the same `session_path`, so it loads that file first and can answer without reading the code again.
+
+To start over, delete the file or choose another path.
+
+## The settings in this script
+
+| Setting | Value here | Why |
+| --- | --- | --- |
+| `max_loops` | `"auto"` | Turns on the tool loop |
+| `max_subtask_iterations` | `20` | Ends the run after 20 turns at most. The default is 100 |
+| `working_dir` | The project folder | File tools and `bash` start here, and `AGENTS.md` is read from here |
+| `selected_tools` | Six tools | The model sees only these. `bash` is off unless you name it |
+| `session_path` | `session.jsonl` | Saves the conversation and loads it on the next run |
+| `event_callback` | `show_event` | Receives each step as it happens |
+| `output_type` | `"final"` | Returns the last message instead of the whole conversation |
+| `print_on` | `False` | Turns off the built-in display, so only your lines print |
+
+If a run reaches the turn limit, the `final` event has an empty `output`, and `run()` returns the last message. That can be a tool result, not an answer. Check for it as `show_event` does.
+
+## Things to try
+
+- Set `max_subtask_iterations=2` and watch the run stop before the bug is fixed.
+- Remove `"bash"` from `selected_tools`. The agent can still fix the code, but it can't run the tests.
+- Remove `print_on=False` to compare your trace with the built-in display.
+- Point `working_dir` at your own project, after you commit your work.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Auto loop settings" icon="sliders" href="/examples/agents/auto-loop-settings">
+    Five agents with different tools, limits and safety rules.
+  </Card>
+  <Card title="Autonomous mode" icon="robot" href="/agents/autonomous-mode">
+    The full reference for the loop and its tools.
+  </Card>
+</CardGroup>
