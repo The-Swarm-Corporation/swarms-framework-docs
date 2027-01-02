@@ -206,6 +206,10 @@ Each collaborator is independently documented. Reach for it directly when you wa
   When `True`, the agent runs a `ContextCompressor` that summarises the conversation history once it crosses 90% of `context_length`, so long sessions never hit the context wall. It checks at the start of every loop iteration, and between subtask iterations in autonomous mode.
 </ParamField>
 
+<ParamField path="tool_prune_threshold" type="float" default="0.45">
+  With `max_loops="auto"` and compression on, shorten old tool results once the history reaches this fraction of `context_length`. Must be above 0 and at most 1. See [Agent Memory](/agents/agent-memory#old-tool-results-are-shortened-first).
+</ParamField>
+
 <ParamField path="persistent_memory" type="bool" default="False">
   When `True`, read/write `MEMORY.md` at `{WORKSPACE_DIR}/agents/{agent_name}/MEMORY.md` so agent state survives process restarts. Off by default: opt in explicitly.
 
