@@ -1,0 +1,222 @@
+---
+title: "Swarms Code"
+description: "An interactive coding agent for your terminal that reads your project, edits files and runs commands"
+icon: "code"
+---
+
+Swarms Code is a coding agent that works in your terminal. Start it in a project, describe what you want, and it reads the code, makes the change, runs your checks and reports back. Then it waits for your next message.
+
+```bash
+swarms code
+```
+
+It is a Swarms [`Agent`](/api/agent) with `max_loops="auto"`, so it runs on the same loop as [autonomous mode](/agents/autonomous-mode).
+
+<Warning>
+  Swarms Code edits files and runs commands without asking first. Start it in a folder you can restore, such as a clean git checkout.
+</Warning>
+
+## Get started
+
+<Steps>
+  <Step title="Install Swarms">
+    Swarms Code needs version 19.0.0 or newer.
+
+    ```bash
+    pip install -U swarms
+    ```
+  </Step>
+  <Step title="Set the API key for your model">
+    The default model is `gpt-6.2-sol`, which uses an OpenAI key.
+
+    ```bash
+    export OPENAI_API_KEY="your-api-key-here"
+    ```
+
+    You can also put the key in a `.env` file in your project or a folder above it.
+  </Step>
+  <Step title="Start a session in your project">
+    ```bash
+    cd my-project
+    swarms code
+    ```
+  </Step>
+  <Step title="Say what you want">
+    Type a message and press Enter. For example: `Explain how this project is organized`.
+  </Step>
+</Steps>
+
+For a full walkthrough, see [Fix a bug with Swarms Code](/examples/cli/swarms-code).
+
+## Options
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `--model-name` | The model to use | `gpt-6.2-sol` |
+| `--effort` | How much the model reasons before it answers | The model's own |
+| `--task` | The first message to send | Asks you for one |
+
+```bash
+swarms code --effort high --task "Find out why the login test fails"
+```
+
+To use another provider, set its API key and pass the model's name:
+
+```bash
+export ANTHROPIC_API_KEY="your-api-key-here"
+swarms code --model-name claude-opus-5-6
+```
+
+Run `swarms models --search claude` to look up model names. The [command reference](/cli/commands#code) lists the effort levels.
+
+<Note>
+  Leave out `--effort` with Claude Opus 5.6 and Claude Sonnet 5.6 on a standard install. It sends a thinking setting that these models reject. See [issue #4746](https://github.com/kyegomez/swarms/issues/4746).
+</Note>
+
+## During a session
+
+The session fills the terminal. File edits show as diffs, commands show with their output, and other tools take one line each. In a wide window, a sidebar shows the context used, the to-do list and the files changed.
+
+| Key or word | What it does |
+| --- | --- |
+| Enter | Sends your message. You can type the next one while the agent works |
+| Alt+Enter or Ctrl+J | Starts a new line |
+| Arrow keys, Page Up, Page Down | Scroll the conversation |
+| Ctrl+C | Stops the current reply and keeps the session open |
+| `exit`, `quit`, `bye` or `q` | Ends the session |
+
+The agent remembers earlier messages until you leave. When a long session gets close to the model's context limit, older messages are replaced with a summary.
+
+On Windows, in very small terminals, and when input or output is piped, the session prints line by line instead.
+
+## What it can do
+
+Swarms Code has every built-in tool of an autonomous agent, including `bash`, which other agents leave off by default.
+
+| Group | Tools |
+| --- | --- |
+| Read and search | `read`, `list`, `glob`, `grep`, `lsp` |
+| Change files | `edit`, `patch`, `write` |
+| Run commands | `bash` |
+| Use the web | `websearch`, `webfetch` |
+| Plan and ask | `todowrite`, `todoread`, `question` |
+| Hand work to sub-agents | `create_sub_agent`, `assign_task`, `check_sub_agent_status`, `cancel_sub_agent_tasks` |
+
+[Autonomous mode](/agents/autonomous-mode) describes each tool and its arguments.
+
+The command has no flag for MCP servers, your own tools or skills. To add those, [build your own version](#build-your-own-version).
+
+## Give it your project's rules
+
+If the folder you start in has an `AGENTS.md` or `CLAUDE.md`, the agent reads it at the start of the session and follows it. Use it for what a new teammate would need to know:
+
+```markdown AGENTS.md
+# Project rules
+
+- Run `python -m pytest -q` after every change.
+- Use type hints on new functions.
+- Do not edit files in `migrations/`.
+```
+
+- Only the first 8,000 characters of each file are read.
+- Files in parent folders are not read, so start in the folder that has them.
+- Changes to the file take effect in your next session.
+
+## Stay in control
+
+- **Commit first.** With a clean git checkout, `git diff` shows exactly what the agent changed, and you can undo any of it.
+- **The folder is not a sandbox.** Relative paths start in your folder, but the agent can also read and write elsewhere on your computer. For code or instructions you don't trust, use a container.
+- **Some commands are blocked.** These include `sudo`, `rm -r`, piping into a shell, and any command over 512 characters. This is a text check that catches mistakes. It is not a security boundary.
+- **Commands stop after 60 seconds** unless the agent asks for longer, and they get no keyboard input.
+
+## Session history
+
+Each session is saved as it runs, one message per line:
+
+```text
+agent_workspace/agents/swarms-code-<id>/session.jsonl
+```
+
+The path is printed when a session starts and ends. A new session starts fresh: the command can't reopen an old one.
+
+`agent_workspace` is created in the folder you start in. Add it to `.gitignore`, or set `WORKSPACE_DIR` to keep it somewhere else:
+
+```bash
+export WORKSPACE_DIR="$HOME/.swarms-workspace"
+```
+
+## Use it in a script
+
+Pipe in a message to run it without the full-screen view. The session ends when the input does.
+
+```bash
+echo "Run the tests and explain any failure. Do not change files." | swarms code
+```
+
+- Each line is sent as its own message.
+- If the agent asks a question, the next line is used as the answer.
+- The exit status is 0 even when a reply fails, so check the result yourself, for example by running your tests afterwards.
+
+## Build your own version
+
+Use the same loop from Python when you need limits, MCP servers or your own tools. This agent can edit files, but it can run only three commands:
+
+```python
+import os
+
+from swarms import Agent
+
+ALLOWED_COMMANDS = {"python -m pytest -q", "git status", "git diff"}
+
+
+def check_tool(name: str, arguments: dict) -> str:
+    """Allow every tool, but only the listed shell commands."""
+    if name != "bash" or arguments["command"] in ALLOWED_COMMANDS:
+        return "allow"
+    return f"Only these commands are allowed: {sorted(ALLOWED_COMMANDS)}"
+
+
+agent = Agent(
+    agent_name="Careful-Coder",
+    model_name="gpt-6.2-sol",
+    max_loops="auto",
+    max_tokens=None,
+    streaming_on=True,
+    working_dir=os.getcwd(),
+    selected_tools=["read", "list", "glob", "grep", "edit", "write", "bash"],
+    permission_handler=check_tool,
+)
+
+agent.run("Run the tests and fix what fails")
+```
+
+Any answer other than `"allow"` blocks the call, and the agent sees your text as the reason. The sub-agent tools are left out because sub-agents don't use the `permission_handler`.
+
+For an agent that can't change anything, leave `edit`, `write` and `bash` out of `selected_tools`.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `code` is not a valid command | Run `pip install -U swarms`. You need 19.0.0 or newer |
+| A reply fails with an authentication error | Set the API key for the provider of your model, then start again |
+| A Claude model fails when you pass `--effort` | Leave out `--effort` |
+| The session prints line by line | Make the window at least 50 columns by 16 rows. Windows always uses this view |
+| A command is blocked | Run it yourself in another terminal, then tell the agent the result |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Fix a bug with Swarms Code" icon="bug" href="/examples/cli/swarms-code">
+    Work through a small project from failing tests to a new feature.
+  </Card>
+  <Card title="Command reference" icon="list" href="/cli/commands#code">
+    Every option, key and effort level.
+  </Card>
+  <Card title="Autonomous mode" icon="robot" href="/agents/autonomous-mode">
+    How the loop and its built-in tools work.
+  </Card>
+  <Card title="Agent reference" icon="book" href="/api/agent">
+    Every setting for building your own version.
+  </Card>
+</CardGroup>

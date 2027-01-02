@@ -132,6 +132,7 @@
             "pages": [
               "cli/overview",
               "cli/tutorial",
+              "cli/swarms-code",
               "cli/commands",
               "cli/configuration",
               "cli/examples"
@@ -534,6 +535,7 @@
               "examples/overviews/cli-overview",
               "examples/cli/quickstart-tutorial",
               "examples/cli/chat-command",
+              "examples/cli/swarms-code",
               "examples/cli/multi-agent-quickstart"
             ]
           }
