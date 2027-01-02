@@ -89,7 +89,7 @@ The autonomous loop exposes the 15 OpenCode tools plus Swarms' 4 sub-agent tools
 | --- | --- | --- |
 | `bash` | Execute a shell command in `working_dir`. Off by default unless enabled via `selected_tools`. Output is capped | `command`, `timeout_seconds` (default `60`) |
 | `lsp` | Code intelligence: `diagnostics` (`py_compile` + `ruff`), `symbols` (Python AST), or `references` | `operation`, `file_path`, `symbol` (optional) |
-| `webfetch` | Fetch an HTTP/HTTPS URL and return cleaned readable text. Output is capped | `url`, `timeout_seconds` (default `20`) |
+| `webfetch` | Fetch an HTTP/HTTPS URL. HTML becomes plain text that keeps line breaks, `<pre>` code and link addresses, as `text (address)`. Anything else, such as source code or JSON, is returned as it is. Output is capped | `url`, `timeout_seconds` (default `20`) |
 | `websearch` | Search the web via Exa (if `EXA_API_KEY` is set) or DuckDuckGo | `query`, `num_results` (default `5`) |
 
 ### Workflow, Interaction & Skills
