@@ -1,0 +1,375 @@
+---
+title: 'Auto Loop Settings'
+description: 'One script with five auto agents: a read-only reviewer, a guarded coder, a team lead, a long-running agent and one with only your own tools.'
+icon: 'sliders'
+---
+
+The same loop can review code, edit it within limits, lead a team or answer questions with your own functions. The difference is in the settings. This script has five agents, so you can run each one and compare.
+
+| Preset | What it does | Settings it shows |
+| --- | --- | --- |
+| `reviewer` | Reads code and can't change it | `selected_tools`, `system_prompt` |
+| `guarded` | Edits files and runs three commands | `permission_handler`, `hooks` |
+| `team` | Hands reading to read-only helpers | Sub-agent tools, `permission_handler` |
+| `long-run` | Works for many turns and survives a failing model | `context_length`, `session_path`, `fallback_models` |
+| `custom-tools` | Uses only your functions | `tools`, `selected_tools=[]` |
+
+## Before you start
+
+You need Swarms 19.0.0 or newer and an API key for your model. The `long-run` preset also uses an Anthropic key for its backup model. `guarded` uses `pytest`.
+
+```bash
+pip install -U swarms pytest
+export OPENAI_API_KEY="your-api-key-here"
+export ANTHROPIC_API_KEY="your-api-key-here"
+```
+
+## The full script
+
+Save this as `harness_settings.py`:
+
+```python harness_settings.py
+import argparse
+import os
+import py_compile
+from typing import Any, Callable, Dict, List, Optional
+
+from swarms import Agent
+
+MODEL = "gpt-6.2-sol"
+FALLBACK_MODEL = "claude-opus-5-6"
+
+READ_TOOLS = ["read", "list", "glob", "grep", "lsp"]
+ALLOWED_COMMANDS = {"git status", "git diff", "python -m pytest -q"}
+
+
+def check_tool(name: str, arguments: Dict[str, Any]) -> str:
+    """Decide whether a built-in tool may run.
+
+    Args:
+        name: The tool the model wants to use.
+        arguments: The arguments it chose.
+
+    Returns:
+        The word allow, or the reason for refusing.
+    """
+    if (
+        name == "bash"
+        and arguments["command"] not in ALLOWED_COMMANDS
+    ):
+        return (
+            f"Use one of these commands: {sorted(ALLOWED_COMMANDS)}"
+        )
+
+    file_name = os.path.basename(arguments.get("file_path", ""))
+    if name in ("edit", "write") and file_name == ".env":
+        return "The .env file is off limits."
+
+    return "allow"
+
+
+def limit_timeout(
+    name: str, arguments: Dict[str, Any]
+) -> Optional[Dict[str, Any]]:
+    """Stop any shell command after two minutes.
+
+    Args:
+        name: The tool about to run.
+        arguments: The arguments it was called with.
+
+    Returns:
+        The arguments to use instead, or None to keep them.
+    """
+    if name != "bash":
+        return None
+
+    timeout = min(arguments.get("timeout_seconds", 60), 120)
+    return {**arguments, "timeout_seconds": timeout}
+
+
+def check_syntax(
+    name: str, arguments: Dict[str, Any], result: str
+) -> Optional[str]:
+    """Tell the model at once when it breaks a Python file.
+
+    Args:
+        name: The tool that ran.
+        arguments: The arguments it was called with.
+        result: What it returned.
+
+    Returns:
+        Text to add to the result, or None to leave it alone.
+    """
+    path = os.path.abspath(arguments.get("file_path", ""))
+    if name not in ("edit", "write") or not path.endswith(".py"):
+        return None
+
+    try:
+        py_compile.compile(path, doraise=True)
+    except (OSError, py_compile.PyCompileError) as error:
+        return f"Syntax check failed: {error}"
+    return "Syntax check passed."
+
+
+def allow_readonly_helpers(
+    name: str, arguments: Dict[str, Any]
+) -> str:
+    """Let the agent create only sub-agents that cannot change files.
+
+    Args:
+        name: The tool the model wants to use.
+        arguments: The arguments it chose.
+
+    Returns:
+        The word allow, or the reason for refusing.
+    """
+    if name == "create_sub_agent":
+        for helper in arguments["agents"]:
+            if helper.get("tool_profile") != "readonly":
+                return (
+                    "Set tool_profile to readonly for every helper."
+                )
+    return "allow"
+
+
+def order_status(order_id: str) -> str:
+    """Look up where an order is.
+
+    Args:
+        order_id: The order number, such as A-100.
+
+    Returns:
+        The order's status.
+    """
+    orders = {"A-100": "shipped", "A-200": "waiting for payment"}
+    return orders.get(order_id, "not found")
+
+
+def build_reviewer() -> Agent:
+    """Create an agent that can look but not touch."""
+    return Agent(
+        agent_name="Reviewer",
+        system_prompt="You review code. List real problems only.",
+        model_name=MODEL,
+        max_loops="auto",
+        max_subtask_iterations=30,
+        working_dir=os.getcwd(),
+        selected_tools=READ_TOOLS,
+        output_type="final",
+    )
+
+
+def build_guarded() -> Agent:
+    """Create an agent that edits files within limits."""
+    return Agent(
+        agent_name="Guarded-Coder",
+        model_name=MODEL,
+        max_loops="auto",
+        working_dir=os.getcwd(),
+        selected_tools=[*READ_TOOLS, "edit", "write", "bash"],
+        permission_handler=check_tool,
+        hooks={
+            "pre_tool_use": limit_timeout,
+            "post_tool_use": check_syntax,
+        },
+        output_type="final",
+    )
+
+
+def build_team() -> Agent:
+    """Create an agent that hands reading to read-only helpers."""
+    return Agent(
+        agent_name="Team-Lead",
+        model_name=MODEL,
+        max_loops="auto",
+        working_dir=os.getcwd(),
+        selected_tools=[
+            *READ_TOOLS,
+            "todowrite",
+            "create_sub_agent",
+            "assign_task",
+        ],
+        permission_handler=allow_readonly_helpers,
+        output_type="final",
+    )
+
+
+def build_long_run() -> Agent:
+    """Create an agent for work that takes many turns."""
+    return Agent(
+        agent_name="Long-Runner",
+        model_name=MODEL,
+        fallback_models=[FALLBACK_MODEL],
+        max_loops="auto",
+        max_subtask_iterations=300,
+        context_length=64_000,
+        context_compression=True,
+        session_path="long_run_session.jsonl",
+        working_dir=os.getcwd(),
+        selected_tools=[
+            *READ_TOOLS,
+            "write",
+            "todowrite",
+            "todoread",
+        ],
+        output_type="final",
+    )
+
+
+def build_custom_tools() -> Agent:
+    """Create an agent that has only your own tools."""
+    return Agent(
+        agent_name="Order-Desk",
+        system_prompt="You answer questions about customer orders.",
+        model_name=MODEL,
+        max_loops="auto",
+        max_subtask_iterations=10,
+        selected_tools=[],
+        tools=[order_status],
+        output_type="final",
+    )
+
+
+BUILDERS: Dict[str, Callable[[], Agent]] = {
+    "reviewer": build_reviewer,
+    "guarded": build_guarded,
+    "team": build_team,
+    "long-run": build_long_run,
+    "custom-tools": build_custom_tools,
+}
+
+TASKS: Dict[str, str] = {
+    "reviewer": "Review the Python files here and list any bugs.",
+    "guarded": "Run the tests and fix what fails.",
+    "team": (
+        "Create one helper for the source code and one for the tests. "
+        "Have both report at the same time, then tell me which code "
+        "has no tests."
+    ),
+    "long-run": "Read every file here and write a guide to GUIDE.md.",
+    "custom-tools": "Where are orders A-100 and A-200?",
+}
+
+
+def parse_arguments(
+    values: Optional[List[str]] = None,
+) -> argparse.Namespace:
+    """Read the preset and the optional task from the command line."""
+    parser = argparse.ArgumentParser(
+        description="Run the auto loop with different settings."
+    )
+    parser.add_argument("preset", choices=list(BUILDERS))
+    parser.add_argument("--task", help="Replace the preset's task")
+    return parser.parse_args(values)
+
+
+def main() -> None:
+    """Build the chosen agent and run its task."""
+    options = parse_arguments()
+    agent = BUILDERS[options.preset]()
+
+    # The run prints its own progress and answer.
+    agent.run(options.task or TASKS[options.preset])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Run it from the folder the agent should work in. Commit your work first, because `guarded` and `long-run` change files there.
+
+```bash
+python harness_settings.py reviewer
+python harness_settings.py guarded
+python harness_settings.py team
+python harness_settings.py long-run
+python harness_settings.py custom-tools
+```
+
+Use `--task` to give a preset your own task:
+
+```bash
+python harness_settings.py reviewer --task "Is the error handling in api.py complete?"
+```
+
+## Reviewer: limit the tools
+
+`selected_tools` decides which built-in tools the agent has. The reviewer gets five that only read, so it can't write a file or run a command, whatever the model decides.
+
+This is the strongest limit. The model isn't told about the other tools, and a call to one of them does nothing.
+
+## Guarded coder: check each call
+
+Use `permission_handler` when a tool should be allowed sometimes. It runs before each built-in tool and returns `"allow"` or a reason for refusing. The model sees the reason and can try something else:
+
+```text
+ERROR: Use one of these commands: ['git diff', 'git status', 'python -m pytest -q']
+```
+
+`hooks` run around the calls that are allowed:
+
+| Hook | When it runs | In this script |
+| --- | --- | --- |
+| `pre_tool_use` | Before the tool. Return new arguments, or `None` to keep them | Limits commands to two minutes |
+| `post_tool_use` | After the tool. Return text to add to the result, or `None` | Checks the syntax of each Python file the agent edits |
+
+The syntax check matters because the model reads it on its next turn. It finds out at once that an edit broke the file.
+
+<Warning>
+  These checks prevent mistakes. They are not a sandbox: `python -m pytest` runs any code in the tests, including code the agent wrote. Use a container for work you don't trust.
+</Warning>
+
+## Team lead: use sub-agents
+
+`create_sub_agent` makes helpers, and `assign_task` gives them work at the same time. The model picks a `tool_profile` for each one:
+
+| Profile | What the helper can do |
+| --- | --- |
+| `none` | Uses only the `tools` you gave the parent |
+| `readonly` | Reads and searches files, for up to 15 turns |
+| `coder` | Also edits files and runs `bash`, for up to 25 turns |
+
+Helpers don't inherit `permission_handler` or `hooks`, and a `coder` helper has `bash` even when its parent doesn't. This preset checks the profile when a helper is created and refuses anything but `readonly`.
+
+## Long run: keep going
+
+| Setting | What it does here |
+| --- | --- |
+| `max_subtask_iterations=300` | Allows 300 turns instead of 100 |
+| `context_length=64_000` | Sets the size that step 2 of the loop works with |
+| `context_compression=True` | Summarizes older messages at 90% of that size. This is already the default with `max_loops="auto"` |
+| `session_path` | Saves each step, so you can stop the script and run it again later |
+| `fallback_models` | Tries the next model when a call fails |
+
+With both `session_path` and `fallback_models`, the backup model continues from the saved steps. The session file also carries over to the next time you run the preset. Delete `long_run_session.jsonl` to start fresh.
+
+## Custom tools: bring your own functions
+
+`selected_tools=[]` removes every built-in tool, so the agent has only `order_status`. The function's docstring and type hints tell the model how to call it.
+
+<Note>
+  `permission_handler` and `hooks` don't run for your own functions or for MCP tools. Put any checks inside the function.
+</Note>
+
+## Choose your settings
+
+| You want to | Use |
+| --- | --- |
+| Make sure nothing can change | `selected_tools` with only reading tools |
+| Allow some uses of a tool | `permission_handler` |
+| Run a linter or formatter after each edit | `hooks` with `post_tool_use` |
+| Limit the cost of a run | A lower `max_subtask_iterations` |
+| Continue later | `session_path` |
+| Show progress in your own app | `event_callback` |
+| Keep a long tool list out of the prompt | [`dynamic_tools=True`](/agents/dynamic-tools) |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Watch the auto loop work" icon="eye" href="/examples/agents/auto-loop-walkthrough">
+    Print every step while an agent fixes a bug.
+  </Card>
+  <Card title="Autonomous mode" icon="robot" href="/agents/autonomous-mode">
+    The diagram, every built-in tool and every parameter.
+  </Card>
+</CardGroup>
