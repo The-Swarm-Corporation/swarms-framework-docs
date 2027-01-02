@@ -218,6 +218,32 @@ In autonomous runs, when it fires, the loop rebuilds its request around the summ
 
 With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The task of the current run was added before the first check, so a compaction at the start of a run folds that task into the summary along with the rest of the history.
 
+### Old tool results are shortened first
+
+With `max_loops="auto"`, the loop also shortens old tool results before a model call. This needs no LLM call. It starts once the history reaches `tool_prune_threshold`, an `Agent` parameter that defaults to `0.45`, or 45% of `context_length`. The history is counted the same way as for the summary, with `short_memory.count_history_tokens()`.
+
+```python
+from swarms import Agent
+
+agent = Agent(
+    agent_name="ResearchAgent",
+    model_name="claude-sonnet-4-6",
+    max_loops="auto",
+    tool_prune_threshold=0.7,  # keep old tool results in full for longer
+)
+```
+
+A lower value makes requests smaller sooner, but the agent loses detail from older results sooner. At `0.9` or more the summary runs first, so this step does nothing unless the summary fails. A value of 0 or less, or above 1, raises `ValueError`.
+
+- A tool result over 500 characters is cut to its first 200 characters plus a note with its original length.
+- The last four transcript entries are left alone. A model reply and the results of its tool calls count as one entry.
+- A shortened result stays short for the rest of the run. Only the loop's transcript is edited, so entries in `short_memory` are not shortened.
+- Tool messages you pass in `messages=` are shortened under the same rule.
+
+Messages loaded from a `session_path` file don't count toward the threshold, because they are not in `short_memory`.
+
+This makes requests smaller but doesn't delay the summary described below, because `short_memory` keeps the full results.
+
 ### What compression does
 
 When compression fires:

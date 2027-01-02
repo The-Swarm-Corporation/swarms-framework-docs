@@ -379,6 +379,10 @@ asyncio.run(main())
   Summarize the conversation when it crosses 90% of `context_length`. `None` turns it on when `max_loops="auto"` and leaves it off for integer `max_loops`. Pass `True` or `False` to choose either way. See [Agent Memory](/agents/agent-memory).
 </ParamField>
 
+<ParamField path="tool_prune_threshold" type="float" default="0.45">
+  With `max_loops="auto"` and compression on, shorten old tool results once the history reaches this fraction of `context_length`. Must be above 0 and at most 1. See [Agent Memory](/agents/agent-memory#old-tool-results-are-shortened-first).
+</ParamField>
+
 ### Advanced Features
 
 <ParamField path="interactive" type="bool" default="False">
