@@ -1,0 +1,206 @@
+---
+title: 'Fix a Bug with Swarms Code'
+description: 'Use swarms code to fix two failing tests, add a feature and review the result.'
+icon: 'code'
+---
+
+In this example you start [`swarms code`](/cli/swarms-code) in a small Python project with two bugs. The agent finds and fixes them, adds a function with a test, and you review the changes with git.
+
+You need Swarms 19.0.0 or newer, `git`, and an API key for your model:
+
+```bash
+pip install -U swarms pytest
+export OPENAI_API_KEY="your-api-key-here"
+```
+
+## Step 1: Create the project
+
+```bash
+mkdir cart-demo && cd cart-demo
+git init
+```
+
+Add these four files. Both functions in `cart.py` are wrong on purpose.
+
+<CodeGroup>
+
+```python cart.py
+def subtotal(items):
+    """Add up price times quantity for each item."""
+    return sum(item["price"] for item in items)
+
+
+def apply_discount(total, percent):
+    """Take a percentage off the total."""
+    return total - percent
+```
+
+```python test_cart.py
+from cart import apply_discount, subtotal
+
+
+def test_subtotal_uses_quantity():
+    items = [
+        {"price": 10.0, "quantity": 2},
+        {"price": 5.0, "quantity": 1},
+    ]
+    assert subtotal(items) == 25.0
+
+
+def test_discount_is_a_percentage():
+    assert apply_discount(200.0, 10) == 180.0
+```
+
+```markdown AGENTS.md
+# Project rules
+
+- Run `python -m pytest -q` after every change.
+- Use type hints on new functions.
+- Use the standard library only.
+```
+
+```text .gitignore
+agent_workspace/
+__pycache__/
+.pytest_cache/
+.env
+```
+
+</CodeGroup>
+
+The agent reads `AGENTS.md` when the session starts. `agent_workspace/` is where it saves the session history.
+
+Run the tests. Both fail:
+
+```bash
+python -m pytest -q
+```
+
+```text
+FAILED test_cart.py::test_subtotal_uses_quantity - AssertionError: assert 15....
+FAILED test_cart.py::test_discount_is_a_percentage - assert 190.0 == 180.0
+2 failed in 0.05s
+```
+
+Commit everything, so you can see and undo what the agent does:
+
+```bash
+git add .
+git commit -m "Start"
+```
+
+<Warning>
+  Swarms Code edits files and runs commands without asking first. Always start from a commit you can go back to.
+</Warning>
+
+## Step 2: Fix the tests
+
+Start a session:
+
+```bash
+swarms code
+```
+
+Then type:
+
+```text
+Run the tests and fix what fails. Fix the code, not the tests.
+```
+
+The agent reads the files, runs the tests, edits `cart.py` and runs the tests again. Each edit shows as a diff:
+
+```text
+┃ ← Edit cart.py
+┃
+┃  6   def apply_discount(total, percent):
+┃  7       """Take a percentage off the total."""
+┃  8 -     return total - percent
+┃  8 +     return total * (1 - percent / 100)
+```
+
+The exact steps and wording change from run to run, and the model may write the fix differently.
+
+## Step 3: Add a feature
+
+Stay in the same session. The agent remembers the code it just read, so a short message is enough:
+
+```text
+Add a total(items, percent) function that applies the discount to the subtotal. Add one test for it.
+```
+
+`AGENTS.md` asks for type hints and a test run, so you don't have to repeat that here.
+
+To stop a reply that goes the wrong way, press Ctrl+C. Then say what to do instead.
+
+## Step 4: Review the changes
+
+Type `exit` to leave. Then check the work yourself:
+
+```bash
+python -m pytest -q
+git diff
+```
+
+Keep the changes:
+
+```bash
+git commit -am "Fix the cart and add total"
+```
+
+Or go back to where you started. This discards every change to files you had committed:
+
+```bash
+git restore .
+```
+
+If the agent created new files, `git status` lists them. Add the ones you want to keep with `git add`, or delete them.
+
+## More things to ask
+
+Start each of these in your own project.
+
+**Understand code before you change it**
+
+```bash
+swarms code --task "Explain how a request gets from the API to the database. Name the files. Do not change anything."
+```
+
+**Review your own work**
+
+```bash
+swarms code --effort high --task "Review my uncommitted changes for bugs. List what you find, most serious first. Do not edit files."
+```
+
+**Plan a larger change first**
+
+```bash
+swarms code --task "Plan how to add pagination to the orders endpoint. Show me the plan and wait for my answer before you edit."
+```
+
+**Get one answer without opening a session**
+
+```bash
+echo "Run the tests and explain any failure. Do not change files." | swarms code
+```
+
+<Note>
+  "Do not edit files" is an instruction, not a lock. To make sure an agent can't change anything, [build your own version](/cli/swarms-code#build-your-own-version) without the editing tools and `bash`.
+</Note>
+
+## Tips for good results
+
+- **Say how to check the work.** "The tests in `test_cart.py` must pass" gives the agent a clear finish line.
+- **Name the files** when you know them. The agent spends less time searching.
+- **Ask for one thing at a time.** Follow up in the same session, and commit between steps.
+- **Put lasting rules in `AGENTS.md`** instead of repeating them in every message.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Swarms Code" icon="code" href="/cli/swarms-code">
+    Options, keys, safety and session history.
+  </Card>
+  <Card title="Autonomous Looper with Tools" icon="screwdriver-wrench" href="/examples/agents/autonomous-looper-tools">
+    Build agents on the same loop from Python.
+  </Card>
+</CardGroup>
